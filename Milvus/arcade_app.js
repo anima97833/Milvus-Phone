@@ -172,7 +172,25 @@
   let inMemorySWFGames = [];
 
   async function loadAllSWFGames() {
-    return [...inMemorySWFGames].sort(
+    let godotGames = [];
+    if (window.NuoGodotCartridgeStore && typeof window.NuoGodotCartridgeStore.listCartridgeMetas === 'function') {
+      try {
+        const list = await window.NuoGodotCartridgeStore.listCartridgeMetas();
+        godotGames = (list || []).map((g) => ({
+          id: g.id,
+          kind: 'godot',
+          title: g.title,
+          fileSize: g.totalBytes,
+          coverEmoji: g.emoji || '🕹️',
+          coverDataUrl: g.coverDataUrl || '',
+          engineVersion: g.engineVersion || '4.x',
+          color: g.color || '#475569',
+          createdAt: g.createdAt,
+          lastPlayedAt: g.lastPlayedAt,
+        }));
+      } catch (_) {}
+    }
+    return [...inMemorySWFGames, ...godotGames].sort(
       (a, b) => (b.lastPlayedAt || b.createdAt) - (a.lastPlayedAt || a.createdAt)
     );
   }
@@ -187,10 +205,18 @@
   }
 
   async function deleteSWFGame(id) {
+    if (String(id || '').startsWith('godot_') && window.NuoGodotCartridgeStore) {
+      await window.NuoGodotCartridgeStore.deleteCartridge(id);
+      return;
+    }
     inMemorySWFGames = inMemorySWFGames.filter((g) => g.id !== id);
   }
 
   async function updateGameLastPlayed(id) {
+    if (String(id || '').startsWith('godot_') && window.NuoGodotCartridgeStore) {
+      window.NuoGodotCartridgeStore.updateCartridgeMeta(id, { lastPlayedAt: Date.now() }).catch(() => {});
+      return;
+    }
     const game = inMemorySWFGames.find((g) => g.id === id);
     if (game) {
       game.lastPlayedAt = Date.now();
@@ -198,6 +224,21 @@
   }
 
   async function importSWFFile(file) {
+    if (/\.zip$/i.test(file.name || '') && window.NuoGodotCartridgeStore) {
+      const meta = await window.NuoGodotCartridgeStore.importZipCartridge(file);
+      return {
+        id: meta.id,
+        kind: 'godot',
+        title: meta.title,
+        fileSize: meta.totalBytes,
+        coverEmoji: meta.emoji || '🕹️',
+        coverDataUrl: meta.coverDataUrl || '',
+        engineVersion: meta.engineVersion || '4.x',
+        color: meta.color || '#475569',
+        createdAt: meta.createdAt,
+        lastPlayedAt: meta.lastPlayedAt,
+      };
+    }
     const buffer = await file.arrayBuffer();
     const cleanTitle = file.name.replace(/\.swf$/i, '').trim() || '未命名Flash游戏';
     const randomColor = CARTRIDGE_COLORS[Math.floor(Math.random() * CARTRIDGE_COLORS.length)];
@@ -336,6 +377,10 @@
    * 利用 bubbles+composed 自然冒泡，彻底消除旧版 5 倍重复回声风暴与吞键问题。
    */
   function dispatchRuffleKey(eventType, spec, repeat = false) {
+    if (window.NuoGodotGamepadBridge && window.NuoGodotGamepadBridge.isActive()) {
+      window.NuoGodotGamepadBridge.dispatchArcadeKey(eventType, spec, repeat);
+      return;
+    }
     const players = document.querySelectorAll('ruffle-player');
     if (players.length > 0) {
       players.forEach((p) => {
@@ -648,7 +693,7 @@
                 fontFamily: '"ZCOOL KuaiLe", sans-serif',
                 letterSpacing: '0.5px',
               }
-            }, '卡带收纳盒（SWF游戏库）')
+            }, '卡带收纳盒（SWF / Godot 卡带）')
           ),
           h('button', {
             onClick: onClose,
@@ -673,7 +718,7 @@
         h('input', {
           ref: fileInputRef,
           type: 'file',
-          accept: '.swf',
+          accept: '.swf,.zip,application/zip',
           style: { display: 'none' },
           onChange: handleFileChange,
         }),
@@ -714,7 +759,7 @@
                 color: '#1E293B',
                 fontFamily: '"ZCOOL KuaiLe", sans-serif',
               }
-            }, '+ 导入本地 .swf 游戏')
+            }, '+ 导入 .swf 或 Godot Web .zip 卡带')
           ),
 
           h('div', {
@@ -726,7 +771,7 @@
               padding: '2px 4px 4px',
             }
           },
-            '⚡ 内存即开即玩：SWF游戏仅在当前网页会话中加载运行，不占用永久磁盘空间，零存储负担。'
+            '⚡ 支持 .swf 经典 Flash 游戏（内存即开即玩）与 Godot 4 单线程 Web 导出 .zip 卡带（本地持久保存）。'
           ),
 
           // 游戏卡带列表
@@ -1171,12 +1216,16 @@
       setShowLibraryModal(false);
     };
 
-    // 5. 上传本地 SWF
+    // 5. 上传本地 SWF 或 Godot Web .zip 卡带
     const handleImportFile = async (file) => {
-      const newGame = await importSWFFile(file);
-      setGames((prev) => [newGame, ...prev]);
-      setActiveGame(newGame);
-      setShowLibraryModal(false);
+      try {
+        const newGame = await importSWFFile(file);
+        setGames((prev) => [newGame, ...prev.filter((g) => g.id !== newGame.id)]);
+        setActiveGame(newGame);
+        setShowLibraryModal(false);
+      } catch (err) {
+        alert((err && err.message) || '卡带导入失败，请检查文件格式');
+      }
     };
 
     // 6. 删除卡带
@@ -1416,11 +1465,17 @@
             }
           },
             activeGame
-              ? h(RufflePlayerView, {
-                  gameData: activeGame.data,
-                  gameTitle: activeGame.title,
-                  isMuted: isMuted,
-                })
+              ? (activeGame.kind === 'godot' && window.NuoGodotPlayerView
+                  ? h(window.NuoGodotPlayerView, {
+                      cartridgeId: activeGame.id,
+                      gameTitle: activeGame.title,
+                      isMuted: isMuted,
+                    })
+                  : h(RufflePlayerView, {
+                      gameData: activeGame.data,
+                      gameTitle: activeGame.title,
+                      isMuted: isMuted,
+                    }))
               : h('div', {
                   onClick: () => setShowLibraryModal(true),
                   style: {

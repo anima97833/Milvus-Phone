@@ -341,6 +341,56 @@
     var cssH = 198;
     var motionGroups = [];
     var expressions = [];
+    var baseScale = 1;
+    var pendingCallFrame = null;
+
+    function applyPendingCallFrameToCore() {
+      if (!model || !pendingCallFrame) return;
+      var frame = pendingCallFrame;
+      try {
+        var internal = model.internalModel;
+        var core = internal && internal.coreModel;
+        if (!core || typeof core.setParameterValueById !== "function") return;
+        var deg = 180 / Math.PI;
+        var angX = Math.max(-30, Math.min(30, (frame.headY || 0) * deg * 1.35));
+        var angY = Math.max(-30, Math.min(30, -(frame.headX || 0) * deg * 1.35));
+        var angZ = Math.max(-30, Math.min(30, (frame.headZ || 0) * deg * 1.25));
+        core.setParameterValueById("ParamAngleX", angX);
+        core.setParameterValueById("ParamAngleY", angY);
+        core.setParameterValueById("ParamAngleZ", angZ);
+        core.setParameterValueById("ParamBodyAngleX", Math.max(-10, Math.min(10, (frame.bodyY || 0) * deg * 0.95)));
+        core.setParameterValueById("ParamBodyAngleY", Math.max(-10, Math.min(10, -(frame.bodyX || 0) * deg * 0.75)));
+        core.setParameterValueById("ParamBodyAngleZ", Math.max(-10, Math.min(10, (frame.bodyZ || 0) * deg * 0.85)));
+
+        var bL = typeof frame.blinkLeft === "number" ? frame.blinkLeft : (frame.blink || 0);
+        var bR = typeof frame.blinkRight === "number" ? frame.blinkRight : (frame.blink || 0);
+        core.setParameterValueById("ParamEyeLOpen", Math.max(0, Math.min(1, 1 - bL)));
+        core.setParameterValueById("ParamEyeROpen", Math.max(0, Math.min(1, 1 - bR)));
+        var smileVal = frame.emotion === "happy" ? Math.max(0.35, Math.min(1, frame.emotionWeight || 0.75)) : 0;
+        core.setParameterValueById("ParamEyeLSmile", smileVal);
+        core.setParameterValueById("ParamEyeRSmile", smileVal);
+        core.setParameterValueById("ParamCheek", smileVal * 0.85);
+        core.setParameterValueById("ParamEyeBallX", Math.max(-1, Math.min(1, frame.eyeX || 0)));
+        core.setParameterValueById("ParamEyeBallY", Math.max(-1, Math.min(1, frame.eyeY || 0)));
+
+        var mouthY = frame.lip && frame.lip.active ? Math.max(0, Math.min(1, (frame.lip.level || 0) * 1.15)) : 0;
+        core.setParameterValueById("ParamMouthOpenY", mouthY);
+        var mouthForm = frame.emotion === "happy" ? 0.9 : frame.emotion === "sad" || frame.emotion === "angry" ? -0.7 : 0;
+        core.setParameterValueById("ParamMouthForm", mouthForm);
+
+        // 上肢捕捉联动（如 Hiyori 的 ParamArmLA / ParamArmRA）
+        if (frame.upperBody && frame.upperBody.active) {
+          var ub = frame.upperBody;
+          core.setParameterValueById("ParamArmLA", Math.max(-1, Math.min(1, ((ub.screenRightLift || 0) - 0.5) * 1.2)));
+          core.setParameterValueById("ParamArmRA", Math.max(-1, Math.min(1, ((ub.screenLeftLift || 0) - 0.5) * 1.2)));
+        }
+
+        // 用最新头部角度触发物理运算，让头发与丝带随转头自然飘动
+        if (internal.physics && typeof internal.physics.evaluate === "function") {
+          internal.physics.evaluate(core, 0.016);
+        }
+      } catch (_) {}
+    }
 
     function makeBlobUrl(blob) {
       var u = URL.createObjectURL(blob);
@@ -360,8 +410,8 @@
       var mw = model.internalModel && model.internalModel.originalWidth ? model.internalModel.originalWidth : (model.width || 400);
       var mh = model.internalModel && model.internalModel.originalHeight ? model.internalModel.originalHeight : (model.height || 500);
       if (mw <= 0 || mh <= 0) return;
-      var scale = Math.min((cssW * 0.94) / mw, (cssH * 0.94) / mh);
-      model.scale.set(scale);
+      baseScale = Math.min((cssW * 0.94) / mw, (cssH * 0.94) / mh);
+      model.scale.set(baseScale);
       model.anchor.set(0.5, 0.5);
       model.x = cssW * 0.5;
       model.y = cssH * 0.52;
@@ -421,7 +471,8 @@
 
         cssW = Math.max(48, Math.round((opts && opts.width) || 156));
         cssH = Math.max(60, Math.round((opts && opts.height) || 198));
-        var dpr = Math.min(global.devicePixelRatio || 1, 2);
+        var maxDpr = (opts && Number(opts.maxDpr)) || 2;
+        var dpr = Math.min(global.devicePixelRatio || 1, maxDpr);
 
         app = new global.PIXI.Application({
           width: cssW,
@@ -430,7 +481,8 @@
           transparent: true,
           antialias: true,
           autoDensity: true,
-          resolution: dpr
+          resolution: dpr,
+          preserveDrawingBuffer: Boolean(opts && opts.videoCallMode)
         });
         app.view.style.cssText = "display:block;width:100%;height:100%;pointer-events:none;";
         containerEl.innerHTML = "";
@@ -439,6 +491,9 @@
         model = await global.PIXI.live2d.Live2DModel.from(modelJson, { autoInteract: false });
         bridgeCubism6RenderOrders(model);
         enableCubism5HighPrecisionMasks(model);
+        if (model.internalModel && typeof model.internalModel.on === "function") {
+          model.internalModel.on("beforeModelUpdate", applyPendingCallFrameToCore);
+        }
         app.stage.addChild(model);
         fitModel();
       },
@@ -487,7 +542,26 @@
         if (paused) app.ticker.stop();
         else app.ticker.start();
       },
+      applyCallFrame: function (frame) {
+        pendingCallFrame = frame || null;
+        if (!model || !frame) return;
+        try {
+          if (frame.framing && baseScale > 0) {
+            var fr = frame.framing;
+            var fScale = Math.max(0.55, Math.min(4.0, Number(fr.scale) || 1.15));
+            var targetScale = baseScale * fScale;
+            var curS = model.scale && model.scale.x ? model.scale.x : targetScale;
+            var nextS = curS + (targetScale - curS) * 0.24;
+            model.scale.set(nextS);
+            var targetX = cssW * 0.5 + (Number(fr.offsetX) || 0) * cssW * 0.75;
+            var targetY = cssH * 0.52 - (Number(fr.offsetY) || 0) * cssH * 0.75;
+            model.x += (targetX - model.x) * 0.24;
+            model.y += (targetY - model.y) * 0.24;
+          }
+        } catch (_) {}
+      },
       destroy: function () {
+        pendingCallFrame = null;
         try {
           if (model) { model.destroy({ children: true, texture: true, baseTexture: true }); model = null; }
           if (app) {

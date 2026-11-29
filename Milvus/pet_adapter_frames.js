@@ -217,6 +217,92 @@
     });
   }
 
+  async function importClickerZip(ctx, cfgPath, imgPaths, report) {
+    var imp = getImporters();
+    report("正在解析敲击互动桌宠配置 (config.json)…");
+    var cfgText = await ctx.entryMap[cfgPath].async("string");
+    var cfg = JSON.parse(cfgText);
+
+    // 建立 basename -> zip path 映射（兼容子目录与中文 NFC 文件名）
+    var byBase = {};
+    imgPaths.forEach(function (p) {
+      var base = p.split("/").pop();
+      if (base && !byBase[base]) byBase[base] = p;
+      var normBase = base ? base.normalize("NFC") : "";
+      if (normBase && !byBase[normBase]) byBase[normBase] = p;
+    });
+    var resolveImgKey = function (name) {
+      if (!name) return "";
+      var s = String(name).trim();
+      var base = s.split("/").pop();
+      var norm = base.normalize("NFC");
+      if (ctx.entryMap[s]) return s;
+      if (byBase[base]) return byBase[base];
+      if (byBase[norm]) return byBase[norm];
+      return "";
+    };
+
+    var imagesByName = {};
+    for (var i = 0; i < imgPaths.length; i++) {
+      var p = imgPaths[i];
+      report("正在导入贴图 (" + (i + 1) + "/" + imgPaths.length + ")…");
+      var raw = await ctx.entryMap[p].async("blob");
+      var compact = await compressFrameBlob(raw, 360);
+      var keyName = p.split("/").pop().normalize("NFC");
+      imagesByName[keyName] = compact;
+    }
+
+    var allKeys = Object.keys(imagesByName);
+    if (!allKeys.length) throw new Error("未在压缩包内找到有效贴图");
+
+    var toKey = function (name) {
+      var resolved = resolveImgKey(name);
+      return resolved ? resolved.split("/").pop().normalize("NFC") : "";
+    };
+
+    var idleKey = toKey(cfg.idle_image) || allKeys[0];
+    var tapKeys = (Array.isArray(cfg.tap_images) ? cfg.tap_images : []).map(toKey).filter(Boolean);
+    if (!tapKeys.length) tapKeys = allKeys.filter(function (k) { return k !== idleKey; });
+    if (!tapKeys.length) tapKeys = [idleKey];
+
+    var keyMappings = {};
+    if (cfg.key_mappings && typeof cfg.key_mappings === "object") {
+      Object.keys(cfg.key_mappings).forEach(function (k) {
+        var mapped = toKey(cfg.key_mappings[k]);
+        if (mapped) keyMappings[String(k).toLowerCase()] = mapped;
+      });
+    }
+
+    var squashDepth = Number(cfg.squash_depth);
+    if (!Number.isFinite(squashDepth) || squashDepth < 0 || squashDepth > 0.5) squashDepth = 0.2;
+
+    report("正在写入本地桌宠库…");
+    var petName = String(cfg.name || ctx.file.name.replace(/\.zip$/i, "") || "敲击桌宠").trim().slice(0, 20);
+    var thumbBlob = imagesByName[idleKey] || imagesByName[allKeys[0]];
+    var thumb = (imp && thumbBlob) ? await imp.makeThumbDataUrl(thumbBlob) : "";
+    var store = global.HomeDollPetStore;
+    if (!store || typeof store.savePet !== "function") throw new Error("未检测到桌宠存储模块");
+
+    return await store.savePet({
+      id: "pet_clicker_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      type: "frames",
+      name: petName,
+      sub: "敲击互动桌宠 · " + allKeys.length + " 态贴图",
+      thumb: thumb,
+      files: {
+        isAnimatedImage: false,
+        isClicker: true,
+        squashDepth: squashDepth,
+        idleImage: idleKey,
+        tapImages: tapKeys,
+        keyMappings: keyMappings,
+        imagesByName: imagesByName
+      },
+      meta: { isClicker: true, totalFrames: allKeys.length },
+      createdAt: Date.now()
+    });
+  }
+
   async function importFramesZip(ctx, report) {
     var imp = getImporters();
     var imgPaths = ctx.pathList.filter(function (p) {
@@ -224,7 +310,19 @@
     });
     if (imgPaths.length === 0) throw new Error("压缩包中未找到图片序列帧");
 
-    // 优先检测是否为 Java Shimeji-ee 标准帧包（shime1.png ~ shime46.png）
+    // 0) 优先检测是否为「敲击互动桌宠（Clicker / Bongo Cat）」包（含 config.json 且声明 idle_image/tap_images/key_mappings）
+    var cfgPath = ctx.pathList.find(function (p) { return /(?:^|\/)config\.json$/i.test(p); });
+    if (cfgPath && ctx.entryMap[cfgPath]) {
+      try {
+        var previewText = await ctx.entryMap[cfgPath].async("string");
+        var parsedCfg = JSON.parse(previewText);
+        if (parsedCfg && (parsedCfg.idle_image || parsedCfg.tap_images || parsedCfg.key_mappings)) {
+          return await importClickerZip(ctx, cfgPath, imgPaths, report);
+        }
+      } catch (_) {}
+    }
+
+    // 1) 检测是否为 Java Shimeji-ee 标准帧包（shime1.png ~ shime46.png）
     var shimeEntries = [];
     imgPaths.forEach(function (p) {
       var m = p.match(/(?:^|\/)shime(\d+)\.png$/i);
@@ -322,6 +420,19 @@
     var ctx = null;
     var imgEl = null;
     var isAnimImg = false;
+    var isClickerMode = false;
+    var clickerImages = {}; // name -> Image
+    var clickerIdleKey = "";
+    var clickerTapKeys = [];
+    var clickerKeyMap = {};
+    var clickerCurKey = "";
+    var clickerTapIdx = 0;
+    var clickerSquashDepth = 0.2;
+    var clickerSquash = 0;
+    var clickerResetTimer = null;
+    var clickerDemoTimer = null;
+    var clickerKeyListener = null;
+    var clickerPtrListener = null;
     var blobUrls = [];
     var loadedFrames = {}; // folderName -> Image[]
     var actionNames = [];
@@ -431,11 +542,34 @@
 
     var folderMetrics = {}; // folderName -> { refBw, refBh }
 
+    function triggerClickerHit(imgKey) {
+      if (!isClickerMode) return;
+      var target = (imgKey && clickerImages[imgKey]) ? imgKey : clickerTapKeys[clickerTapIdx % clickerTapKeys.length];
+      if (!imgKey) clickerTapIdx = (clickerTapIdx + 1) % Math.max(1, clickerTapKeys.length);
+      if (!target || !clickerImages[target]) target = clickerIdleKey;
+      clickerCurKey = target;
+      clickerSquash = clickerSquashDepth;
+      drawCurrentFrame();
+      if (clickerResetTimer) clearTimeout(clickerResetTimer);
+      clickerResetTimer = setTimeout(function () {
+        clickerResetTimer = null;
+        if (isClickerMode && Date.now() >= customLockUntilTs) {
+          clickerCurKey = clickerIdleKey;
+          drawCurrentFrame();
+        }
+      }, 260);
+    }
+
     function drawCurrentFrame(ts) {
       if (!canvas || !ctx) return;
-      var list = loadedFrames[curFolder] || loadedFrames[idleFolder] || [];
-      if (!list.length) return;
-      var im = list[frameIdx % list.length];
+      var im = null;
+      if (isClickerMode) {
+        im = clickerImages[clickerCurKey] || clickerImages[clickerIdleKey] || null;
+      } else {
+        var list = loadedFrames[curFolder] || loadedFrames[idleFolder] || [];
+        if (!list.length) return;
+        im = list[frameIdx % list.length];
+      }
       if (!im || !im.naturalWidth) return;
 
       var now = ts || performance.now();
@@ -446,13 +580,15 @@
         targetAngle = Math.sin(now * 0.014) * 0.1;
       }
       swingAngle += (targetAngle - swingAngle) * 0.24;
+      if (clickerSquash > 0.003) clickerSquash *= 0.78;
+      else clickerSquash = 0;
 
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
 
       var bb = im.__bbox || { left: 0, top: 0, right: im.naturalWidth, bottom: im.naturalHeight, bw: im.naturalWidth, bh: im.naturalHeight, ax: im.naturalWidth * 0.5, ay: im.naturalHeight };
-      var fm = folderMetrics[curFolder] || { refBw: bb.bw, refBh: bb.bh };
+      var fm = folderMetrics[isClickerMode ? "__clicker__" : curFolder] || { refBw: bb.bw, refBh: bb.bh };
       // 按非透明有效身形高度/宽度统一缩放，彻底消除不同动作/不同图片留白导致的忽大忽小
       var s = Math.min((cssW * 0.88) / Math.max(1, fm.refBw), (cssH * 0.82) / Math.max(1, fm.refBh));
       var dw = im.naturalWidth * s;
@@ -472,6 +608,9 @@
       } else {
         // 复刻 desktop_pet.py 脚底锚点对齐：每帧脚底 (ax, bottom) 牢牢钉在统一地面基准线上，零抖动！
         ctx.translate(cssW * 0.5, cssH * 0.92);
+        if (clickerSquash > 0.002) {
+          ctx.scale(1 + clickerSquash * 0.85, 1 - clickerSquash);
+        }
         if (Math.abs(swingAngle) > 0.003) ctx.rotate(swingAngle);
         if (shouldFlipX) ctx.scale(-1, 1);
         ctx.drawImage(im, -axScaled, -ayScaled, dw, dh);
@@ -536,8 +675,8 @@
           }
         }
       }
-      // 拎起摆动/漫步颠簸时 40fps 平滑补间旋转与起伏
-      var needSmooth = curStateClip === "lift" || curStateClip === "fall" || curStateClip === "walk" || Math.abs(swingAngle) > 0.005;
+      // 拎起摆动/漫步颠簸/敲击Q弹回弹时 40fps 平滑补间
+      var needSmooth = curStateClip === "lift" || curStateClip === "fall" || curStateClip === "walk" || Math.abs(swingAngle) > 0.005 || clickerSquash > 0.003;
       if (advanced || (needSmooth && ts - lastDrawTs >= 24)) {
         lastDrawTs = ts;
         drawCurrentFrame(ts);
@@ -580,7 +719,63 @@
           return;
         }
 
+        if (filesInfo.isClicker && filesInfo.imagesByName) {
+          isAnimImg = false;
+          isClickerMode = true;
+          clickerImages = {};
+          clickerSquashDepth = Number(filesInfo.squashDepth) || 0.2;
+          clickerIdleKey = filesInfo.idleImage || "";
+          clickerTapKeys = Array.isArray(filesInfo.tapImages) ? filesInfo.tapImages.slice() : [];
+          clickerKeyMap = filesInfo.keyMappings || {};
+
+          var keys = Object.keys(filesInfo.imagesByName);
+          var maxBw = 1, maxBh = 1;
+          for (var ci = 0; ci < keys.length; ci++) {
+            var ck = keys[ci];
+            var cim = await loadBlobImage(filesInfo.imagesByName[ck]);
+            if (cim) {
+              clickerImages[ck] = cim;
+              if (cim.__bbox) {
+                if (cim.__bbox.bw > maxBw) maxBw = cim.__bbox.bw;
+                if (cim.__bbox.bh > maxBh) maxBh = cim.__bbox.bh;
+              }
+            }
+          }
+          folderMetrics = { __clicker__: { refBw: maxBw, refBh: maxBh } };
+          if (!clickerImages[clickerIdleKey]) clickerIdleKey = Object.keys(clickerImages)[0] || "";
+          clickerTapKeys = clickerTapKeys.filter(function (k) { return Boolean(clickerImages[k]); });
+          if (!clickerTapKeys.length) clickerTapKeys = Object.keys(clickerImages);
+          clickerCurKey = clickerIdleKey;
+
+          canvas = global.document.createElement("canvas");
+          canvas.style.cssText = "display:block;width:100%;height:100%;pointer-events:none;";
+          containerEl.appendChild(canvas);
+          ctx = canvas.getContext("2d", { willReadFrequently: true });
+          this.resize(cssW, cssH, dpr);
+          drawCurrentFrame();
+
+          // 监听全局键盘敲击与屏幕点击（像 Bug Clicker / Bongo Cat 一样实时伴奏/拍桌！）
+          clickerKeyListener = function (ev) {
+            if (paused) return;
+            var k = String(ev.key || "").toLowerCase();
+            var mapped = clickerKeyMap[k] || (ev.code === "Space" ? clickerKeyMap.space : "") || "";
+            triggerClickerHit(mapped);
+          };
+          clickerPtrListener = function (ev) {
+            if (paused) return;
+            var mapped = ev.button === 2 ? clickerKeyMap.mouse_right : clickerKeyMap.mouse_left;
+            triggerClickerHit(mapped || "");
+          };
+          global.addEventListener("keydown", clickerKeyListener, { passive: true });
+          global.addEventListener("pointerdown", clickerPtrListener, { passive: true });
+
+          paused = false;
+          startLoop();
+          return;
+        }
+
         isAnimImg = false;
+        isClickerMode = false;
         isShimejiPack = Boolean(petRecord && petRecord.meta && petRecord.meta.isShimeji);
         // 与《张飞-猫》desktop_pet.py 同步：约 155~160ms/帧（6.5fps）悠闲迈步，不再过快
         fps = isShimejiPack ? 7 : 6.5;
@@ -683,6 +878,14 @@
         // 若用户刚手动点播了某个特定动作（除拖拽拎起/下落/落地外），锁定期间不被自动漫步/待机打断
         if (clip !== "lift" && clip !== "fall" && clip !== "land" && Date.now() < customLockUntilTs) return;
         curStateClip = clip;
+        if (isClickerMode) {
+          if (clip === "wave" || clip === "happy" || clip === "shy") triggerClickerHit("");
+          else if (clip === "idle" || clip === "sit" || clip === "land") {
+            clickerCurKey = clickerIdleKey;
+            drawCurrentFrame();
+          }
+          return;
+        }
         if (isAnimImg) {
           if (clip === "walk") gifMode = "walk";
           else if (clip === "idle" || clip === "sit" || clip === "land") gifMode = "idle";
@@ -706,6 +909,14 @@
         }
       },
       listCustomActions: function () {
+        if (isClickerMode) {
+          var out = [{ key: "clicker:demo", label: "节奏敲击演练" }];
+          Object.keys(clickerImages).forEach(function (nm) {
+            out.push({ key: "clicker:img:" + nm, label: nm.replace(/\.(png|webp|jpg|jpeg|gif)$/i, "").slice(0, 10) });
+          });
+          out.push({ key: "clicker:idle", label: "恢复待机" });
+          return out;
+        }
         if (isAnimImg) {
           return [
             { key: "gif:walk", label: "来回散步" },
@@ -722,6 +933,40 @@
       playCustomAction: function (key) {
         if (!key) return;
         var k = String(key);
+        if (isClickerMode) {
+          if (clickerDemoTimer) { clearInterval(clickerDemoTimer); clickerDemoTimer = null; }
+          if (k === "clicker:demo") {
+            customLockUntilTs = Date.now() + 7000;
+            var count = 0;
+            triggerClickerHit("");
+            clickerDemoTimer = setInterval(function () {
+              count++;
+              if (count > 22 || !isClickerMode) {
+                clearInterval(clickerDemoTimer);
+                clickerDemoTimer = null;
+                return;
+              }
+              triggerClickerHit("");
+            }, 260);
+            return;
+          }
+          if (k === "clicker:idle") {
+            customLockUntilTs = 0;
+            clickerCurKey = clickerIdleKey;
+            drawCurrentFrame();
+            return;
+          }
+          if (k.indexOf("clicker:img:") === 0) {
+            var imgK = k.slice(12);
+            if (clickerImages[imgK]) {
+              customLockUntilTs = Date.now() + 8000;
+              clickerCurKey = imgK;
+              clickerSquash = clickerSquashDepth;
+              drawCurrentFrame();
+            }
+          }
+          return;
+        }
         if (isAnimImg) {
           var gm = k.replace(/^gif:/, "");
           gifMode = gm;
@@ -768,6 +1013,12 @@
       },
       destroy: function () {
         stopLoop();
+        if (clickerResetTimer) { clearTimeout(clickerResetTimer); clickerResetTimer = null; }
+        if (clickerDemoTimer) { clearInterval(clickerDemoTimer); clickerDemoTimer = null; }
+        if (clickerKeyListener) { global.removeEventListener("keydown", clickerKeyListener); clickerKeyListener = null; }
+        if (clickerPtrListener) { global.removeEventListener("pointerdown", clickerPtrListener); clickerPtrListener = null; }
+        clickerImages = {};
+        isClickerMode = false;
         if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
         if (imgEl && imgEl.parentNode) imgEl.parentNode.removeChild(imgEl);
         canvas = null; ctx = null; imgEl = null;

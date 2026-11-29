@@ -237,15 +237,16 @@
     }
   }
 
-  // SullyOS 同款 VRM 演出预设（融合情绪 + 手势骨骼 + 微表情 + 原生 MorphTarget 兜底 + 镜头推拉）
+  // SullyOS + MateEngine 融合 VRM 演出预设（全身 16 骨驱动 + 表情 + 微表情 + 原生 MorphTarget 兜底）
   var SULLY_VRM_PERFORMANCES = [
     { key: "perf:wave",      label: "挥手问好", emotion: "happy",     gesture: "wave",      faces: ["smile-eyes", "grin"], camera: "medium" },
     { key: "perf:happy",     label: "开心欢呼", emotion: "happy",     gesture: "nod",       faces: ["grin", "smile-eyes"], camera: "push-in" },
+    { key: "perf:dance",     label: "节奏热舞", emotion: "happy",     gesture: "dance",     faces: ["grin"],               camera: "medium" },
     { key: "perf:wink",      label: "俏皮眨眼", emotion: "happy",     gesture: "tilt",      faces: ["wink", "grin"],       camera: "push-in" },
-    { key: "perf:angry",     label: "生气摇头", emotion: "angry",     gesture: "shake",     faces: ["brow-angry", "pout"], camera: "close" },
+    { key: "perf:angry",     label: "生气叉腰", emotion: "angry",     gesture: "shake",     faces: ["brow-angry", "pout"], camera: "close" },
     { key: "perf:sad",       label: "委屈低头", emotion: "sad",       gesture: "shy",       faces: ["brow-sad"],           camera: "pull-out" },
-    { key: "perf:surprised", label: "惊讶凑近", emotion: "surprised", gesture: "lean-in",   faces: ["brow-up"],            camera: "push-in" },
-    { key: "perf:explain",   label: "比划交谈", emotion: "happy",     gesture: "explain",   faces: ["grin"],               camera: "medium", speaking: true },
+    { key: "perf:surprised", label: "惊讶后仰", emotion: "surprised", gesture: "lean-in",   faces: ["brow-up"],            camera: "push-in" },
+    { key: "perf:explain",   label: "比划说话", emotion: "happy",     gesture: "explain",   faces: ["grin"],               camera: "medium", speaking: true },
     { key: "perf:tehe",      label: "吐舌卖萌", emotion: "relaxed",   gesture: "tilt",      faces: ["wink", "tehe"],       camera: "push-in" },
     { key: "perf:sit",       label: "坐姿晃脚", emotion: "calm",      gesture: "sit",       faces: [],                     camera: "medium" },
     { key: "perf:idle",      label: "自然待机", emotion: "calm",      gesture: "idle",      faces: [],                     camera: "medium" }
@@ -276,11 +277,15 @@
     var pokeStartSec = -10;
     var turnDeg = 0;
     var dragVx = 0;
+    var lookTargetX = 0; // 鼠标/目光跟随归一化坐标 (-1 ~ 1)
+    var lookTargetY = 0;
+    var pointerMoveHandler = null;
     var cssW = 156;
     var cssH = 198;
     var paused = false;
     var rafId = 0;
     var lastTs = 0;
+    var externalCallFrame = null; // 视频通话导演每帧注入的 CallAvatarFrame
 
     // SullyOS setBone: 用 YXZ 欧拉角转四元数并 slerp 平滑驱动 VRM 归一化骨骼
     function setVrmBone(THREE, vrm, boneName, x, y, z, alpha) {
@@ -351,7 +356,8 @@
       rafId = 0;
       if (paused || !renderer || !scene || !camera) return;
 
-      var isLowPower = curClip === "idle" && Math.abs(dragVx) < 0.2;
+      try {
+      var isLowPower = !externalCallFrame && curClip === "idle" && !activePerf && Math.abs(dragVx) < 0.2;
       var minInterval = isLowPower ? 33 : 16;
       if (ts - lastTs >= minInterval) {
         var dt = lastTs ? Math.min(0.08, (ts - lastTs) * 0.001) : 0.016;
@@ -370,121 +376,171 @@
           activePerf = null;
         }
         var THREE = global.THREE;
+        var cf = externalCallFrame;
         if (currentVrm && currentVrm.humanoid && THREE) {
           var blend = 1 - Math.exp(-dt * 8.5);
           var br = Math.sin(tSec * 2.2);
           var perf = activePerf;
-          var gesture = perf ? perf.gesture : (curClip === "wave" || curClip === "happy" ? "wave" : curClip === "shy" ? "shy" : curClip);
-          var emotion = perf ? perf.emotion : (curClip === "wave" || curClip === "happy" ? "happy" : "calm");
-          var faces = (perf && perf.faces) || [];
-          var speaking = Boolean(perf && perf.speaking);
-          var localT = perf ? Math.max(0, tSec - activePerfStartSec) : tSec;
+          var gesture = cf ? (cf.gesture || "idle") : (perf ? perf.gesture : (curClip === "wave" || curClip === "happy" ? "wave" : curClip === "shy" ? "shy" : curClip));
+          var emotion = cf ? (cf.emotion || "neutral") : (perf ? perf.emotion : (curClip === "wave" || curClip === "happy" ? "happy" : "calm"));
+          var faces = cf ? (cf.faces || []) : ((perf && perf.faces) || []);
+          var speaking = cf ? Boolean(cf.speaking) : Boolean(perf && perf.speaking);
+          var localT = cf ? (cf.gestureElapsedSec || 0) : (perf ? Math.max(0, tSec - activePerfStartSec) : tSec);
 
           if (!playingVrma) {
-            var headX = 0, headY = Math.sin(tSec * 0.85) * 0.08, headZ = Math.sin(tSec * 1.1) * 0.05;
-            var bodyX = br * 0.03, bodyY = 0, bodyZ = 0;
-            // SullyOS VRM 归一化坐标系：leftUpperArm Z = +1.08 为自然垂手，rightUpperArm Z = -1.08 为自然垂手！
-            var leftLift = 0, rightLift = 0;
-            var leftArmX = 0.04, rightArmX = 0.04;
-            var leftLowerX = -0.08, rightLowerX = -0.08;
-            var leftLowerZ = -0.06, rightLowerZ = 0.06;
+            // MateEngine 同款自然活人感待机（视频通话模式下优先使用导演弹簧物理姿态）
+            var idleLookY = cf ? (cf.headY || 0) : (Math.sin(tSec * 0.72) * 0.14 + lookTargetX * 0.24);
+            var idleLookX = cf ? (cf.headX || 0) : (Math.sin(tSec * 0.55) * 0.05 - lookTargetY * 0.14);
+            var headX = idleLookX, headY = idleLookY, headZ = cf ? (cf.headZ || 0) : Math.sin(tSec * 0.95) * 0.06;
+            var bodyX = cf ? (cf.bodyX || 0) : br * 0.035;
+            var bodyY = cf ? (cf.bodyY || 0) : (Math.sin(tSec * 0.6) * 0.05 + lookTargetX * 0.08);
+            var bodyZ = cf ? (cf.bodyZ || 0) : Math.sin(tSec * 0.9) * 0.035;
+            var hipsZ = Math.sin(tSec * 0.9) * 0.025;
+            // SullyOS VRM 归一化坐标系：leftUpperArm Z = +1.08 为自然垂手，rightUpperArm Z = -1.08 为自然垂手
+            var leftLift = 0.04 + br * 0.025, rightLift = 0.04 + br * 0.025;
+            var leftArmX = 0.06, rightArmX = 0.06;
+            var leftLowerX = -0.14, rightLowerX = -0.14;
+            var leftLowerZ = -0.10, rightLowerZ = 0.10;
             var lLegX = 0, rLegX = 0, lKneeX = 0, rKneeX = 0;
-            var eyeX = 0, eyeY = 0;
+            var eyeX = cf ? (cf.eyeX || 0) : lookTargetX * 0.55;
+            var eyeY = cf ? (cf.eyeY || 0) : lookTargetY * 0.35;
 
             if (gesture === "wave") {
-              rightLift = 0.88;
+              rightLift = 0.95;
               rightArmX = -0.18;
               rightLowerX = -0.28;
-              rightLowerZ = 0.92 + Math.sin(localT * 8.5) * 0.26;
-              leftLift = 0.12 + Math.sin(localT * 4.2) * 0.06;
-              headZ = -0.14;
-              headY = 0.10;
-              bodyZ = -0.08;
+              rightLowerZ = 0.98 + Math.sin(localT * 8.5) * 0.30;
+              leftLift = 0.14 + Math.sin(localT * 4.2) * 0.06;
+              headZ = -0.16;
+              headY = 0.12;
+              bodyZ = -0.09;
+            } else if (gesture === "dance") {
+              // MateEngine 节奏热舞：4 拍律动（扭胯 + 屈膝弹跳 + 左右交替挥臂 + 摇头卡点）
+              var beatPhase = localT * 5.6;
+              var beatSin = Math.sin(beatPhase);
+              var beatBounce = Math.abs(Math.sin(beatPhase));
+              hipsZ = beatSin * 0.14;
+              bodyZ = -beatSin * 0.12;
+              bodyY = beatSin * 0.22;
+              headZ = beatSin * 0.18;
+              headX = -beatBounce * 0.14;
+              leftLift = 0.45 + Math.max(0, beatSin) * 0.65;
+              rightLift = 0.45 + Math.max(0, -beatSin) * 0.65;
+              leftLowerX = -0.55; rightLowerX = -0.55;
+              leftLowerZ = -0.45 - Math.max(0, beatSin) * 0.45;
+              rightLowerZ = 0.45 + Math.max(0, -beatSin) * 0.45;
+              lLegX = -0.18 - beatBounce * 0.22;
+              rLegX = -0.18 - beatBounce * 0.22;
+              lKneeX = 0.28 + beatBounce * 0.36;
+              rKneeX = 0.28 + beatBounce * 0.36;
             } else if (gesture === "nod") {
               var beat = Math.sin(localT * 8.4);
               headX = beat * 0.26;
               bodyX = beat * 0.14;
-              leftLift = 0.52 + Math.abs(beat) * 0.25;
-              rightLift = 0.52 + Math.abs(beat) * 0.25;
-              leftLowerX = -0.45; rightLowerX = -0.45;
-              leftLowerZ = -0.55; rightLowerZ = 0.55;
+              leftLift = 0.62 + Math.abs(beat) * 0.32;
+              rightLift = 0.62 + Math.abs(beat) * 0.32;
+              leftLowerX = -0.48; rightLowerX = -0.48;
+              leftLowerZ = -0.58; rightLowerZ = 0.58;
             } else if (gesture === "shake") {
               var sweep = Math.sin(localT * 7.5);
               headY = sweep * 0.36;
               headZ = -sweep * 0.08;
               bodyY = sweep * 0.18;
-              // 双手叉腰生气姿态
-              leftLift = 0.42; rightLift = 0.42;
-              leftLowerX = -0.35; rightLowerX = -0.35;
-              leftLowerZ = -0.82; rightLowerZ = 0.82;
+              leftLift = 0.44; rightLift = 0.44;
+              leftLowerX = -0.38; rightLowerX = -0.38;
+              leftLowerZ = -0.86; rightLowerZ = 0.86;
             } else if (gesture === "shy") {
-              headX = 0.26;
-              headZ = -0.16 + Math.sin(localT * 2.5) * 0.06;
+              headX = 0.28;
+              headZ = -0.18 + Math.sin(localT * 2.5) * 0.06;
               bodyX = 0.12;
               eyeY = -0.35;
-              leftLift = 0.36; rightLift = 0.36;
-              leftLowerX = -0.34; rightLowerX = -0.34;
-              leftLowerZ = -0.78; rightLowerZ = 0.78;
+              leftLift = 0.38; rightLift = 0.38;
+              leftLowerX = -0.38; rightLowerX = -0.38;
+              leftLowerZ = -0.82; rightLowerZ = 0.82;
             } else if (gesture === "tilt") {
               headZ = -0.28;
               headY = 0.14;
               bodyZ = -0.14;
-              rightLift = 0.62;
-              rightLowerX = -0.42;
-              rightLowerZ = 0.72;
+              rightLift = 0.68;
+              rightLowerX = -0.46;
+              rightLowerZ = 0.78;
             } else if (gesture === "lean-in") {
-              headX = -0.16;
-              bodyX = 0.22;
-              leftLift = 0.48; rightLift = 0.48;
-              leftLowerX = -0.38; rightLowerX = -0.38;
-              leftLowerZ = -0.45; rightLowerZ = 0.45;
+              headX = -0.18;
+              bodyX = -0.16;
+              leftLift = 0.58; rightLift = 0.58;
+              leftLowerX = -0.45; rightLowerX = -0.45;
+              leftLowerZ = -0.48; rightLowerZ = 0.48;
             } else if (gesture === "explain") {
               var sw = Math.sin(localT * 3.6);
               var acc = (Math.sin(localT * 9.2) + 1) * 0.5;
               headY = sw * 0.18;
               headZ = -sw * 0.10;
               bodyY = sw * 0.16;
-              leftLift = 0.28 + acc * 0.24;
-              rightLift = 0.34 + acc * 0.28;
-              leftLowerX = -0.28 - acc * 0.12;
-              rightLowerX = -0.26 - acc * 0.12;
-              leftLowerZ = -0.46;
-              rightLowerZ = 0.54;
+              leftLift = 0.30 + acc * 0.26;
+              rightLift = 0.36 + acc * 0.30;
+              leftLowerX = -0.30 - acc * 0.14;
+              rightLowerX = -0.28 - acc * 0.14;
+              leftLowerZ = -0.48;
+              rightLowerZ = 0.56;
             } else if (gesture === "walk") {
               var st = Math.sin(tSec * 6.5);
-              leftArmX = st * 0.42; rightArmX = -st * 0.42;
+              leftArmX = st * 0.45; rightArmX = -st * 0.45;
               leftLift = 0.12; rightLift = 0.12;
-              lLegX = -st * 0.48; rLegX = st * 0.48;
+              lLegX = -st * 0.50; rLegX = st * 0.50;
+              lKneeX = Math.max(0, st) * 0.38; rKneeX = Math.max(0, -st) * 0.38;
             } else if (gesture === "sit") {
-              lLegX = -1.25 + Math.sin(tSec * 3.8) * 0.14;
-              rLegX = -1.25 - Math.sin(tSec * 3.8) * 0.14;
-              lKneeX = 0.85; rKneeX = 0.85;
-              leftLift = 0.15; rightLift = 0.15;
+              lLegX = -1.28 + Math.sin(tSec * 3.8) * 0.14;
+              rLegX = -1.28 - Math.sin(tSec * 3.8) * 0.14;
+              lKneeX = 1.05; rKneeX = 1.05;
+              leftLift = 0.16; rightLift = 0.16;
               headZ = Math.sin(tSec * 1.8) * 0.12;
-            } else if (gesture === "lift") {
-              leftLift = 0.78 + Math.sin(tSec * 8.0) * 0.18;
-              rightLift = 0.78 - Math.sin(tSec * 8.0) * 0.18;
-              lLegX = Math.sin(tSec * 8.5) * 0.32;
-              rLegX = -Math.sin(tSec * 8.5) * 0.32;
+            } else if (gesture === "lift" || gesture === "fall") {
+              leftLift = 0.85 + Math.sin(tSec * 8.5) * 0.20;
+              rightLift = 0.85 - Math.sin(tSec * 8.5) * 0.20;
+              lLegX = Math.sin(tSec * 9.0) * 0.34;
+              rLegX = -Math.sin(tSec * 9.0) * 0.34;
+              lKneeX = 0.35; rKneeX = 0.35;
+            } else if (gesture === "land") {
+              bodyX = 0.18;
+              lLegX = -0.45; rLegX = -0.45;
+              lKneeX = 0.78; rKneeX = 0.78;
+              leftLift = 0.32; rightLift = 0.32;
             }
 
+            // 我方自拍上肢实时捕捉（PoseLandmarker 镜像驱动 VRM 双臂与双肩）
+            if (cf && cf.isFaceTrack && cf.upperBody && cf.upperBody.active) {
+              var ub = cf.upperBody;
+              // VRM 面向屏幕：rightUpperArm 在画面左侧，leftUpperArm 在画面右侧
+              rightLift = Math.max(0.04, Math.min(2.0, (ub.screenLeftLift || 0) * 0.88));
+              leftLift = Math.max(0.04, Math.min(2.0, (ub.screenRightLift || 0) * 0.88));
+              rightLowerZ = 0.10 + (ub.screenLeftElbow || 0) * 0.82;
+              leftLowerZ = -(0.10 + (ub.screenRightElbow || 0) * 0.82);
+              rightLowerX = -0.14 - (ub.screenLeftElbow || 0) * 0.32;
+              leftLowerX = -0.14 - (ub.screenRightElbow || 0) * 0.32;
+              bodyZ += (ub.shoulderTilt || 0) * 0.45;
+            }
+
+            setVrmBone(THREE, currentVrm, "hips", 0, 0, hipsZ, blend * 0.7);
             setVrmBone(THREE, currentVrm, "head", headX, headY, headZ, blend);
             setVrmBone(THREE, currentVrm, "neck", headX * 0.28, headY * 0.25, headZ * 0.28, blend);
             setVrmBone(THREE, currentVrm, "chest", bodyX, bodyY, bodyZ, blend * 0.75);
             setVrmBone(THREE, currentVrm, "spine", bodyX * 0.5, bodyY * 0.4, bodyZ * 0.5, blend * 0.6);
-            setVrmBone(THREE, currentVrm, "leftUpperArm", leftArmX + leftLift * 0.38, -0.06, 1.08 - leftLift, blend);
-            setVrmBone(THREE, currentVrm, "rightUpperArm", rightArmX + rightLift * 0.36, 0.06, -1.08 + rightLift, blend);
-            setVrmBone(THREE, currentVrm, "leftLowerArm", leftLowerX, 0, leftLowerZ, blend);
-            setVrmBone(THREE, currentVrm, "rightLowerArm", rightLowerX, 0, rightLowerZ, blend);
+            // @pixiv/three-vrm@1.0.9 实测验证：leftUpperArm Z = -1.12 为自然垂手(+抬臂)，rightUpperArm Z = +1.12 为自然垂手(-抬臂)
+            setVrmBone(THREE, currentVrm, "leftUpperArm", leftArmX + leftLift * 0.32, 0.06, -1.12 + leftLift, blend);
+            setVrmBone(THREE, currentVrm, "rightUpperArm", rightArmX + rightLift * 0.32, -0.06, 1.12 - rightLift, blend);
+            setVrmBone(THREE, currentVrm, "leftLowerArm", leftLowerX, 0, -leftLowerZ, blend);
+            setVrmBone(THREE, currentVrm, "rightLowerArm", rightLowerX, 0, -rightLowerZ, blend);
             setVrmBone(THREE, currentVrm, "leftUpperLeg", lLegX, 0, 0, blend);
             setVrmBone(THREE, currentVrm, "rightUpperLeg", rLegX, 0, 0, blend);
             setVrmBone(THREE, currentVrm, "leftLowerLeg", lKneeX, 0, 0, blend);
             setVrmBone(THREE, currentVrm, "rightLowerLeg", rKneeX, 0, 0, blend);
-            setVrmBone(THREE, currentVrm, "leftEye", -eyeY * 0.14, eyeX * 0.18, 0, Math.min(1, blend * 1.8));
-            setVrmBone(THREE, currentVrm, "rightEye", -eyeY * 0.14, eyeX * 0.18, 0, Math.min(1, blend * 1.8));
+            setVrmBone(THREE, currentVrm, "leftEye", -eyeY * 0.16, eyeX * 0.20, 0, Math.min(1, blend * 1.8));
+            setVrmBone(THREE, currentVrm, "rightEye", -eyeY * 0.16, eyeX * 0.20, 0, Math.min(1, blend * 1.8));
           }
 
-          // SullyOS 表情包络 + 微表情叠加层 + 原生 MorphTarget 直驱兜底
+          // SullyOS 表情包络 + 微表情叠加层
+          var pendingDirectKey = "";
+          var pendingDirectWeight = 0;
           var manager = currentVrm.expressionManager;
           if (manager) {
             var blinkVal = 0;
@@ -498,50 +554,67 @@
               activeCustomExpr = "";
             }
 
-            // 清零基础预设防止残留
             ["happy", "angry", "sad", "surprised", "relaxed", "blink", "blinkLeft", "blinkRight", "aa", "ih", "ou", "ee", "oh"].forEach(function (p) {
               try { manager.setValue(p, 0); } catch (_) {}
             });
 
             if (activeCustomExpr) {
               try { manager.setValue(activeCustomExpr, 1.0); } catch (_) {}
-              applyDirectMorphTargets(activeCustomExpr, 0.95);
+              pendingDirectKey = activeCustomExpr;
+              pendingDirectWeight = 0.95;
             } else {
-              manager.setValue("blink", blinkVal);
-              if (emotion === "happy") manager.setValue("happy", 0.85);
-              else if (emotion === "angry") manager.setValue("angry", 0.92);
-              else if (emotion === "sad") manager.setValue("sad", 0.92);
-              else if (emotion === "surprised") manager.setValue("surprised", 0.92);
-              else if (emotion === "relaxed") manager.setValue("relaxed", 0.85);
+              var useBlink = cf ? (cf.blink || 0) : blinkVal;
+              var emoW = cf ? Math.max(0.2, Math.min(1, cf.emotionWeight || 0.9)) : 0.94;
+              if (cf && cf.isFaceTrack && typeof cf.blinkLeft === "number" && typeof cf.blinkRight === "number") {
+                manager.setValue("blinkLeft", cf.blinkLeft);
+                manager.setValue("blinkRight", cf.blinkRight);
+                manager.setValue("blink", Math.min(cf.blinkLeft, cf.blinkRight));
+              } else {
+                manager.setValue("blink", useBlink);
+              }
+              if (emotion === "happy") manager.setValue("happy", emoW);
+              else if (emotion === "angry") manager.setValue("angry", emoW);
+              else if (emotion === "sad") manager.setValue("sad", emoW);
+              else if (emotion === "surprised") manager.setValue("surprised", emoW);
+              else if (emotion === "relaxed") manager.setValue("relaxed", emoW);
 
-              // SullyOS 微表情层 (wink / grin / pout / smile-eyes / brow-*)
               if (faces.indexOf("wink") >= 0) {
                 manager.setValue("blink", 0);
-                manager.setValue("blinkRight", 0.98);
+                manager.setValue("blinkRight", 1.0);
               }
-              if (faces.indexOf("grin") >= 0) manager.setValue("ih", 0.65);
-              if (faces.indexOf("pout") >= 0) manager.setValue("ou", 0.72);
-              if (faces.indexOf("smile-eyes") >= 0) manager.setValue("blink", Math.max(blinkVal, 0.45));
+              if (faces.indexOf("grin") >= 0) manager.setValue("ih", 0.68);
+              if (faces.indexOf("pout") >= 0) manager.setValue("ou", 0.76);
+              if (faces.indexOf("smile-eyes") >= 0) manager.setValue("blink", Math.max(useBlink, 0.48));
 
-              // 说话动态口型 viseme
-              if (speaking) {
-                var mouth = 0.25 + Math.max(0, Math.sin(tSec * 12.2)) * 0.42 + Math.max(0, Math.sin(tSec * 7.7)) * 0.18;
+              if (cf && cf.lip && cf.lip.active) {
+                manager.setValue("aa", cf.lip.aa || 0);
+                manager.setValue("ih", Math.max(faces.indexOf("grin") >= 0 ? 0.68 : 0, cf.lip.ih || 0));
+                manager.setValue("ou", Math.max(faces.indexOf("pout") >= 0 ? 0.76 : 0, cf.lip.ou || 0));
+                manager.setValue("ee", cf.lip.ee || 0);
+                manager.setValue("oh", cf.lip.oh || 0);
+              } else if (speaking) {
+                var mouth = 0.25 + Math.max(0, Math.sin(tSec * 12.2)) * 0.45 + Math.max(0, Math.sin(tSec * 7.7)) * 0.20;
                 var vowel = (Math.sin(tSec * 8.1) + 1) * 0.5;
                 manager.setValue("aa", mouth * (0.6 + (1 - vowel) * 0.35));
-                manager.setValue("oh", mouth * (1 - vowel) * 0.35);
-                manager.setValue("ee", mouth * vowel * 0.4);
+                manager.setValue("oh", mouth * (1 - vowel) * 0.38);
+                manager.setValue("ee", mouth * vowel * 0.42);
               }
 
-              // Direct MorphTarget 兜底（解决秦彻 Q 版等 VRM 的 Angry/Sorrow preset binds 为空或被 Neutral 压制的问题）
-              var directKey = faces.indexOf("tehe") >= 0 ? "tehe"
+              pendingDirectKey = faces.indexOf("tehe") >= 0 ? "tehe"
                 : faces.indexOf("wink") >= 0 ? "wink"
                 : emotion !== "calm" && emotion !== "neutral" ? emotion
-                : (blinkVal > 0.2 ? "blink" : "");
-              applyDirectMorphTargets(directKey, directKey === "blink" ? blinkVal : 0.92);
+                : (useBlink > 0.2 ? "blink" : "");
+              pendingDirectWeight = pendingDirectKey === "blink" ? useBlink : emoW;
             }
           }
 
+          // 关键顺序：先让 VRM 更新归一化骨骼与标准表情，再在之后叠加原生 MorphTarget 兜底，避免被 expressionManager.update() 清零！
           currentVrm.update(dt);
+          if (pendingDirectKey && pendingDirectWeight > 0.01) {
+            applyDirectMorphTargets(pendingDirectKey, pendingDirectWeight);
+          } else {
+            applyDirectMorphTargets("", 0);
+          }
         }
 
         if (pivot) {
@@ -596,9 +669,28 @@
           pivot.rotation.z += (targetRotZ - pivot.rotation.z) * 0.2;
           pivot.rotation.x += (targetRotX - pivot.rotation.x) * 0.2;
           pivot.scale.set(sx, sy, sz);
+
+          // 视频通话模式：直接驱动 3D 摄像机推进/拉远与平移（杜绝缩放模型导致的近裁剪或特写失真）
+          if (cf && cf.framing && camera) {
+            var fr = cf.framing;
+            var fScale = Math.max(0.55, Math.min(4.0, Number(fr.scale) || 1.15));
+            var fx = (Number(fr.offsetX) || 0) * 1.15;
+            var fy = (Number(fr.offsetY) || 0) * 1.15;
+            var cz = (Number(cf.cameraZoom) || 0);
+            var targetCamZ = Math.max(0.72, 3.35 / fScale - cz * 0.65);
+            var targetCamX = -fx;
+            var targetCamY = 0.12 - fy;
+            camera.position.x += (targetCamX - camera.position.x) * 0.22;
+            camera.position.y += (targetCamY - camera.position.y) * 0.22;
+            camera.position.z += (targetCamZ - camera.position.z) * 0.22;
+            camera.lookAt(camera.position.x, camera.position.y - 0.05, 0);
+          }
         }
 
         renderer.render(scene, camera);
+      }
+      } catch (loopErr) {
+        console.warn("[HomeDollPet VRM] renderLoop warning:", loopErr);
       }
       rafId = global.requestAnimationFrame(renderLoop);
     }
@@ -629,7 +721,8 @@
 
         cssW = Math.max(48, Math.round((opts && opts.width) || 156));
         cssH = Math.max(60, Math.round((opts && opts.height) || 198));
-        var dpr = Math.min(global.devicePixelRatio || 1, 2);
+        var maxDpr = (opts && Number(opts.maxDpr)) || 2;
+        var dpr = Math.min(global.devicePixelRatio || 1, maxDpr);
 
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(30, cssW / cssH, 0.05, 100);
@@ -646,7 +739,12 @@
         rimLight.position.set(-2.2, 1.8, -1.5);
         scene.add(rimLight);
 
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "default" });
+        renderer = new THREE.WebGLRenderer({
+          alpha: true,
+          antialias: true,
+          powerPreference: "default",
+          preserveDrawingBuffer: Boolean(opts && opts.videoCallMode)
+        });
         renderer.setPixelRatio(dpr);
         renderer.setSize(cssW, cssH, false);
         renderer.setClearColor(0x000000, 0);
@@ -692,9 +790,20 @@
         currentVrm = (gltf.userData && gltf.userData.vrm) || null;
         if (currentVrm && global.THREE_VRM && global.THREE_VRM.VRMUtils) {
           var VU = global.THREE_VRM.VRMUtils;
-          if (typeof VU.removeUnnecessaryVertices === "function") VU.removeUnnecessaryVertices(currentVrm.scene);
-          if (typeof VU.combineSkeletons === "function") VU.combineSkeletons(currentVrm.scene);
+          // 注意：严禁对 three-vrm@1.0.9 调用 removeUnnecessaryVertices / combineSkeletons，
+          // 它们会重建 Geometry 与 Skeleton 导致 VRM 1.0(miku.vrm) 与 0.x 骨骼脱钩僵住且 MorphTarget 失效！
           if (typeof VU.rotateVRM0 === "function") VU.rotateVRM0(currentVrm);
+        }
+
+        // 绑定全局目光追随（MateEngine 同款：桌宠微微转头看你的鼠标/手指方向）
+        if (global.document && !pointerMoveHandler) {
+          pointerMoveHandler = function (ev) {
+            var vw = global.innerWidth || 390;
+            var vh = global.innerHeight || 844;
+            lookTargetX = Math.max(-1, Math.min(1, (ev.clientX / vw) * 2 - 1));
+            lookTargetY = Math.max(-1, Math.min(1, 1 - (ev.clientY / vh) * 2));
+          };
+          global.document.addEventListener("pointermove", pointerMoveHandler, { passive: true });
         }
 
         var model = (currentVrm && currentVrm.scene) || gltf.scene || (gltf.scenes && gltf.scenes[0]);
@@ -760,6 +869,14 @@
 
         curClip = (opts && opts.initialClip) || "idle";
         paused = false;
+        // 首帧即应用自然垂手姿态，彻底杜绝加载瞬间或首帧闪现 T-Pose
+        if (currentVrm && currentVrm.humanoid) {
+          setVrmBone(THREE, currentVrm, "leftUpperArm", 0.06, 0.06, -1.12, 1);
+          setVrmBone(THREE, currentVrm, "rightUpperArm", 0.06, -0.06, 1.12, 1);
+          setVrmBone(THREE, currentVrm, "leftLowerArm", -0.14, 0, 0.10, 1);
+          setVrmBone(THREE, currentVrm, "rightLowerArm", -0.14, 0, -0.10, 1);
+          currentVrm.update(0.016);
+        }
         renderer.render(scene, camera);
         startLoop();
       },
@@ -927,8 +1044,15 @@
         if (paused) stopLoop();
         else startLoop();
       },
+      applyCallFrame: function (frame) {
+        externalCallFrame = frame || null;
+      },
       destroy: function () {
         stopLoop();
+        if (pointerMoveHandler && global.document) {
+          global.document.removeEventListener("pointermove", pointerMoveHandler);
+          pointerMoveHandler = null;
+        }
         try {
           if (mixer) { mixer.stopAllAction(); mixer = null; }
           clipActions = [];

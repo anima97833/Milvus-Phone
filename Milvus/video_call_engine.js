@@ -367,7 +367,7 @@
           );
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     return participants.map((p) => {
       const hit = allChars.find((c) => String(c.id) === String(p.id) || (c.name && c.name === p.name));
@@ -405,7 +405,7 @@
         try {
           const docCtx = await global.characterDocStore.getEnabledDocContext(p.id);
           if (docCtx && docCtx.trim()) lines.push(`- 角色专属设定摘录：${docCtx.trim().slice(0, 500)}`);
-        } catch (e) {}
+        } catch (e) { }
       }
       charBlocks.push(lines.join("\n"));
     }
@@ -429,7 +429,7 @@
         if (activeUser.style) uLines.push(`- 说话风格：${activeUser.style}`);
         userPersonaBlock = `【用户身份配置库设定】\n${uLines.join("\n")}`;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // 3. 用户在「设置 - 世界书设置」中开启的世界书条目
     let worldBookBlock = "";
@@ -440,7 +440,7 @@
           worldBookBlock = `【已开启的世界书条目】\n${String(wb).trim().slice(0, 1800)}`;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // 4. 传讯主线中角色与该用户的近期上下文（最近 16 条）
     let recentChatHistory = [];
@@ -453,7 +453,7 @@
           const arr = await global.chatHistoryStore.getMessages(cid);
           if (Array.isArray(arr)) recentChatHistory = arr.slice(-16);
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     return {
@@ -476,7 +476,8 @@
     userInput = "",
     userName = "主公",
     hasSnapshot = false,
-    isWhiteboard = false
+    isWhiteboard = false,
+    isVirtualAvatar = false
   }) {
     const finalUserName = (roleplayBundle && roleplayBundle.resolvedUserName) || userName || "主公";
     const srcHistory = (roleplayBundle && Array.isArray(roleplayBundle.recentChatHistory) && roleplayBundle.recentChatHistory.length > 0)
@@ -499,9 +500,11 @@
 
     const visionNote = isWhiteboard
       ? "\n【会议白板画作】用户在视频会议的白板上亲手涂写了一幅画作或文字（见附带图片）。请务必仔细辨认白板上的图案、形状或手写字，结合你的角色性格做出生动有趣的猜测、夸奖或吐槽！"
+      : isVirtualAvatar
+      ? "\n【虚拟皮套实时画面】用户开启了实时面捕虚拟形象出镜，本轮附带了用户虚拟皮套此刻的表情与姿态画面。请自然结合你看到的虚拟形象外观、表情（如微笑、眨眼、张嘴、歪头）进行互动与点评，但切勿机械说出“你发了一张图片”。"
       : hasSnapshot
-      ? "\n【实时视频画面】用户开启了摄像头，本轮消息附带了用户此刻的视频画面截图（可能带有虚拟背景）。请务必结合你看到的真实画面（表情、穿搭、举起的物件、背景）自然互动与点评，但切勿机械说出“你发了一张图片”。"
-      : "";
+        ? "\n【实时视频画面】用户开启了摄像头，本轮消息附带了用户此刻的视频画面截图（可能带有虚拟背景）。请务必结合你看到的真实画面（表情、穿搭、举起的物件、背景）自然互动与点评，但切勿机械说出“你发了一张图片”。"
+        : "";
 
     const fallbackProfile = participants
       .map((p) => `- ${p.name} (ID:${p.id})${p.mbti ? ` | MBTI:${p.mbti}` : ""}${p.constellation ? ` | 星座:${p.constellation}` : ""}${p.speakingStyle ? ` | 语言风格:${p.speakingStyle}` : ""}${p.personality ? ` | 性格:${p.personality}` : ""}${p.background ? ` | 背景:${String(p.background).slice(0, 240)}` : ""}`)
@@ -600,7 +603,7 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
         if (raw) configs = JSON.parse(raw) || [];
         const si = global.localStorage.getItem("selected_api_config_index");
         if (si !== null && si !== "") idx = parseInt(si, 10) || 0;
-      } catch (e) {}
+      } catch (e) { }
     }
     const cfg = configs[idx] || configs[0];
     if (!cfg || !cfg.url) return null;
@@ -608,8 +611,8 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
     const endpoint = /\/chat\/completions$/i.test(base)
       ? base
       : cfg.type === "official"
-      ? (/\/v1$/i.test(base) ? `${base}/chat/completions` : `${base}/v1/chat/completions`)
-      : (/\/v1$/i.test(base) ? `${base}/chat/completions` : `${base}/api/chat/completions`);
+        ? (/\/v1$/i.test(base) ? `${base}/chat/completions` : `${base}/v1/chat/completions`)
+        : (/\/v1$/i.test(base) ? `${base}/chat/completions` : `${base}/api/chat/completions`);
     return {
       endpoint,
       apiKey: cfg.apiKey || cfg.key || "",
@@ -695,13 +698,13 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
     if (global.chatHistoryStore && typeof global.chatHistoryStore.appendMessage === "function") {
       try {
         await global.chatHistoryStore.appendMessage(cid, record);
-      } catch (e) {}
+      } catch (e) { }
     }
     try {
       if (typeof global.dispatchEvent === "function" && typeof CustomEvent === "function") {
         global.dispatchEvent(new CustomEvent(SAVED_EVENT, { detail: { chatId: cid, record } }));
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // ==========================================
@@ -749,7 +752,7 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
           if (isRenderableImgUrl(val)) return val;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
     return "";
   }
 
@@ -949,6 +952,13 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
       const [transcript, setTranscript] = useState([]);
       const [floats, setFloats] = useState([]);
       const [resolvedAvatars, setResolvedAvatars] = useState({});
+      const [petPickerChar, setPetPickerChar] = useState(null); // { id, name } | null
+      const [selfFaceTrackOn, setSelfFaceTrackOn] = useState(false);
+      const [speechBySpeaker, setSpeechBySpeaker] = useState(() =>
+        initialSpeaker && initialSpeaker.id
+          ? { [initialSpeaker.id]: { text: initialText || "", action: initialAction || "", seq: 1 } }
+          : {}
+      );
 
       const videoRef = useRef(null);
       const streamRef = useRef(null);
@@ -957,7 +967,7 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
 
       const revokeAllBlobUrls = () => {
         for (const u of blobUrlsRef.current) {
-          try { URL.revokeObjectURL(u); } catch (e) {}
+          try { URL.revokeObjectURL(u); } catch (e) { }
         }
         blobUrlsRef.current = [];
       };
@@ -984,7 +994,9 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
             portraitOffsetY: Number(rec.portraitOffsetY) || 0,
             bgPresetId: rec.bgPresetId || "none",
             bgUrl,
-            bgBlur: Number(rec.bgBlur) || 0
+            bgBlur: Number(rec.bgBlur) || 0,
+            boundPetId: rec.boundPetId || "",
+            avatarFraming: rec.avatarFraming || null
           };
         }
         setStageAssets(next);
@@ -1010,7 +1022,7 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
       const stopCameraStream = () => {
         if (streamRef.current) {
           streamRef.current.getTracks().forEach((t) => {
-            try { t.stop(); } catch (e) {}
+            try { t.stop(); } catch (e) { }
           });
           streamRef.current = null;
         }
@@ -1047,7 +1059,7 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
       useEffect(() => {
         if (cameraOn && streamRef.current && videoRef.current && videoRef.current.srcObject !== streamRef.current) {
           videoRef.current.srcObject = streamRef.current;
-          videoRef.current.play().catch(() => {});
+          videoRef.current.play().catch(() => { });
         }
       }, [cameraOn, prefs.layoutMode]);
 
@@ -1074,7 +1086,7 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
           setTimeout(() => {
             if (videoRef.current) {
               videoRef.current.srcObject = stream;
-              videoRef.current.play().catch(() => {});
+              videoRef.current.play().catch(() => { });
             }
           }, 50);
         } catch (err) {
@@ -1137,7 +1149,7 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
           } else if (typeof vse.playTextForCharacter === "function" && (!vse.hasVoiceForCharacter || vse.hasVoiceForCharacter(targetId))) {
             await vse.playTextForCharacter(text, targetId, { msgKey: `vcall_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` });
           }
-        } catch (e) {}
+        } catch (e) { }
       };
 
       useEffect(() => {
@@ -1145,14 +1157,14 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
         if (vse && typeof vse.hasVoiceForCharacter === "function") {
           const anyVoiced = (participants || []).some((p) => vse.hasVoiceForCharacter(p && p.id)) || (chatData && vse.hasVoiceForCharacter(chatData.id));
           if (anyVoiced) {
-            try { vse.primeVoiceAudio && vse.primeVoiceAudio(); } catch (_) {}
+            try { vse.primeVoiceAudio && vse.primeVoiceAudio(); } catch (_) { }
             if (typeof vse.requestMicPermission === "function") {
-              vse.requestMicPermission().catch(() => {});
+              vse.requestMicPermission().catch(() => { });
             }
           }
         }
         return () => {
-          try { global.VoiceStudioEngine && global.VoiceStudioEngine.stopPlayback && global.VoiceStudioEngine.stopPlayback(); } catch (_) {}
+          try { global.VoiceStudioEngine && global.VoiceStudioEngine.stopPlayback && global.VoiceStudioEngine.stopPlayback(); } catch (_) { }
         };
       }, []);
 
@@ -1165,7 +1177,7 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
         setBusy(true);
 
         if (global.VoiceStudioEngine && typeof global.VoiceStudioEngine.primeVoiceAudio === "function") {
-          try { global.VoiceStudioEngine.primeVoiceAudio(); } catch (e) {}
+          try { global.VoiceStudioEngine.primeVoiceAudio(); } catch (e) { }
         }
 
         const displayUserText = wbUrl ? (msg ? `🖍️ [白板画作] ${msg}` : "🖍️ [发来一幅白板画作，请你辨认]") : msg;
@@ -1174,8 +1186,12 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
           : [...transcript];
         if (displayUserText) setTranscript(nextTranscript);
 
-        // 白板优先用白板图；否则若开启摄像头且允许画面抓拍，截取发送瞬间的 640px 帧
-        const snapshot = wbUrl || (cameraOn && prefs.sendCameraSnapshot && videoRef.current ? captureCameraSnapshot(videoRef.current) : null);
+        // 白板优先用白板图；其次真人摄像头；若开启自拍面捕皮套且允许画面抓拍，截取虚拟皮套 640px 帧给视觉模型
+        const avatarSnap =
+          !wbUrl && !cameraOn && selfFaceTrackOn && prefs.sendCameraSnapshot && global.NuoVideoCallAvatarStage && typeof global.NuoVideoCallAvatarStage.captureSnapshot === "function"
+            ? global.NuoVideoCallAvatarStage.captureSnapshot("__self__")
+            : null;
+        const snapshot = wbUrl || (cameraOn && prefs.sendCameraSnapshot && videoRef.current ? captureCameraSnapshot(videoRef.current) : null) || avatarSnap;
         const activeMembers = enrichedList.length > 0 ? enrichedList : participants;
 
         try {
@@ -1191,7 +1207,8 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
             userInput: displayUserText || "（众人继续在视频会议里自然讨论几句）",
             userName: state.userName || "主公",
             hasSnapshot: Boolean(snapshot),
-            isWhiteboard: Boolean(wbUrl)
+            isWhiteboard: Boolean(wbUrl),
+            isVirtualAvatar: Boolean(avatarSnap)
           });
 
           const res = await requestVideoTurnLlm(llmMsgs, snapshot);
@@ -1201,11 +1218,19 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
           const replies = parseVideoReplies(res.reply, activeMembers, isGroup);
           for (let i = 0; i < replies.length; i++) {
             const rep = replies[i];
+            const cleanSubText =
+              global.NuoVideoCallDirector && typeof global.NuoVideoCallDirector.extractTimeline === "function"
+                ? global.NuoVideoCallDirector.extractTimeline(rep.text, rep.action).cleanText || rep.text
+                : rep.text;
             setActiveSpeakerId(rep.speakerId);
             setActionsBySpeaker((prev) => ({ ...prev, [rep.speakerId]: rep.action }));
-            setCurrentSubtitle({ sender: rep.sender, action: rep.action, text: rep.text });
-            setTranscript((prev) => [...prev, { isMe: false, sender: rep.sender, action: rep.action, text: rep.text }]);
-            await playTtsIfEnabled(rep.speakerId, rep.text);
+            setSpeechBySpeaker((prev) => ({
+              ...prev,
+              [rep.speakerId]: { text: rep.text, action: rep.action, seq: ((prev[rep.speakerId] && prev[rep.speakerId].seq) || 0) + 1 }
+            }));
+            setCurrentSubtitle({ sender: rep.sender, action: rep.action, text: cleanSubText });
+            setTranscript((prev) => [...prev, { isMe: false, sender: rep.sender, action: rep.action, text: cleanSubText }]);
+            await playTtsIfEnabled(rep.speakerId, cleanSubText);
             if (i < replies.length - 1) {
               await new Promise((r) => setTimeout(r, 900));
             }
@@ -1226,6 +1251,7 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
       };
 
       const handleHangUp = async () => {
+        setSelfFaceTrackOn(false);
         stopCameraStream();
         if (cid) {
           const rec = buildCallRecordMessage({ chatId: cid, durationSec: elapsedSec, transcript, isGroup });
@@ -1249,28 +1275,53 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
         const bgBlurPx = Number(asset.bgBlur) || 0;
         const bgStyle = asset.bgUrl
           ? {
-              position: "absolute",
-              inset: "-10px",
-              backgroundImage: `url(${asset.bgUrl})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              filter: bgBlurPx > 0 ? `blur(${bgBlurPx}px)` : "none"
-            }
+            position: "absolute",
+            inset: "-10px",
+            backgroundImage: `url(${asset.bgUrl})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            filter: bgBlurPx > 0 ? `blur(${bgBlurPx}px)` : "none"
+          }
           : {
-              position: "absolute",
-              inset: 0,
-              background: getBgCss(asset.bgPresetId || "none")
-            };
+            position: "absolute",
+            inset: 0,
+            background: getBgCss(asset.bgPresetId || "none")
+          };
 
         const mStateRec = isGroup ? memberStates[String(p.id)] : null;
         const isAudioOnly = Boolean(isGroup && mStateRec && mStateRec.state === "joined_audio_only");
+        // 群视频性能调度：严格保证群聊中仅当前 1 位主讲名士启用实时 3D/Live2D WebGL，杜绝多人同屏 Context Lost
+        const canRenderLivePet = Boolean(
+          !isAudioOnly &&
+          asset.boundPetId &&
+          global.NuoVideoCallAvatarStage &&
+          (!isGroup || isSpeaking)
+        );
+        const speechInfo = speechBySpeaker[p.id] || {};
 
         return h(
           "div",
           { key: p.id, className: `vce-tile ${isSpeaking ? "speaking" : ""}`, style: isFullSolo ? { flex: 1 } : undefined },
           h("div", { style: bgStyle }),
-          !isAudioOnly && asset.portraitUrl
-            ? h("img", {
+          canRenderLivePet
+            ? h(global.NuoVideoCallAvatarStage, {
+              charId: p.id,
+              charName: p.name,
+              petId: asset.boundPetId,
+              framing: asset.avatarFraming,
+              isSpeaking: Boolean(isSpeaking && !busy),
+              latestText: speechInfo.text || (isSpeaking ? currentSubtitle.text : ""),
+              latestAction: speechInfo.action || act,
+              turnSeq: speechInfo.seq || 0,
+              isSolo: isFullSolo,
+              onSaveFraming: async (patch) => {
+                await saveStageAsset(p.id, patch);
+                await reloadStageAssets(activeMembers);
+              },
+              onOpenPicker: () => setPetPickerChar({ id: p.id, name: p.name })
+            })
+            : !isAudioOnly && asset.portraitUrl
+              ? h("img", {
                 src: asset.portraitUrl,
                 alt: p.name,
                 style: {
@@ -1283,53 +1334,81 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
                   pointerEvents: "none"
                 }
               })
-            : safeAvatar
-            ? h("img", {
-                src: safeAvatar,
-                alt: p.name,
-                className: "vce-avatar-circle",
-                style: { position: "relative", zIndex: 2, ...(isAudioOnly ? { opacity: 0.62, filter: "grayscale(0.35)" } : {}), ...(isFullSolo ? { width: "112px", height: "112px" } : {}) }
-              })
-            : h(
-                "div",
-                {
+              : safeAvatar
+                ? h("img", {
+                  src: safeAvatar,
+                  alt: p.name,
                   className: "vce-avatar-circle",
-                  style: {
-                    position: "relative",
-                    zIndex: 2,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background: "#334155",
-                    fontSize: isFullSolo ? "34px" : "26px",
-                    fontWeight: 700,
-                    ...(isAudioOnly ? { opacity: 0.62 } : {}),
-                    ...(isFullSolo ? { width: "112px", height: "112px" } : {})
-                  }
-                },
-                p.name.slice(0, 1)
-              ),
-          isAudioOnly &&
+                  style: { position: "relative", zIndex: 2, ...(isAudioOnly ? { opacity: 0.62, filter: "grayscale(0.35)" } : {}), ...(isFullSolo ? { width: "112px", height: "112px" } : {}) }
+                })
+                : h(
+                  "div",
+                  {
+                    className: "vce-avatar-circle",
+                    style: {
+                      position: "relative",
+                      zIndex: 2,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: "#334155",
+                      fontSize: isFullSolo ? "34px" : "26px",
+                      fontWeight: 700,
+                      ...(isAudioOnly ? { opacity: 0.62 } : {}),
+                      ...(isFullSolo ? { width: "112px", height: "112px" } : {})
+                    }
+                  },
+                  p.name.slice(0, 1)
+                ),
+          !canRenderLivePet && !isAudioOnly && global.NuoVideoCallPetPickerModal &&
             h(
-              "div",
+              "button",
               {
+                type: "button",
+                className: "vce-pill-btn",
+                title: isGroup && asset.boundPetId ? "切换该名士为主讲并唤醒其 3D/桌宠实时舞台" : "绑定桌面宠物（VRM/Live2D/Spine/棉花娃娃/序列帧）实时出镜",
                 style: {
                   position: "absolute",
                   top: "10px",
-                  right: "10px",
-                  zIndex: 3,
-                  background: "rgba(15,23,42,0.78)",
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  borderRadius: "999px",
-                  padding: "2px 8px",
-                  fontSize: "10.5px",
-                  color: "#CBD5E1"
+                  left: "10px",
+                  zIndex: 4,
+                  padding: "3px 8px",
+                  fontSize: "11px",
+                  background: "rgba(15,23,42,0.72)",
+                  backdropFilter: "blur(6px)"
+                },
+                onClick: () => {
+                  if (isGroup && asset.boundPetId && !isSpeaking) {
+                    setActiveSpeakerId(p.id);
+                    flashToast(`已将主讲镜头切换给「${p.name}」✓`);
+                  } else {
+                    setPetPickerChar({ id: p.id, name: p.name });
+                  }
                 }
               },
-              "📷 仅语音"
+              isGroup && asset.boundPetId ? "🎭 唤醒出镜" : asset.boundPetId ? "🎭 桌宠待命" : "🎭 3D/桌宠"
             ),
+          isAudioOnly &&
+          h(
+            "div",
+            {
+              style: {
+                position: "absolute",
+                top: "10px",
+                right: "10px",
+                zIndex: 3,
+                background: "rgba(15,23,42,0.78)",
+                border: "1px solid rgba(255,255,255,0.16)",
+                borderRadius: "999px",
+                padding: "2px 8px",
+                fontSize: "10.5px",
+                color: "#CBD5E1"
+              }
+            },
+            "📷 仅语音"
+          ),
           (act || (isAudioOnly && mStateRec && mStateRec.reason)) &&
-            h("div", { className: "vce-action-badge", style: { zIndex: 3 } }, act || mStateRec.reason),
+          h("div", { className: "vce-action-badge", style: { zIndex: 3 } }, act || mStateRec.reason),
           h(
             "div",
             { className: "vce-nameplate", style: { zIndex: 3, ...(isFullSolo && prefs.showSubtitles ? { bottom: "64px" } : {}) } },
@@ -1343,20 +1422,42 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
         const selfAsset = stageAssets.__self__ || {};
         const hasVirtualBg = Boolean(selfAsset.bgUrl || (prefs.selfVirtualBgId && prefs.selfVirtualBgId !== "none"));
         const safeMeAvatar = resolvedAvatars.__me__ || (isRenderableImgUrl(state.userAvatar) ? state.userAvatar : "");
+        const showSelfFaceTrack = Boolean(selfFaceTrackOn && selfAsset.boundPetId && global.NuoVideoCallAvatarStage);
         const selfBgStyle = selfAsset.bgUrl
           ? {
-              position: "absolute",
-              inset: "-8px",
-              backgroundImage: `url(${selfAsset.bgUrl})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              filter: prefs.selfBgBlur > 0 ? `blur(${prefs.selfBgBlur}px)` : "none"
-            }
+            position: "absolute",
+            inset: "-8px",
+            backgroundImage: `url(${selfAsset.bgUrl})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            filter: prefs.selfBgBlur > 0 ? `blur(${prefs.selfBgBlur}px)` : "none"
+          }
           : {
-              position: "absolute",
-              inset: 0,
-              background: getBgCss(prefs.selfVirtualBgId || "none")
-            };
+            position: "absolute",
+            inset: 0,
+            background: getBgCss(prefs.selfVirtualBgId || "none")
+          };
+
+        const toggleSelfFaceTrack = () => {
+          if (selfFaceTrackOn) {
+            setSelfFaceTrackOn(false);
+            flashToast("已关闭虚拟面捕皮套 ✓");
+            return;
+          }
+          if (!selfAsset.boundPetId) {
+            setPetPickerChar({ id: "__self__", name: `${state.userName || "主公"}（我的面捕皮套）` });
+            return;
+          }
+          if (global.NuoVideoCallFaceTrack && typeof global.NuoVideoCallFaceTrack.checkEnvironmentSupport === "function") {
+            const env = global.NuoVideoCallFaceTrack.checkEnvironmentSupport();
+            if (!env.ok) {
+              flashToast(env.reason);
+              return;
+            }
+          }
+          if (cameraOn) stopCameraStream();
+          setSelfFaceTrackOn(true);
+        };
 
         return h(
           "div",
@@ -1365,57 +1466,102 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
             className: isPip ? `vce-pip-self ${micListening ? "speaking" : ""}` : `vce-tile ${micListening ? "speaking" : ""}`
           },
           h("div", { style: selfBgStyle }),
-          cameraOn
-            ? h("video", {
+          showSelfFaceTrack
+            ? h(global.NuoVideoCallAvatarStage, {
+              charId: "__self__",
+              charName: state.userName || "我",
+              petId: selfAsset.boundPetId,
+              framing: selfAsset.avatarFraming,
+              faceTrackMode: true,
+              compactPip: isPip,
+              isSolo: false,
+              onSaveFraming: async (patch) => {
+                await saveStageAsset("__self__", patch);
+                await reloadStageAssets(activeMembers);
+              },
+              onOpenPicker: () => setPetPickerChar({ id: "__self__", name: `${state.userName || "主公"}（我的面捕皮套）` }),
+              onFaceTrackError: (msg) => {
+                setSelfFaceTrackOn(false);
+                flashToast(msg || "面捕启动失败");
+              }
+            })
+            : cameraOn
+              ? h("video", {
                 ref: videoRef,
                 autoPlay: true,
                 playsInline: true,
                 muted: true,
                 style: hasVirtualBg
                   ? {
-                      position: "relative",
-                      zIndex: 2,
-                      width: "82%",
-                      height: "84%",
-                      borderRadius: "16px",
-                      objectFit: "cover",
-                      transform: "scaleX(-1)",
-                      boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
-                      border: "1.5px solid rgba(255,255,255,0.22)"
-                    }
-                  : {
-                      position: "relative",
-                      zIndex: 2,
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      transform: "scaleX(-1)"
-                    }
-              })
-            : safeMeAvatar
-            ? h("img", { src: safeMeAvatar, alt: "我", className: isPip ? "vce-avatar-small" : "vce-avatar-circle", style: { position: "relative", zIndex: 2 } })
-            : h(
-                "div",
-                {
-                  className: isPip ? "vce-avatar-small" : "vce-avatar-circle",
-                  style: {
                     position: "relative",
                     zIndex: 2,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background: "#475569",
-                    fontSize: isPip ? "16px" : "22px",
-                    fontWeight: 700
+                    width: "82%",
+                    height: "84%",
+                    borderRadius: "16px",
+                    objectFit: "cover",
+                    transform: "scaleX(-1)",
+                    boxShadow: "0 4px 18px rgba(0,0,0,0.45)",
+                    border: "1.5px solid rgba(255,255,255,0.22)"
                   }
-                },
-                "我"
-              ),
-          !isPip && h("div", { className: "vce-action-badge", style: { zIndex: 3 } }, cameraOn ? (hasVirtualBg ? "🌄 虚拟背景中" : "📷 摄像头开启") : "摄像头已关闭"),
+                  : {
+                    position: "relative",
+                    zIndex: 2,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    transform: "scaleX(-1)"
+                  }
+              })
+              : safeMeAvatar
+                ? h("img", { src: safeMeAvatar, alt: "我", className: isPip ? "vce-avatar-small" : "vce-avatar-circle", style: { position: "relative", zIndex: 2 } })
+                : h(
+                  "div",
+                  {
+                    className: isPip ? "vce-avatar-small" : "vce-avatar-circle",
+                    style: {
+                      position: "relative",
+                      zIndex: 2,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: "#475569",
+                      fontSize: isPip ? "16px" : "22px",
+                      fontWeight: 700
+                    }
+                  },
+                  "我"
+                ),
+          global.NuoVideoCallFaceTrack &&
+          h(
+            "button",
+            {
+              type: "button",
+              className: "vce-pill-btn",
+              title: showSelfFaceTrack ? "关闭实时面捕皮套" : "开启摄像头 MediaPipe 实时面捕驱动我的桌宠皮套",
+              style: {
+                position: "absolute",
+                top: isPip ? "4px" : "10px",
+                left: isPip ? "4px" : "10px",
+                zIndex: 7,
+                padding: isPip ? "1px 5px" : "3px 8px",
+                fontSize: isPip ? "9.5px" : "11px",
+                background: showSelfFaceTrack ? "rgba(16,185,129,0.82)" : "rgba(15,23,42,0.74)",
+                borderColor: showSelfFaceTrack ? "rgba(110,231,183,0.7)" : "rgba(255,255,255,0.18)",
+                color: "#F8FAFC",
+                backdropFilter: "blur(6px)"
+              },
+              onClick: (e) => {
+                e.stopPropagation();
+                toggleSelfFaceTrack();
+              }
+            },
+            showSelfFaceTrack ? (isPip ? "👁️ 面捕" : "👁️ 面捕中（点击关闭）") : selfAsset.boundPetId ? (isPip ? "🎭 面捕" : "🎭 开启实时面捕") : (isPip ? "🎭 皮套" : "🎭 选面捕皮套")
+          ),
+          !isPip && h("div", { className: "vce-action-badge", style: { zIndex: 3 } }, showSelfFaceTrack ? "👁️ 实时面捕皮套中" : cameraOn ? (hasVirtualBg ? "🌄 虚拟背景中" : "📷 摄像头开启") : "摄像头已关闭"),
           h(
             "div",
             { className: "vce-nameplate", style: { zIndex: 3, ...(isPip ? { fontSize: "10px", padding: "2px 6px", left: "5px", bottom: "5px" } : {}) } },
-            isPip ? (cameraOn ? "📷 我" : "👤 我") : `${state.userName || "主公"}（我）`
+            isPip ? (showSelfFaceTrack ? "👁️ 我" : cameraOn ? "📷 我" : "👤 我") : `${state.userName || "主公"}（我）`
           )
         );
       };
@@ -1433,21 +1579,21 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
           const res =
             inviteEngine && typeof inviteEngine.requestMemberInviteTurn === "function"
               ? await inviteEngine.requestMemberInviteTurn({
-                  inviter: inviterObj,
-                  target: targetMember,
-                  chatData,
-                  transcript,
-                  userName: state.userName || "主公"
-                })
+                inviter: inviterObj,
+                target: targetMember,
+                chatData,
+                transcript,
+                userName: state.userName || "主公"
+              })
               : {
-                  inviterName: inviterObj.name,
-                  inviterIsMe: Boolean(inviterObj.isMe),
-                  inviterLine: inviterObj.isMe ? "" : `${targetMember.name}，快露个脸。`,
-                  decision: "accept_camera",
-                  nextState: "joined_camera",
-                  targetAction: "打开了摄像头",
-                  targetReply: "好吧，这就开镜头。"
-                };
+                inviterName: inviterObj.name,
+                inviterIsMe: Boolean(inviterObj.isMe),
+                inviterLine: inviterObj.isMe ? "" : `${targetMember.name}，快露个脸。`,
+                decision: "accept_camera",
+                nextState: "joined_camera",
+                targetAction: "打开了摄像头",
+                targetReply: "好吧，这就开镜头。"
+              };
           if (res) {
             setMemberStates((prev) => ({
               ...prev,
@@ -1468,8 +1614,8 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
               res.decision === "accept_camera"
                 ? `${targetMember.name} 已打开镜头加入画面`
                 : res.decision === "accept_audio"
-                ? `${targetMember.name} 选择仅开麦旁听`
-                : `${targetMember.name} 拒绝了出镜邀请`
+                  ? `${targetMember.name} 选择仅开麦旁听`
+                  : `${targetMember.name} 拒绝了出镜邀请`
             );
           }
         } finally {
@@ -1538,34 +1684,34 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
             "div",
             { style: { display: "flex", alignItems: "center", gap: "6px" } },
             isGroup &&
-              h(
-                "button",
-                {
-                  type: "button",
-                  className: "vce-pill-btn",
-                  style: membersDrawerOpen ? { borderColor: "#22C55E", color: "#86EFAC" } : undefined,
-                  onClick: () => {
-                    setStageStudioOpen(false);
-                    setChatOpen(false);
-                    setMembersDrawerOpen((v) => !v);
-                  }
-                },
-                `👥 成员 ${joinedMembers.length}/${activeMembers.length}`
-              ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "vce-pill-btn",
+                style: membersDrawerOpen ? { borderColor: "#22C55E", color: "#86EFAC" } : undefined,
+                onClick: () => {
+                  setStageStudioOpen(false);
+                  setChatOpen(false);
+                  setMembersDrawerOpen((v) => !v);
+                }
+              },
+              `👥 成员 ${joinedMembers.length}/${activeMembers.length}`
+            ),
             !isGroup &&
-              h(
-                "button",
-                {
-                  type: "button",
-                  className: "vce-pill-btn",
-                  onClick: () => {
-                    const next = prefs.layoutMode === "gallery" ? "speaker" : "gallery";
-                    setPrefs((p) => ({ ...p, layoutMode: next }));
-                    savePrefs({ layoutMode: next });
-                  }
-                },
-                prefs.layoutMode === "gallery" ? "⊞ 画廊" : "▢ 演讲者"
-              ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "vce-pill-btn",
+                onClick: () => {
+                  const next = prefs.layoutMode === "gallery" ? "speaker" : "gallery";
+                  setPrefs((p) => ({ ...p, layoutMode: next }));
+                  savePrefs({ layoutMode: next });
+                }
+              },
+              prefs.layoutMode === "gallery" ? "⊞ 画廊" : "▢ 演讲者"
+            ),
             h(
               "button",
               {
@@ -1600,25 +1746,25 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
 
         // 提示条
         statusToast &&
-          h(
-            "div",
-            {
-              style: {
-                position: "absolute",
-                top: "56px",
-                left: "50%",
-                transform: "translateX(-50%)",
-                zIndex: 20,
-                background: "rgba(30, 41, 59, 0.92)",
-                border: "1px solid rgba(148,163,184,0.3)",
-                padding: "6px 12px",
-                borderRadius: "999px",
-                fontSize: "12px",
-                color: "#F8FAFC"
-              }
-            },
-            statusToast
-          ),
+        h(
+          "div",
+          {
+            style: {
+              position: "absolute",
+              top: "56px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 20,
+              background: "rgba(30, 41, 59, 0.92)",
+              border: "1px solid rgba(148,163,184,0.3)",
+              padding: "6px 12px",
+              borderRadius: "999px",
+              fontSize: "12px",
+              color: "#F8FAFC"
+            }
+          },
+          statusToast
+        ),
 
         // 主舞台 + 分页栏 + 白板 + 背景装扮抽屉 + 底部聊天抽屉
         h(
@@ -1626,336 +1772,128 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
           { className: "vce-stage-wrap" },
           // 群聊超过 4 格时显示 Zoom 分页条
           isGroup &&
-            paged.totalPages > 1 &&
+          paged.totalPages > 1 &&
+          h(
+            "div",
+            {
+              style: {
+                padding: "5px 12px",
+                background: "rgba(24,26,32,0.92)",
+                borderBottom: "1px solid rgba(255,255,255,0.08)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                fontSize: "11.5px",
+                flexShrink: 0
+              }
+            },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "vce-pill-btn",
+                disabled: paged.page <= 0,
+                style: { opacity: paged.page <= 0 ? 0.4 : 1 },
+                onClick: () => setGalleryPage((p) => Math.max(0, p - 1))
+              },
+              "◀ 上一页"
+            ),
             h(
               "div",
-              {
-                style: {
-                  padding: "5px 12px",
-                  background: "rgba(24,26,32,0.92)",
-                  borderBottom: "1px solid rgba(255,255,255,0.08)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  fontSize: "11.5px",
-                  flexShrink: 0
-                }
-              },
+              { style: { display: "flex", alignItems: "center", gap: "8px" } },
+              h("span", { style: { opacity: 0.85 } }, `第 ${paged.page + 1} / ${paged.totalPages} 页（共 ${allGroupTiles.length} 人）`),
+              speakerOnOtherPage &&
               h(
                 "button",
                 {
                   type: "button",
                   className: "vce-pill-btn",
-                  disabled: paged.page <= 0,
-                  style: { opacity: paged.page <= 0 ? 0.4 : 1 },
-                  onClick: () => setGalleryPage((p) => Math.max(0, p - 1))
+                  style: { borderColor: "#22C55E", color: "#86EFAC" },
+                  onClick: () => setGalleryPage(speakerPage)
                 },
-                "◀ 上一页"
-              ),
-              h(
-                "div",
-                { style: { display: "flex", alignItems: "center", gap: "8px" } },
-                h("span", { style: { opacity: 0.85 } }, `第 ${paged.page + 1} / ${paged.totalPages} 页（共 ${allGroupTiles.length} 人）`),
-                speakerOnOtherPage &&
-                  h(
-                    "button",
-                    {
-                      type: "button",
-                      className: "vce-pill-btn",
-                      style: { borderColor: "#22C55E", color: "#86EFAC" },
-                      onClick: () => setGalleryPage(speakerPage)
-                    },
-                    `🎤 去看第 ${speakerPage + 1} 页发言`
-                  )
-              ),
-              h(
-                "button",
-                {
-                  type: "button",
-                  className: "vce-pill-btn",
-                  disabled: paged.page >= paged.totalPages - 1,
-                  style: { opacity: paged.page >= paged.totalPages - 1 ? 0.4 : 1 },
-                  onClick: () => setGalleryPage((p) => Math.min(paged.totalPages - 1, p + 1))
-                },
-                "下一页 ▶"
+                `🎤 去看第 ${speakerPage + 1} 页发言`
               )
             ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "vce-pill-btn",
+                disabled: paged.page >= paged.totalPages - 1,
+                style: { opacity: paged.page >= paged.totalPages - 1 ? 0.4 : 1 },
+                onClick: () => setGalleryPage((p) => Math.min(paged.totalPages - 1, p + 1))
+              },
+              "下一页 ▶"
+            )
+          ),
 
           useSoloPip
             ? h("div", { className: "vce-solo-stage" }, renderMemberTile(activeMembers[0], true), renderSelfTile(true))
             : h(
-                "div",
-                {
-                  className: "vce-grid",
-                  style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }
-                },
-                (isGroup ? paged.items : [{ kind: "member", member: activeMembers[0] }, { kind: "self" }]).map((item) =>
-                  item.kind === "self" ? renderSelfTile(false) : renderMemberTile(item.member, false)
-                )
-              ),
+              "div",
+              {
+                className: "vce-grid",
+                style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }
+              },
+              (isGroup ? paged.items : [{ kind: "member", member: activeMembers[0] }, { kind: "self" }]).map((item) =>
+                item.kind === "self" ? renderSelfTile(false) : renderMemberTile(item.member, false)
+              )
+            ),
 
           // 互动白板浮层（独立子模块 VideoCallWhiteboard）
           global.VideoCallWhiteboard &&
-            h(global.VideoCallWhiteboard.WhiteboardOverlay, {
-              open: whiteboardOpen,
-              busy,
-              onClose: () => setWhiteboardOpen(false),
-              onSubmitDrawing: (dataUrl, caption) => {
-                handleSendTurn(caption, { whiteboardDataUrl: dataUrl });
+          h(global.VideoCallWhiteboard.WhiteboardOverlay, {
+            open: whiteboardOpen,
+            busy,
+            onClose: () => setWhiteboardOpen(false),
+            onSubmitDrawing: (dataUrl, caption) => {
+              handleSendTurn(caption, { whiteboardDataUrl: dataUrl });
+            }
+          }),
+
+          // 桌宠 / 3D 出镜形象绑定弹窗（独立子模块 NuoVideoCallPetPickerModal）
+          global.NuoVideoCallPetPickerModal &&
+          h(global.NuoVideoCallPetPickerModal, {
+            open: Boolean(petPickerChar),
+            charName: (petPickerChar && petPickerChar.name) || "",
+            currentPetId: (petPickerChar && stageAssets[petPickerChar.id] && stageAssets[petPickerChar.id].boundPetId) || "",
+            onClose: () => setPetPickerChar(null),
+            onSelectPet: async (petId) => {
+              if (!petPickerChar) return;
+              const targetId = petPickerChar.id;
+              await saveStageAsset(targetId, { boundPetId: petId || "" });
+              await reloadStageAssets(activeMembers);
+              setPetPickerChar(null);
+              if (targetId === "__self__") {
+                if (!petId) {
+                  setSelfFaceTrackOn(false);
+                  flashToast("已解除自拍面捕皮套 ✓");
+                } else if (global.NuoVideoCallFaceTrack && global.NuoVideoCallFaceTrack.checkEnvironmentSupport().ok) {
+                  if (cameraOn) stopCameraStream();
+                  setSelfFaceTrackOn(true);
+                  flashToast("已绑定自拍皮套并启动实时面捕 ✓");
+                } else {
+                  flashToast("已绑定自拍皮套 ✓（HTTPS / localhost 下可开启实时面捕）");
+                }
+              } else {
+                flashToast(petId ? "已绑定 3D/桌宠实时出镜 ✓（拖拽可调机位）" : "已切回静态立绘/头像模式 ✓");
               }
-            }),
+            }
+          }),
 
           // 虚拟背景 & 对面出镜图装扮底部抽屉
           stageStudioOpen &&
-            (() => {
-              const curCharId = studioCharId || activeMembers[0]?.id || "";
-              const curAsset = stageAssets[curCharId] || { portraitScale: 100, portraitOffsetY: 0, bgPresetId: "none", bgBlur: 0 };
-              const handleUploadBlob = async (targetId, field, file) => {
-                if (!file) return;
-                await saveStageAsset(targetId, { [field]: file });
-                await reloadStageAssets(activeMembers);
-                flashToast("已保存并应用到当前镜头 ✓");
-              };
+          (() => {
+            const curCharId = studioCharId || activeMembers[0]?.id || "";
+            const curAsset = stageAssets[curCharId] || { portraitScale: 100, portraitOffsetY: 0, bgPresetId: "none", bgBlur: 0 };
+            const handleUploadBlob = async (targetId, field, file) => {
+              if (!file) return;
+              await saveStageAsset(targetId, { [field]: file });
+              await reloadStageAssets(activeMembers);
+              flashToast("已保存并应用到当前镜头 ✓");
+            };
 
-              return h(
-                "div",
-                { className: "vce-chat-drawer", style: { height: "58%", maxHeight: "460px" } },
-                h(
-                  "div",
-                  {
-                    style: {
-                      padding: "10px 12px",
-                      borderBottom: "1px solid rgba(255,255,255,0.08)",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: "8px"
-                    }
-                  },
-                  h(
-                    "div",
-                    { style: { display: "flex", gap: "6px" } },
-                    h(
-                      "button",
-                      {
-                        type: "button",
-                        className: "vce-pill-btn",
-                        style: studioTab === "opponent" ? { background: "#2563EB", borderColor: "#2563EB", color: "#fff" } : undefined,
-                        onClick: () => setStudioTab("opponent")
-                      },
-                      "🎨 对面出镜与背景"
-                    ),
-                    h(
-                      "button",
-                      {
-                        type: "button",
-                        className: "vce-pill-btn",
-                        style: studioTab === "self" ? { background: "#2563EB", borderColor: "#2563EB", color: "#fff" } : undefined,
-                        onClick: () => setStudioTab("self")
-                      },
-                      "🌄 我的虚拟背景"
-                    )
-                  ),
-                  h("button", { type: "button", className: "vce-pill-btn", onClick: () => setStageStudioOpen(false) }, "完成")
-                ),
-                h(
-                  "div",
-                  { style: { flex: 1, overflowY: "auto", padding: "10px 12px", display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" } },
-                  studioTab === "self"
-                    ? h(
-                        React.Fragment,
-                        null,
-                        h("div", { style: { fontWeight: 700, opacity: 0.85 } }, "选择 Zoom 虚拟背景（纯前端零卡顿）："),
-                        h(
-                          "div",
-                          { style: { display: "flex", flexWrap: "wrap", gap: "6px" } },
-                          VIRTUAL_BG_PRESETS.map((bg) =>
-                            h(
-                              "button",
-                              {
-                                key: bg.id,
-                                type: "button",
-                                className: "vce-pill-btn",
-                                style: prefs.selfVirtualBgId === bg.id ? { borderColor: "#22C55E", color: "#86EFAC" } : undefined,
-                                onClick: async () => {
-                                  await saveStageAsset("__self__", { bgBlob: null });
-                                  await reloadStageAssets(activeMembers);
-                                  setPrefs((p) => ({ ...p, selfVirtualBgId: bg.id }));
-                                  savePrefs({ selfVirtualBgId: bg.id });
-                                }
-                              },
-                              bg.label
-                            )
-                          )
-                        ),
-                        h(
-                          "div",
-                          { style: { display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" } },
-                          h(
-                            "label",
-                            { className: "vce-pill-btn", style: { cursor: "pointer" } },
-                            "📤 上传我的自定义背景图",
-                            h("input", {
-                              type: "file",
-                              accept: "image/*",
-                              style: { display: "none" },
-                              onChange: (e) => {
-                                const f = e.target.files && e.target.files[0];
-                                e.target.value = "";
-                                handleUploadBlob("__self__", "bgBlob", f);
-                              }
-                            })
-                          ),
-                          h("span", { style: { opacity: 0.75 } }, `背景虚化 ${prefs.selfBgBlur || 0}px`),
-                          h("input", {
-                            type: "range",
-                            min: 0,
-                            max: 12,
-                            value: prefs.selfBgBlur || 0,
-                            onChange: (e) => {
-                              const v = Number(e.target.value) || 0;
-                              setPrefs((p) => ({ ...p, selfBgBlur: v }));
-                              savePrefs({ selfBgBlur: v });
-                            }
-                          })
-                        )
-                      )
-                    : h(
-                        React.Fragment,
-                        null,
-                        isGroup &&
-                          h(
-                            "div",
-                            { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" } },
-                            h("span", { style: { opacity: 0.8 } }, "装扮名士："),
-                            activeMembers.map((m) =>
-                              h(
-                                "button",
-                                {
-                                  key: m.id,
-                                  type: "button",
-                                  className: "vce-pill-btn",
-                                  style: curCharId === m.id ? { borderColor: "#22C55E", color: "#86EFAC" } : undefined,
-                                  onClick: () => setStudioCharId(m.id)
-                                },
-                                m.name
-                              )
-                            )
-                          ),
-                        h(
-                          "div",
-                          { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
-                          h(
-                            "label",
-                            { className: "vce-pill-btn", style: { cursor: "pointer", borderColor: "#60A5FA", color: "#BFDBFE" } },
-                            "🖼️ 上传对面出镜图（支持透明PNG立绘）",
-                            h("input", {
-                              type: "file",
-                              accept: "image/*",
-                              style: { display: "none" },
-                              onChange: (e) => {
-                                const f = e.target.files && e.target.files[0];
-                                e.target.value = "";
-                                handleUploadBlob(curCharId, "portraitBlob", f);
-                              }
-                            })
-                          ),
-                          h(
-                            "label",
-                            { className: "vce-pill-btn", style: { cursor: "pointer" } },
-                            "🌄 上传对面身后背景图",
-                            h("input", {
-                              type: "file",
-                              accept: "image/*",
-                              style: { display: "none" },
-                              onChange: (e) => {
-                                const f = e.target.files && e.target.files[0];
-                                e.target.value = "";
-                                handleUploadBlob(curCharId, "bgBlob", f);
-                              }
-                            })
-                          ),
-                          h(
-                            "button",
-                            {
-                              type: "button",
-                              className: "vce-pill-btn",
-                              onClick: async () => {
-                                await clearStageAsset(curCharId);
-                                await reloadStageAssets(activeMembers);
-                                flashToast("已还原为默认头像与背景");
-                              }
-                            },
-                            "↺ 重置"
-                          )
-                        ),
-                        h(
-                          "div",
-                          { style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" } },
-                          h("span", { style: { opacity: 0.8 } }, "预设身后背景："),
-                          VIRTUAL_BG_PRESETS.map((bg) =>
-                            h(
-                              "button",
-                              {
-                                key: bg.id,
-                                type: "button",
-                                className: "vce-pill-btn",
-                                style: curAsset.bgPresetId === bg.id ? { borderColor: "#22C55E", color: "#86EFAC" } : undefined,
-                                onClick: async () => {
-                                  await saveStageAsset(curCharId, { bgPresetId: bg.id, bgBlob: null });
-                                  await reloadStageAssets(activeMembers);
-                                }
-                              },
-                              bg.label
-                            )
-                          )
-                        ),
-                        h(
-                          "div",
-                          { style: { display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" } },
-                          h("span", null, `出镜缩放 ${curAsset.portraitScale || 100}%`),
-                          h("input", {
-                            type: "range",
-                            min: 60,
-                            max: 200,
-                            value: curAsset.portraitScale || 100,
-                            onChange: async (e) => {
-                              await saveStageAsset(curCharId, { portraitScale: Number(e.target.value) });
-                              await reloadStageAssets(activeMembers);
-                            }
-                          }),
-                          h("span", null, `上下偏移 ${curAsset.portraitOffsetY || 0}%`),
-                          h("input", {
-                            type: "range",
-                            min: -40,
-                            max: 40,
-                            value: curAsset.portraitOffsetY || 0,
-                            onChange: async (e) => {
-                              await saveStageAsset(curCharId, { portraitOffsetY: Number(e.target.value) });
-                              await reloadStageAssets(activeMembers);
-                            }
-                          }),
-                          h("span", null, `背景虚化 ${curAsset.bgBlur || 0}px`),
-                          h("input", {
-                            type: "range",
-                            min: 0,
-                            max: 12,
-                            value: curAsset.bgBlur || 0,
-                            onChange: async (e) => {
-                              await saveStageAsset(curCharId, { bgBlur: Number(e.target.value) });
-                              await reloadStageAssets(activeMembers);
-                            }
-                          })
-                        )
-                      )
-                )
-              );
-            })(),
-
-          // 群聊参会成员与点名拉人抽屉（支持「我来邀请」或「让某名士去叫」+ 一键全员出镜）
-          isGroup &&
-            membersDrawerOpen &&
-            h(
+            return h(
               "div",
               { className: "vce-chat-drawer", style: { height: "58%", maxHeight: "460px" } },
               h(
@@ -1967,221 +1905,484 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    gap: "8px",
-                    fontSize: "12.5px",
-                    fontWeight: 700
+                    gap: "8px"
                   }
                 },
-                h("span", null, `👥 参会成员 (${joinedMembers.length}/${activeMembers.length})`),
                 h(
                   "div",
                   { style: { display: "flex", gap: "6px" } },
-                  h("button", { type: "button", className: "vce-pill-btn", style: { borderColor: "#22C55E", color: "#86EFAC" }, onClick: handleForceAllJoinCamera }, "✨ 一键全员出镜"),
-                  h("button", { type: "button", className: "vce-pill-btn", onClick: () => setMembersDrawerOpen(false) }, "收起")
-                )
-              ),
-              h(
-                "div",
-                { style: { padding: "8px 12px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", flexWrap: "wrap" } },
-                h("span", { style: { opacity: 0.8 } }, "拉人发起方："),
-                h(
-                  "select",
-                  {
-                    value: inviterChoice,
-                    onChange: (e) => setInviterChoice(e.target.value),
-                    style: { background: "#1E293B", color: "#F8FAFC", border: "1px solid rgba(255,255,255,0.18)", borderRadius: "8px", padding: "4px 8px", fontSize: "12px" }
-                  },
-                  h("option", { value: "__me__" }, `${state.userName || "主公"}（我来邀请）`),
-                  joinedMembers.map((jm) => h("option", { key: jm.id, value: String(jm.id) }, `让 ${jm.name} 去叫`))
-                )
-              ),
-              h(
-                "div",
-                { style: { flex: 1, overflowY: "auto", padding: "10px 12px", display: "flex", flexDirection: "column", gap: "8px", fontSize: "12px" } },
-                activeMembers.map((m) => {
-                  const rec = memberStates[String(m.id)] || { state: "joined_camera", reason: "" };
-                  const isCam = rec.state === "joined_camera";
-                  const isAud = rec.state === "joined_audio_only";
-                  const badge = isCam ? "📹 露脸中" : isAud ? "🎙️ 仅语音" : "🚫 未出镜";
-                  const badgeColor = isCam ? "#86EFAC" : isAud ? "#FCD34D" : "#FCA5A5";
-                  return h(
-                    "div",
+                  h(
+                    "button",
                     {
-                      key: m.id,
-                      style: {
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "8px",
-                        padding: "8px 10px",
-                        borderRadius: "10px",
-                        background: "rgba(255,255,255,0.05)",
-                        border: "1px solid rgba(255,255,255,0.08)"
-                      }
+                      type: "button",
+                      className: "vce-pill-btn",
+                      style: studioTab === "opponent" ? { background: "#2563EB", borderColor: "#2563EB", color: "#fff" } : undefined,
+                      onClick: () => setStudioTab("opponent")
                     },
+                    "🎨 对面出镜与背景"
+                  ),
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "vce-pill-btn",
+                      style: studioTab === "self" ? { background: "#2563EB", borderColor: "#2563EB", color: "#fff" } : undefined,
+                      onClick: () => setStudioTab("self")
+                    },
+                    "🌄 我的虚拟背景"
+                  )
+                ),
+                h("button", { type: "button", className: "vce-pill-btn", onClick: () => setStageStudioOpen(false) }, "完成")
+              ),
+              h(
+                "div",
+                { style: { flex: 1, overflowY: "auto", padding: "10px 12px", display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" } },
+                studioTab === "self"
+                  ? h(
+                    React.Fragment,
+                    null,
+                    h("div", { style: { fontWeight: 700, opacity: 0.85 } }, "选择 Zoom 虚拟背景（纯前端零卡顿）："),
                     h(
                       "div",
-                      { style: { minWidth: 0, flex: 1 } },
-                      h(
-                        "div",
-                        { style: { display: "flex", alignItems: "center", gap: "6px", fontWeight: 700 } },
-                        h("span", null, m.name),
-                        h("span", { style: { fontSize: "10.5px", color: badgeColor } }, badge)
-                      ),
-                      rec.reason && h("div", { style: { fontSize: "11px", color: "#94A3B8", marginTop: "2px" } }, rec.reason)
+                      { style: { display: "flex", flexWrap: "wrap", gap: "6px" } },
+                      VIRTUAL_BG_PRESETS.map((bg) =>
+                        h(
+                          "button",
+                          {
+                            key: bg.id,
+                            type: "button",
+                            className: "vce-pill-btn",
+                            style: prefs.selfVirtualBgId === bg.id ? { borderColor: "#22C55E", color: "#86EFAC" } : undefined,
+                            onClick: async () => {
+                              await saveStageAsset("__self__", { bgBlob: null });
+                              await reloadStageAssets(activeMembers);
+                              setPrefs((p) => ({ ...p, selfVirtualBgId: bg.id }));
+                              savePrefs({ selfVirtualBgId: bg.id });
+                            }
+                          },
+                          bg.label
+                        )
+                      )
                     ),
-                    !isCam &&
+                    h(
+                      "div",
+                      { style: { display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" } },
+                      global.NuoVideoCallPetPickerModal &&
                       h(
                         "button",
                         {
                           type: "button",
                           className: "vce-pill-btn",
-                          disabled: Boolean(invitingTargetId),
-                          style: { borderColor: "#60A5FA", color: "#BFDBFE", flexShrink: 0 },
-                          onClick: () => handleInviteMember(m)
+                          style: { borderColor: "#34D399", color: "#A7F3D0" },
+                          onClick: () => setPetPickerChar({ id: "__self__", name: `${state.userName || "主公"}（我的面捕皮套）` })
                         },
-                        invitingTargetId === String(m.id) ? "呼叫中…" : isAud ? "📣 催开镜头" : "📣 邀请出镜"
+                        stageAssets.__self__ && stageAssets.__self__.boundPetId ? "🎭 更换我的自拍面捕皮套（已绑定）" : "🎭 绑定我的自拍面捕皮套"
+                      ),
+                      h(
+                        "label",
+                        { className: "vce-pill-btn", style: { cursor: "pointer" } },
+                        "📤 上传我的自定义背景图",
+                        h("input", {
+                          type: "file",
+                          accept: "image/*",
+                          style: { display: "none" },
+                          onChange: (e) => {
+                            const f = e.target.files && e.target.files[0];
+                            e.target.value = "";
+                            handleUploadBlob("__self__", "bgBlob", f);
+                          }
+                        })
+                      ),
+                      h("span", { style: { opacity: 0.75 } }, `背景虚化 ${prefs.selfBgBlur || 0}px`),
+                      h("input", {
+                        type: "range",
+                        min: 0,
+                        max: 12,
+                        value: prefs.selfBgBlur || 0,
+                        onChange: (e) => {
+                          const v = Number(e.target.value) || 0;
+                          setPrefs((p) => ({ ...p, selfBgBlur: v }));
+                          savePrefs({ selfBgBlur: v });
+                        }
+                      })
+                    )
+                  )
+                  : h(
+                    React.Fragment,
+                    null,
+                    isGroup &&
+                    h(
+                      "div",
+                      { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" } },
+                      h("span", { style: { opacity: 0.8 } }, "装扮名士："),
+                      activeMembers.map((m) =>
+                        h(
+                          "button",
+                          {
+                            key: m.id,
+                            type: "button",
+                            className: "vce-pill-btn",
+                            style: curCharId === m.id ? { borderColor: "#22C55E", color: "#86EFAC" } : undefined,
+                            onClick: () => setStudioCharId(m.id)
+                          },
+                          m.name
+                        )
                       )
-                  );
-                })
+                    ),
+                    h(
+                      "div",
+                      { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
+                      global.NuoVideoCallPetPickerModal &&
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "vce-pill-btn",
+                          style: { borderColor: "#A78BFA", color: "#DDD6FE" },
+                          onClick: () => {
+                            const m = activeMembers.find((x) => x.id === curCharId) || activeMembers[0];
+                            if (m) setPetPickerChar({ id: m.id, name: m.name });
+                          }
+                        },
+                        curAsset.boundPetId ? "🎭 更换 3D/桌宠出镜（已绑定）" : "🎭 绑定 3D/桌宠实时出镜"
+                      ),
+                      h(
+                        "label",
+                        { className: "vce-pill-btn", style: { cursor: "pointer", borderColor: "#60A5FA", color: "#BFDBFE" } },
+                        "🖼️ 上传对面出镜图（支持透明PNG立绘）",
+                        h("input", {
+                          type: "file",
+                          accept: "image/*",
+                          style: { display: "none" },
+                          onChange: (e) => {
+                            const f = e.target.files && e.target.files[0];
+                            e.target.value = "";
+                            handleUploadBlob(curCharId, "portraitBlob", f);
+                          }
+                        })
+                      ),
+                      h(
+                        "label",
+                        { className: "vce-pill-btn", style: { cursor: "pointer" } },
+                        "🌄 上传对面身后背景图",
+                        h("input", {
+                          type: "file",
+                          accept: "image/*",
+                          style: { display: "none" },
+                          onChange: (e) => {
+                            const f = e.target.files && e.target.files[0];
+                            e.target.value = "";
+                            handleUploadBlob(curCharId, "bgBlob", f);
+                          }
+                        })
+                      ),
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "vce-pill-btn",
+                          onClick: async () => {
+                            await clearStageAsset(curCharId);
+                            await reloadStageAssets(activeMembers);
+                            flashToast("已还原为默认头像与背景");
+                          }
+                        },
+                        "↺ 重置"
+                      )
+                    ),
+                    h(
+                      "div",
+                      { style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" } },
+                      h("span", { style: { opacity: 0.8 } }, "预设身后背景："),
+                      VIRTUAL_BG_PRESETS.map((bg) =>
+                        h(
+                          "button",
+                          {
+                            key: bg.id,
+                            type: "button",
+                            className: "vce-pill-btn",
+                            style: curAsset.bgPresetId === bg.id ? { borderColor: "#22C55E", color: "#86EFAC" } : undefined,
+                            onClick: async () => {
+                              await saveStageAsset(curCharId, { bgPresetId: bg.id, bgBlob: null });
+                              await reloadStageAssets(activeMembers);
+                            }
+                          },
+                          bg.label
+                        )
+                      )
+                    ),
+                    h(
+                      "div",
+                      { style: { display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" } },
+                      h("span", null, `出镜缩放 ${curAsset.portraitScale || 100}%`),
+                      h("input", {
+                        type: "range",
+                        min: 60,
+                        max: 200,
+                        value: curAsset.portraitScale || 100,
+                        onChange: async (e) => {
+                          await saveStageAsset(curCharId, { portraitScale: Number(e.target.value) });
+                          await reloadStageAssets(activeMembers);
+                        }
+                      }),
+                      h("span", null, `上下偏移 ${curAsset.portraitOffsetY || 0}%`),
+                      h("input", {
+                        type: "range",
+                        min: -40,
+                        max: 40,
+                        value: curAsset.portraitOffsetY || 0,
+                        onChange: async (e) => {
+                          await saveStageAsset(curCharId, { portraitOffsetY: Number(e.target.value) });
+                          await reloadStageAssets(activeMembers);
+                        }
+                      }),
+                      h("span", null, `背景虚化 ${curAsset.bgBlur || 0}px`),
+                      h("input", {
+                        type: "range",
+                        min: 0,
+                        max: 12,
+                        value: curAsset.bgBlur || 0,
+                        onChange: async (e) => {
+                          await saveStageAsset(curCharId, { bgBlur: Number(e.target.value) });
+                          await reloadStageAssets(activeMembers);
+                        }
+                      })
+                    )
+                  )
+              )
+            );
+          })(),
+
+          // 群聊参会成员与点名拉人抽屉（支持「我来邀请」或「让某名士去叫」+ 一键全员出镜）
+          isGroup &&
+          membersDrawerOpen &&
+          h(
+            "div",
+            { className: "vce-chat-drawer", style: { height: "58%", maxHeight: "460px" } },
+            h(
+              "div",
+              {
+                style: {
+                  padding: "10px 12px",
+                  borderBottom: "1px solid rgba(255,255,255,0.08)",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: "8px",
+                  fontSize: "12.5px",
+                  fontWeight: 700
+                }
+              },
+              h("span", null, `👥 参会成员 (${joinedMembers.length}/${activeMembers.length})`),
+              h(
+                "div",
+                { style: { display: "flex", gap: "6px" } },
+                h("button", { type: "button", className: "vce-pill-btn", style: { borderColor: "#22C55E", color: "#86EFAC" }, onClick: handleForceAllJoinCamera }, "✨ 一键全员出镜"),
+                h("button", { type: "button", className: "vce-pill-btn", onClick: () => setMembersDrawerOpen(false) }, "收起")
               )
             ),
+            h(
+              "div",
+              { style: { padding: "8px 12px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", flexWrap: "wrap" } },
+              h("span", { style: { opacity: 0.8 } }, "拉人发起方："),
+              h(
+                "select",
+                {
+                  value: inviterChoice,
+                  onChange: (e) => setInviterChoice(e.target.value),
+                  style: { background: "#1E293B", color: "#F8FAFC", border: "1px solid rgba(255,255,255,0.18)", borderRadius: "8px", padding: "4px 8px", fontSize: "12px" }
+                },
+                h("option", { value: "__me__" }, `${state.userName || "主公"}（我来邀请）`),
+                joinedMembers.map((jm) => h("option", { key: jm.id, value: String(jm.id) }, `让 ${jm.name} 去叫`))
+              )
+            ),
+            h(
+              "div",
+              { style: { flex: 1, overflowY: "auto", padding: "10px 12px", display: "flex", flexDirection: "column", gap: "8px", fontSize: "12px" } },
+              activeMembers.map((m) => {
+                const rec = memberStates[String(m.id)] || { state: "joined_camera", reason: "" };
+                const isCam = rec.state === "joined_camera";
+                const isAud = rec.state === "joined_audio_only";
+                const badge = isCam ? "📹 露脸中" : isAud ? "🎙️ 仅语音" : "🚫 未出镜";
+                const badgeColor = isCam ? "#86EFAC" : isAud ? "#FCD34D" : "#FCA5A5";
+                return h(
+                  "div",
+                  {
+                    key: m.id,
+                    style: {
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "8px",
+                      padding: "8px 10px",
+                      borderRadius: "10px",
+                      background: "rgba(255,255,255,0.05)",
+                      border: "1px solid rgba(255,255,255,0.08)"
+                    }
+                  },
+                  h(
+                    "div",
+                    { style: { minWidth: 0, flex: 1 } },
+                    h(
+                      "div",
+                      { style: { display: "flex", alignItems: "center", gap: "6px", fontWeight: 700 } },
+                      h("span", null, m.name),
+                      h("span", { style: { fontSize: "10.5px", color: badgeColor } }, badge)
+                    ),
+                    rec.reason && h("div", { style: { fontSize: "11px", color: "#94A3B8", marginTop: "2px" } }, rec.reason)
+                  ),
+                  !isCam &&
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "vce-pill-btn",
+                      disabled: Boolean(invitingTargetId),
+                      style: { borderColor: "#60A5FA", color: "#BFDBFE", flexShrink: 0 },
+                      onClick: () => handleInviteMember(m)
+                    },
+                    invitingTargetId === String(m.id) ? "呼叫中…" : isAud ? "📣 催开镜头" : "📣 邀请出镜"
+                  )
+                );
+              })
+            )
+          ),
 
           // 飘屏表情反应
           floats.map((f) => h("div", { key: f.id, className: "vce-float-emoji" }, f.icon)),
 
           // 实时字幕条
           prefs.showSubtitles &&
-            currentSubtitle &&
-            h(
-              "div",
-              { className: "vce-subtitle-bar" },
-              h("span", { style: { color: "#86EFAC", fontWeight: 700, marginRight: "6px" } }, `${currentSubtitle.sender}：`),
-              currentSubtitle.action && h("span", { style: { color: "#94A3B8", fontSize: "12px", marginRight: "4px" } }, `(${currentSubtitle.action})`),
-              h("span", null, currentSubtitle.text)
-            ),
+          currentSubtitle &&
+          h(
+            "div",
+            { className: "vce-subtitle-bar" },
+            h("span", { style: { color: "#86EFAC", fontWeight: 700, marginRight: "6px" } }, `${currentSubtitle.sender}：`),
+            currentSubtitle.action && h("span", { style: { color: "#94A3B8", fontSize: "12px", marginRight: "4px" } }, `(${currentSubtitle.action})`),
+            h("span", null, currentSubtitle.text)
+          ),
 
           // 会议聊天抽屉
           chatOpen &&
+          h(
+            "div",
+            { className: "vce-chat-drawer" },
             h(
               "div",
-              { className: "vce-chat-drawer" },
-              h(
-                "div",
-                {
-                  style: {
-                    padding: "10px 12px",
-                    borderBottom: "1px solid rgba(255,255,255,0.08)",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    fontSize: "12.5px",
-                    fontWeight: 700
-                  }
-                },
-                h("span", null, "💬 会议中聊天"),
-                h("button", { type: "button", className: "vce-pill-btn", onClick: () => setChatOpen(false) }, "收起")
-              ),
-              h(
-                "div",
-                { style: { flex: 1, overflowY: "auto", padding: "10px", display: "flex", flexDirection: "column", gap: "8px", fontSize: "12px" } },
-                transcript.length === 0 && h("div", { style: { opacity: 0.55, textAlign: "center", marginTop: "20px" } }, "输入文字或点下方「说话」开始视频对话"),
-                transcript.map((t, idx) =>
-                  h(
-                    "div",
-                    {
-                      key: idx,
-                      style: {
-                        alignSelf: t.isMe ? "flex-end" : "flex-start",
-                        maxWidth: "88%",
-                        background: t.isMe ? "#2563EB" : "rgba(255,255,255,0.08)",
-                        padding: "7px 10px",
-                        borderRadius: "10px",
-                        lineHeight: 1.5
-                      }
-                    },
-                    h("div", { style: { fontSize: "10.5px", opacity: 0.75, marginBottom: "2px" } }, `${t.sender}${t.action ? ` · ${t.action}` : ""}`),
-                    h("div", null, t.text)
-                  )
-                )
-              ),
-              h(
-                "div",
-                { style: { padding: "8px", borderTop: "1px solid rgba(255,255,255,0.08)", display: "flex", gap: "6px" } },
-                h("input", {
-                  type: "text",
-                  placeholder: busy ? "对方回应中…" : "说点什么…",
-                  value: inputText,
-                  disabled: busy,
-                  onChange: (e) => setInputText(e.target.value),
-                  onKeyDown: (e) => e.key === "Enter" && handleSendTurn(),
-                  style: {
-                    flex: 1,
-                    background: "rgba(255,255,255,0.08)",
-                    border: "1px solid rgba(255,255,255,0.14)",
-                    borderRadius: "8px",
-                    padding: "6px 8px",
-                    color: "#FFFFFF",
-                    fontSize: "12px",
-                    outline: "none"
-                  }
-                }),
+              {
+                style: {
+                  padding: "10px 12px",
+                  borderBottom: "1px solid rgba(255,255,255,0.08)",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  fontSize: "12.5px",
+                  fontWeight: 700
+                }
+              },
+              h("span", null, "💬 会议中聊天"),
+              h("button", { type: "button", className: "vce-pill-btn", onClick: () => setChatOpen(false) }, "收起")
+            ),
+            h(
+              "div",
+              { style: { flex: 1, overflowY: "auto", padding: "10px", display: "flex", flexDirection: "column", gap: "8px", fontSize: "12px" } },
+              transcript.length === 0 && h("div", { style: { opacity: 0.55, textAlign: "center", marginTop: "20px" } }, "输入文字或点下方「说话」开始视频对话"),
+              transcript.map((t, idx) =>
                 h(
-                  "button",
+                  "div",
                   {
-                    type: "button",
-                    disabled: busy,
-                    onClick: () => handleSendTurn(),
+                    key: idx,
                     style: {
-                      padding: "6px 10px",
-                      borderRadius: "8px",
-                      border: "none",
-                      background: "#2563EB",
-                      color: "#FFFFFF",
-                      fontSize: "12px",
-                      fontWeight: 700,
-                      cursor: "pointer"
+                      alignSelf: t.isMe ? "flex-end" : "flex-start",
+                      maxWidth: "88%",
+                      background: t.isMe ? "#2563EB" : "rgba(255,255,255,0.08)",
+                      padding: "7px 10px",
+                      borderRadius: "10px",
+                      lineHeight: 1.5
                     }
                   },
-                  "发送"
+                  h("div", { style: { fontSize: "10.5px", opacity: 0.75, marginBottom: "2px" } }, `${t.sender}${t.action ? ` · ${t.action}` : ""}`),
+                  h("div", null, t.text)
                 )
               )
+            ),
+            h(
+              "div",
+              { style: { padding: "8px", borderTop: "1px solid rgba(255,255,255,0.08)", display: "flex", gap: "6px" } },
+              h("input", {
+                type: "text",
+                placeholder: busy ? "对方回应中…" : "说点什么…",
+                value: inputText,
+                disabled: busy,
+                onChange: (e) => setInputText(e.target.value),
+                onKeyDown: (e) => e.key === "Enter" && handleSendTurn(),
+                style: {
+                  flex: 1,
+                  background: "rgba(255,255,255,0.08)",
+                  border: "1px solid rgba(255,255,255,0.14)",
+                  borderRadius: "8px",
+                  padding: "6px 8px",
+                  color: "#FFFFFF",
+                  fontSize: "12px",
+                  outline: "none"
+                }
+              }),
+              h(
+                "button",
+                {
+                  type: "button",
+                  disabled: busy,
+                  onClick: () => handleSendTurn(),
+                  style: {
+                    padding: "6px 10px",
+                    borderRadius: "8px",
+                    border: "none",
+                    background: "#2563EB",
+                    color: "#FFFFFF",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    cursor: "pointer"
+                  }
+                },
+                "发送"
+              )
             )
+          )
         ),
 
         // 反应弹出条
         reactMenuOpen &&
-          h(
-            "div",
-            {
-              style: {
-                position: "absolute",
-                bottom: "74px",
-                left: "50%",
-                transform: "translateX(-50%)",
-                background: "#23262E",
-                border: "1px solid rgba(255,255,255,0.14)",
-                borderRadius: "999px",
-                padding: "6px 12px",
-                display: "flex",
-                gap: "10px",
-                zIndex: 15
-              }
-            },
-            REACTIONS.map((r) =>
-              h(
-                "button",
-                {
-                  key: r.id,
-                  type: "button",
-                  title: r.label,
-                  onClick: () => sendReaction(r),
-                  style: { background: "transparent", border: "none", fontSize: "20px", cursor: "pointer" }
-                },
-                r.icon
-              )
+        h(
+          "div",
+          {
+            style: {
+              position: "absolute",
+              bottom: "74px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              background: "#23262E",
+              border: "1px solid rgba(255,255,255,0.14)",
+              borderRadius: "999px",
+              padding: "6px 12px",
+              display: "flex",
+              gap: "10px",
+              zIndex: 15
+            }
+          },
+          REACTIONS.map((r) =>
+            h(
+              "button",
+              {
+                key: r.id,
+                type: "button",
+                title: r.label,
+                onClick: () => sendReaction(r),
+                style: { background: "transparent", border: "none", fontSize: "20px", cursor: "pointer" }
+              },
+              r.icon
             )
-          ),
+          )
+        ),
 
         // 常驻全宽快捷输入条（不开聊天抽屉也能边看大屏镜头边打字）
         h(
@@ -2307,10 +2508,10 @@ ${wbBlock ? `\n${wbBlock}` : ""}${visionNote}
     // 关闭时彻底卸载组件，切换会话时使用独立 sessionId key，杜绝上一个会话的字幕/聊天记录窜台
     const el = _callState.open
       ? global.React.createElement(_ModalComp, {
-          key: _callState.sessionId || "vce_call",
-          state: { ..._callState },
-          onClose: closeCall
-        })
+        key: _callState.sessionId || "vce_call",
+        state: { ..._callState },
+        onClose: closeCall
+      })
       : null;
     if (typeof global.ReactDOM.createRoot === "function") {
       if (!_portalRoot) _portalRoot = global.ReactDOM.createRoot(_portalEl);

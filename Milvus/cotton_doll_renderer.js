@@ -569,7 +569,7 @@
   /* =========================================================================
    * 4. Tomodachi 级五官渲染器（眉/眼/异瞳/睫毛/高光/鼻/嘴/腮红/印记/自由绣）
    * ========================================================================= */
-  function drawFaceAll(c, f, craft, scale = 1, showFreeEmb = true, blinkVal = 0) {
+  function drawFaceAll(c, f, craft, scale = 1, showFreeEmb = true, blinkVal = 0, liveFace = null) {
     c.save();
     c.scale(scale, scale);
 
@@ -633,13 +633,16 @@
       c.restore();
     }
 
-    // 3) 眼睛（支持 none 自画 + 8种款式）
+    // 3) 眼睛（支持 none 自画 + 8种款式，视频面捕时支持左右眼独立眨眼与眼神追随）
     if (f.eyeStyle !== 'none') [-1, 1].forEach(dir => {
       const irisCol = (dir === 1 && f.heterochromia) ? f.eyeColorR : f.eyeColorL;
+      const eyeBlink = liveFace ? (dir === -1 ? (liveFace.blinkL ?? blinkVal) : (liveFace.blinkR ?? blinkVal)) : (blinkVal || 0);
+      const gazeX = liveFace ? clamp(liveFace.eyeX || 0, -1, 1) * 3.4 : 0;
+      const gazeY = liveFace ? clamp(-(liveFace.eyeY || 0), -1, 1) * 2.4 : 0;
       c.save();
-      c.translate(dir * f.eyeSpacing, f.eyeY);
+      c.translate(dir * f.eyeSpacing + gazeX, f.eyeY + gazeY);
       c.rotate(dir * (f.eyeTilt || 0));
-      const blinkScaleY = (f.eyeStyle !== 'smile' && f.eyeStyle !== 'closed') ? Math.max(0.08, 1 - (blinkVal || 0) * 0.92) : 1;
+      const blinkScaleY = (f.eyeStyle !== 'smile' && f.eyeStyle !== 'closed') ? Math.max(0.08, 1 - eyeBlink * 0.92) : 1;
       c.scale(f.eyeSize || 1, (f.eyeSize || 1) * blinkScaleY);
 
       if (f.eyeStyle === 'smile') {
@@ -774,14 +777,33 @@
       c.restore();
     }
 
-    // 5) 嘴巴（支持 none 无嘴自画 + 8款 + 独立唇色）
+    // 5) 嘴巴（支持 none 无嘴自画 + 8款 + 独立唇色；视频面捕/说话时实时张嘴对口型）
     if (f.mouthStyle !== 'none') {
       c.save();
       c.translate(0, f.mouthY);
       c.scale(f.mouthScale || 1, f.mouthScale || 1);
       c.strokeStyle = f.mouthColor; c.fillStyle = f.mouthColor;
       c.lineWidth = 2.6; c.lineCap = 'round'; c.lineJoin = 'round';
-      if (f.mouthStyle === 'mini_dip') {
+      const liveOpen = liveFace ? clamp(liveFace.mouthOpen || 0, 0, 1) : 0;
+      const livePucker = liveFace ? clamp(liveFace.mouthPucker || 0, 0, 1) : 0;
+      if (liveOpen > 0.08) {
+        const mw = Math.max(4.6, 8.8 * (1 - livePucker * 0.42) + (liveFace.mouthSmile ? 1.8 : 0));
+        const mh = Math.max(2.6, 3.0 + liveOpen * 7.6);
+        c.fillStyle = shadeHex(f.mouthColor, -0.08);
+        c.beginPath();
+        c.ellipse(0, 1.5 + liveOpen * 1.4, mw, mh, 0, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        if (liveOpen > 0.25) {
+          c.fillStyle = '#F5A6B2';
+          c.beginPath();
+          c.ellipse(0, 2.2 + liveOpen * 3.8, mw * 0.56, Math.max(1.8, mh * 0.36), 0, 0, Math.PI * 2);
+          c.fill();
+        }
+      } else if (livePucker > 0.48) {
+        c.fillStyle = hexAlpha(f.mouthColor, 0.78);
+        c.beginPath(); c.ellipse(0, 1, 4.4, 4.8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      } else if (f.mouthStyle === 'mini_dip') {
         c.lineWidth = 2.8;
         c.beginPath();
         c.moveTo(-5.5, 0);
@@ -1722,8 +1744,9 @@
     fillPlushShape(c, headPts, body.skinColor, body.fabricType, 90);
     c.save();
     traceSmoothClosedCurve(c, headPts); c.clip();
-    c.translate(turnShift * 0.45, 0);
-    drawFaceAll(c, state.face, state.craft, 0.86, true, a.blink || 0);
+    const pitchShiftY = opts.liveFace ? clamp(opts.liveFace.pitchY || 0, -0.7, 0.7) * 14 : 0;
+    c.translate(turnShift * 0.45, pitchShiftY);
+    drawFaceAll(c, state.face, state.craft, 0.86, true, a.blink || 0, opts.liveFace || null);
     c.restore();
     c.restore();
 

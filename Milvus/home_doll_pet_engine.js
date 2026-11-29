@@ -34,6 +34,8 @@
     var rafId = 0;
     var lastFrameTs = 0;
     var activeScale = 1;
+    var externalCallFrame = null;
+    var smoothFraming = { scale: 1.15, offsetX: 0, offsetY: 0.08 };
 
     function getRenderer() {
       return global.CottonDollRenderer || null;
@@ -45,25 +47,69 @@
       var R = getRenderer();
       if (!R) return;
 
-      // 动态降帧：静谧待机 26fps 省电，互动/拖拽/漫步 60fps 丝滑
-      var isLowPower = curClip === "idle" && Math.abs(turnDeg) < 0.5;
+      // 动态降帧：静谧待机 26fps 省电，互动/拖拽/漫步/视频通话 60fps 丝滑
+      var isLowPower = !externalCallFrame && curClip === "idle" && Math.abs(turnDeg) < 0.5;
       var minInterval = isLowPower ? 38 : 15;
       if (ts - lastFrameTs >= minInterval) {
         lastFrameTs = ts;
         R.stepSpineRigAnimation(dollState, animState, ts * 0.001, curClip, extraForce);
+        var cf = externalCallFrame;
+        var effectiveTurn = turnDeg;
+        var liveFace = null;
+        var cx = cssW * 0.5;
+        var cy = cssH * 0.56;
+        var drawScale = 0.56 * activeScale;
+
+        if (cf) {
+          // 视频通话面捕 / AI 导演实时驱动 2.5D 棉花娃娃：转头视差、歪头甩发、点头、独立眨眼与张嘴对口型
+          effectiveTurn = Math.max(-24, Math.min(24, (cf.headY || 0) * 44));
+          animState.headTilt = Math.max(-0.42, Math.min(0.42, (cf.headZ || 0) * 0.72));
+          animState.headY = Math.max(-10, Math.min(10, (cf.headX || 0) * 14));
+          animState.bodyTilt = Math.max(-0.18, Math.min(0.18, (cf.bodyZ || 0) * 0.55));
+          animState.hairSway = Math.max(-0.35, Math.min(0.35, -(cf.headZ || 0) * 0.55 - (cf.headY || 0) * 0.18));
+          animState.blink = cf.blink || 0;
+          if (cf.upperBody && cf.upperBody.active) {
+            var ub = cf.upperBody;
+            animState.leftArm = Math.max(0.15, Math.min(2.45, 0.42 + (ub.screenLeftLift || 0) * 0.92));
+            animState.rightArm = -Math.max(0.15, Math.min(2.45, 0.42 + (ub.screenRightLift || 0) * 0.92));
+            animState.bodyTilt = Math.max(-0.24, Math.min(0.24, animState.bodyTilt + (ub.shoulderTilt || 0) * 0.65));
+          }
+          liveFace = {
+            blinkL: typeof cf.blinkLeft === "number" ? cf.blinkLeft : (cf.blink || 0),
+            blinkR: typeof cf.blinkRight === "number" ? cf.blinkRight : (cf.blink || 0),
+            eyeX: cf.eyeX || 0,
+            eyeY: cf.eyeY || 0,
+            pitchY: Math.max(-0.6, Math.min(0.6, (cf.headX || 0) * 0.95)),
+            mouthOpen: cf.lip && cf.lip.active ? (cf.lip.level || 0) : 0,
+            mouthPucker: cf.lip ? (cf.lip.ou || 0) : 0,
+            mouthSmile: cf.emotion === "happy"
+          };
+          if (cf.framing) {
+            var targetS = Math.max(0.55, Math.min(4.0, Number(cf.framing.scale) || 1.15));
+            var targetOX = Number(cf.framing.offsetX) || 0;
+            var targetOY = Number(cf.framing.offsetY) || 0;
+            smoothFraming.scale += (targetS - smoothFraming.scale) * 0.24;
+            smoothFraming.offsetX += (targetOX - smoothFraming.offsetX) * 0.24;
+            smoothFraming.offsetY += (targetOY - smoothFraming.offsetY) * 0.24;
+            drawScale = 0.56 * activeScale * smoothFraming.scale;
+            cx = cssW * 0.5 + smoothFraming.offsetX * cssW * 0.7;
+            cy = cssH * 0.56 - smoothFraming.offsetY * cssH * 0.7;
+          }
+        }
+
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, cssW, cssH);
-        var drawScale = 0.56 * activeScale;
         R.drawFullDoll(ctx, dollState, animState, {
-          centerX: cssW * 0.5,
-          centerY: cssH * 0.56,
+          centerX: cx,
+          centerY: cy,
           scale: drawScale,
-          turnDeg: turnDeg,
+          turnDeg: effectiveTurn,
           showCloth: true,
           showHair: true,
           useLiveAnim: true,
-          forceLiveAnim: true
+          forceLiveAnim: true,
+          liveFace: liveFace
         });
         ctx.restore();
       }
@@ -117,6 +163,9 @@
       },
       setAnimation: function (clipName) {
         curClip = clipName || "idle";
+      },
+      applyCallFrame: function (frame) {
+        externalCallFrame = frame || null;
       },
       listCustomActions: function () {
         return [
@@ -248,12 +297,22 @@
       return "idle";
     }
 
+    var isExternalPaused = false;
+
     function syncSleepState() {
       var covered = (cfg && cfg.alwaysOnTop === false) ? isAppCovering : false;
-      var shouldPause = isTabHidden || covered || !cfg || !cfg.enabled;
+      var shouldPause = isExternalPaused || isTabHidden || covered || !cfg || !cfg.enabled;
+      if (rootEl && cfg && cfg.enabled) {
+        rootEl.style.visibility = isExternalPaused ? "hidden" : "visible";
+      }
       if (curAdapter && typeof curAdapter.setPaused === "function") {
         curAdapter.setPaused(shouldPause);
       }
+    }
+
+    function setExternalPause(flag) {
+      isExternalPaused = Boolean(flag);
+      syncSleepState();
     }
 
     // 仅当用户关闭「全局置顶」时，检测全屏 App 覆盖并自动休眠
@@ -793,6 +852,7 @@
         var st = getStore();
         if (st) st.saveConfig({ activePetId: String(petId || ""), enabled: true });
       },
+      setExternalPause: setExternalPause,
       getState: function () {
         return { config: cfg, activePet: curPet ? { id: curPet.id, type: curPet.type, name: curPet.name } : null };
       }
@@ -823,6 +883,8 @@
   global.HomeDollPetEngine = {
     version: "1.0.0",
     registerAdapter: registerAdapter,
+    getAdapterFactory: function (type) { return adapters[type] || null; },
+    setExternalPause: controller.setExternalPause,
     refresh: controller.refresh,
     setAnimation: controller.setAnimation,
     listActions: controller.listActions,
