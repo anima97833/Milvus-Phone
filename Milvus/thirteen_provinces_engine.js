@@ -1221,13 +1221,19 @@ ${provinceGuide}
 
   function formatTranscript(rawMessages, names = { user: "主公", assistant: "名士" }) {
     return (rawMessages || [])
-      .filter((m) => m && m.content && (m.role === "user" || m.role === "assistant" || m.sender === "user" || m.sender === "ai" || m.sender === "role"))
+      .filter((m) => {
+        if (!m) return false;
+        const txt = typeof m.content === "string" ? m.content : typeof m.text === "string" ? m.text : "";
+        if (!txt.trim() || txt.startsWith("data:image")) return false;
+        if (m.type === "system" || m.role === "system") return false;
+        return typeof m.isMe === "boolean" || m.role === "user" || m.role === "assistant" || m.sender === "user" || m.sender === "ai" || m.sender === "role";
+      })
       .map((m) => {
-        const isUser = m.role === "user" || m.sender === "user";
+        const isUser = typeof m.isMe === "boolean" ? m.isMe : (m.role === "user" || m.sender === "user");
         const speaker = isUser ? names.user : names.assistant;
-        const ts = m.timestamp || m.createdAt || Date.now();
+        const ts = m.timestamp || m.createdAt || (typeof m.id === "number" && m.id > 1e11 ? m.id : Date.now());
         const text = typeof m.content === "string" ? m.content : String(m.text || "");
-        return `[${formatTodayStr(ts)}] ${speaker}：${text.slice(0, 360)}`;
+        return `[${formatTodayStr(ts)}] ${speaker}：${text.trim().slice(0, 360)}`;
       })
       .join("\n");
   }
@@ -1310,9 +1316,13 @@ ${provinceGuide}
         const prefs = await loadPrefs();
         if (!prefs.enabled || !prefs.autoDigest) return;
 
-        const validMsgs = allMessages.filter(
-          (m) => m && (m.content || m.text) && (m.role === "user" || m.role === "assistant" || m.sender === "user" || m.sender === "ai" || m.sender === "role")
-        );
+        const validMsgs = allMessages.filter((m) => {
+          if (!m) return false;
+          const txt = typeof m.content === "string" ? m.content : typeof m.text === "string" ? m.text : "";
+          if (!txt.trim() || txt.startsWith("data:image")) return false;
+          if (m.type === "system" || m.role === "system") return false;
+          return typeof m.isMe === "boolean" || m.role === "user" || m.role === "assistant" || m.sender === "user" || m.sender === "ai" || m.sender === "role";
+        });
         const meta = await getCharMeta(cid);
         let slice = validMsgs;
         if (meta.lastDigestedMsgId) {
@@ -1687,8 +1697,20 @@ ${provinceGuide}
           let msgs = [];
           if (typeof state.getMessagesFn === "function") {
             msgs = (await state.getMessagesFn()) || [];
-          } else if (global.CompanionMemoryEngine && typeof global.CompanionMemoryEngine.loadRawHistoryForChar === "function") {
+          }
+          if ((!Array.isArray(msgs) || msgs.length === 0) && global.CompanionMemoryEngine && typeof global.CompanionMemoryEngine.loadRawHistoryForChar === "function") {
             msgs = (await global.CompanionMemoryEngine.loadRawHistoryForChar(charId)) || [];
+          }
+          if ((!Array.isArray(msgs) || msgs.length === 0) && global.chatHistoryStore) {
+            const keys = [charId, String(charId)];
+            if (/^\d+$/.test(String(charId))) keys.push(Number(charId));
+            for (const k of keys) {
+              if (typeof global.chatHistoryStore.getAllMessages === "function") {
+                const res = await global.chatHistoryStore.getAllMessages(k);
+                const arr = Array.isArray(res) ? res : (res && Array.isArray(res.messages) ? res.messages : []);
+                if (arr.length > 0) { msgs = arr; break; }
+              }
+            }
           }
           const slice = msgs.slice(-Math.max(6, Number(digestRangeN) || 30));
           if (slice.length === 0) {

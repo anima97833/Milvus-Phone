@@ -299,16 +299,29 @@
   }
 
   function normalizeMsgTime(m, fallbackIdx) {
-    if (m && typeof m.createdAt === "number" && m.createdAt > 1e11) return m.createdAt;
-    if (m && typeof m.id === "number" && m.id > 1e11) return m.id;
+    if (m) {
+      if (typeof m.timestamp === "number" && m.timestamp > 1e11) return m.timestamp;
+      if (typeof m.createdAt === "number" && m.createdAt > 1e11) return m.createdAt;
+      if (typeof m.id === "number" && m.id > 1e11) return m.id;
+      const numTs = Number(m.timestamp || m.createdAt || m.id);
+      if (Number.isFinite(numTs) && numTs > 1e11) return numTs;
+      if (typeof m.id === "string") {
+        const match = m.id.match(/(\d{13})/);
+        if (match) return Number(match[1]);
+      }
+      if (typeof m.timestamp === "string" || typeof m.createdAt === "string") {
+        const parsed = Date.parse(m.timestamp || m.createdAt);
+        if (Number.isFinite(parsed) && parsed > 1e11) return parsed;
+      }
+    }
     return Date.now() - Math.max(0, 1000 - (fallbackIdx || 0)) * 60000;
   }
 
   function normalizeChatMsg(m, idx) {
     const role = m.role || (m.isMe ? "user" : "assistant");
     const content = typeof m.content === "string" ? m.content : typeof m.text === "string" ? m.text : "";
-    const numId = typeof m.id === "number" ? m.id : Number(m.createdAt) || idx + 1;
     const createdAt = normalizeMsgTime(m, idx);
+    const numId = typeof m.id === "number" ? m.id : Number(m.id) || createdAt || idx + 1;
     return { id: numId, rawId: m.id, role, content: content.trim(), createdAt };
   }
 
@@ -1121,13 +1134,48 @@
     return count;
   }
 
-  async function loadRawHistoryForChar(charId) {
+  async function loadRawHistoryForChar(charId, fallbackMessages) {
+    const store = global.chatHistoryStore;
+    const keys = [];
+    const pushKey = (k) => {
+      if (k !== undefined && k !== null && k !== "" && !keys.includes(k)) keys.push(k);
+    };
+    pushKey(charId);
+    const strKey = String(charId ?? "");
+    pushKey(strKey);
+    if (/^\d+$/.test(strKey)) {
+      const numKey = Number(strKey);
+      if (Number.isSafeInteger(numKey)) pushKey(numKey);
+    }
+
+    const extractList = (res) => {
+      if (Array.isArray(res)) return res;
+      if (res && Array.isArray(res.messages)) return res.messages;
+      return [];
+    };
+
     try {
-      if (global.chatHistoryStore && typeof global.chatHistoryStore.get === "function") {
-        const arr = await global.chatHistoryStore.get(charId);
-        if (Array.isArray(arr)) return arr;
+      if (store) {
+        for (const k of keys) {
+          if (typeof store.getAllMessages === "function") {
+            const list = extractList(await store.getAllMessages(k));
+            if (list.length > 0) return list;
+          }
+          if (typeof store.getMessages === "function") {
+            const list = extractList(await store.getMessages(k, 1, 999999));
+            if (list.length > 0) return list;
+          }
+          if (typeof store.get === "function") {
+            const list = extractList(await store.get(k));
+            if (list.length > 0) return list;
+          }
+        }
       }
     } catch (e) {}
+
+    if (Array.isArray(fallbackMessages) && fallbackMessages.length > 0) {
+      return fallbackMessages;
+    }
     return [];
   }
 
@@ -1193,7 +1241,7 @@
     const handleManualFolio = async () => {
       setBusyMsg("正在压缩较早对话为 Folio 胶囊...");
       try {
-        const raw = await loadRawHistoryForChar(charId);
+        const raw = await loadRawHistoryForChar(chatData?.id ?? charId, chatData?.messages || chatData?.history);
         const res = await folioCompressOnce(charId, raw, { user: userName, assistant: charName }, { force: true });
         if (res.compressed) {
           setBusyMsg("✅ 已生成 1 枚新 Folio 回忆胶囊！");
@@ -1209,7 +1257,7 @@
     const handleManualDaySummary = async () => {
       setBusyMsg(`正在生成 ${dayInput} 分段日总结与向量...`);
       try {
-        const raw = await loadRawHistoryForChar(charId);
+        const raw = await loadRawHistoryForChar(chatData?.id ?? charId, chatData?.messages || chatData?.history);
         const res = await summarizeDay(charId, dayInput, raw, { user: userName, assistant: charName }, { force: true });
         if (res.count > 0) {
           setBusyMsg(`✅ 已生成 ${res.count} 条 ${dayInput} 分段日总结！`);
