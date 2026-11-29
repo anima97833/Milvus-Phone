@@ -77,8 +77,9 @@
     logoMain: "广陵联播",
     logoSub: "GLN",
     soundEnabled: true,
-    anchorMode: "default", // "default" | "mansion" | "custom"
+    anchorMode: "default", // "default" | "mansion" | "pet" | "custom"
     anchorCharId: "",
+    anchorPetId: "",
     anchorName: "广陵值班主播",
     anchorSpriteIndex: 0,
     anchorScale: 1.0,

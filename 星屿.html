@@ -174,6 +174,89 @@
     background: rgba(148, 163, 184, 0.15);
     color: var(--text-sub);
   }
+  /* 邮局火漆封口与随信小物（全手绘线性矢量风格） */
+  .wax-seal-gate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px;
+    border-radius: 16px;
+    background: linear-gradient(155deg, #f8efe4 0%, #ebd8c0 100%);
+    color: #5c3a21;
+    border: 1.5px dashed rgba(158, 62, 62, 0.42);
+    text-align: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .wax-seal-btn {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 35% 32%, #e11d48 0%, #9f1239 68%, #6b0f2a 100%);
+    color: #fef3c7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(159, 18, 57, 0.45), inset 0 2px 5px rgba(255, 255, 255, 0.35);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .wax-seal-btn:hover { transform: scale(1.06) rotate(-4deg); }
+  .wax-seal-btn:active { transform: scale(0.92); }
+  .keepsake-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    margin: 10px 0 6px;
+    border-radius: 10px;
+    background: rgba(158, 62, 62, 0.08);
+    border: 1px dashed rgba(158, 62, 62, 0.32);
+    font-size: 12px;
+    color: #6b2b2b;
+  }
+  .star-svg-inline {
+    display: inline-block;
+    vertical-align: -2px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .stamp-album-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 4px 0 12px;
+  }
+  .stamp-album-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    background: rgba(16, 23, 46, 0.72);
+    border: 1px solid var(--border-glass);
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .stamp-album-card.unlocked {
+    border-color: rgba(253, 224, 71, 0.35);
+    background: rgba(24, 34, 66, 0.86);
+  }
+  .stamp-album-card.locked {
+    opacity: 0.48;
+    filter: grayscale(0.8);
+  }
+  .stamp-album-card.unlocked:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+  }
 
   /* 顶部极简状态栏 HUD */
   .hud-bar {
@@ -1244,8 +1327,8 @@
   }
   .tree-node {
     position: absolute;
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
     transform: translate(-50%, -50%);
     pointer-events: auto;
     cursor: pointer;
@@ -1253,10 +1336,413 @@
     align-items: center;
     justify-content: center;
     transition: transform 0.28s ease;
+    -webkit-tap-highlight-color: transparent;
   }
   .tree-node:hover {
-    transform: translate(-50%, -50%) scale(1.45);
+    transform: translate(-50%, -50%) scale(1.38);
     z-index: 10;
+  }
+  .firefly-dream-core {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dream-col, #a78bfa);
+    box-shadow: 0 0 8px 2px var(--dream-col, #a78bfa), 0 0 18px 4px rgba(167,139,250,0.35);
+    animation: fireflyFloat 3.5s ease-in-out infinite;
+  }
+  .firefly-dream-core.is-shared {
+    width: 9.5px;
+    height: 9.5px;
+    background: #fef9c3;
+    box-shadow: 0 0 8px 3px rgba(253,224,71,0.92), 0 0 22px 6px rgba(250,204,21,0.45);
+  }
+  .firefly-dream-core.is-shared::before,
+  .firefly-dream-core.is-shared::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 1px solid rgba(254,240,138,0.72);
+    animation: fireflyRipple 2.4s ease-out infinite;
+  }
+  .firefly-dream-core.is-shared::after {
+    inset: -9px;
+    border-color: rgba(255,255,255,0.45);
+    animation-delay: 1.1s;
+  }
+  .firefly-dream-core.is-omen {
+    background: #5eead4;
+    box-shadow: 0 0 7px 2px rgba(45,212,191,0.85), 0 0 18px 5px rgba(45,212,191,0.32);
+  }
+  .dream-motif-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin: 6px 0 8px;
+  }
+  .dream-motif-chip {
+    background: rgba(127,29,29,0.06);
+    border: 1px solid rgba(159,18,57,0.22);
+    border-radius: 8px;
+    padding: 5px 4px;
+    text-align: center;
+    color: #7f1d1d;
+  }
+  .dream-motif-chip .m-ico {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2px;
+    color: #9f1239;
+  }
+  .dream-motif-chip .m-lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .dream-motif-chip .m-mean {
+    font-size: 9px;
+    color: #78350f;
+    opacity: 0.85;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+  .dream-intervene-box {
+    margin-top: 6px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: rgba(127,29,29,0.05);
+    border: 1px dashed rgba(159,18,57,0.32);
+    text-align: left;
+  }
+  .dream-gift-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0 6px;
+  }
+  .dream-gift-chip {
+    border: 1px solid rgba(159,18,57,0.32);
+    background: rgba(255,255,255,0.72);
+    color: #7f1d1d;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .dream-gift-chip.active {
+    background: #881b1b;
+    color: #fff5f5;
+    border-color: #881b1b;
+  }
+  .dream-intervene-inp {
+    width: 100%;
+    border: 1px solid rgba(159,18,57,0.28);
+    background: rgba(255,255,255,0.78);
+    color: #450a0a;
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 11px;
+    outline: none;
+    font-family: inherit;
+  }
+  .dream-intervene-btn {
+    margin-top: 6px;
+    width: 100%;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 10px;
+    background: linear-gradient(135deg, #9f1239, #7f1d1d);
+    color: #fff1f2;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .dream-intervene-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .dream-shared-strip {
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: rgba(217,119,6,0.09);
+    border-left: 2.5px solid #b45309;
+    font-size: 10.8px;
+    color: #78350f;
+    text-align: left;
+    line-height: 1.45;
+  }
+  .journal-dream-tools {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    display: flex;
+    gap: 8px;
+    z-index: 25;
+  }
+  .journal-tool-pill {
+    border: 1px solid rgba(253,230,138,0.45);
+    background: rgba(28,25,23,0.86);
+    color: #fef3c7;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    backdrop-filter: blur(8px);
+  }
+  .journal-tool-pill:hover {
+    background: rgba(68,64,60,0.95);
+  }
+
+  /* ================= Phase 2: DC-Mini 脑波三幕入梦剧场 ================= */
+  .dive-entry-bar {
+    margin: 5px 0 6px;
+    padding: 6px 7px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(88,28,135,0.14), rgba(159,18,57,0.14));
+    border: 1px solid rgba(159,18,57,0.34);
+    text-align: left;
+  }
+  .dive-style-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0 6px;
+  }
+  .dive-style-chip {
+    border: 1px solid rgba(127,29,29,0.35);
+    background: rgba(255,255,255,0.72);
+    color: #7f1d1d;
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 9.5px;
+    cursor: pointer;
+  }
+  .dive-style-chip.active {
+    background: #4c0519;
+    color: #fde68a;
+    border-color: #4c0519;
+  }
+  .dive-launch-btn {
+    width: 100%;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 10px;
+    background: linear-gradient(135deg, #4c0519, #7e22ce);
+    color: #fef3c7;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    letter-spacing: 0.04em;
+  }
+  .dream-dive-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 9950;
+    background: rgba(5,6,14,0.88);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  .dream-dive-mask.active { opacity: 1; }
+  .dream-dive-stage {
+    width: 100%;
+    max-width: 460px;
+    max-height: 92dvh;
+    border-radius: 18px;
+    border: 1px solid rgba(253,230,138,0.22);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    color: #f8fafc;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+  }
+  .dream-dive-stage.style-lynch {
+    background: radial-gradient(circle at 50% 0%, #3b0714 0%, #16040a 52%, #090205 100%);
+    border-color: rgba(244,63,94,0.42);
+  }
+  .dream-dive-stage.style-kurosawa {
+    background: radial-gradient(circle at 50% 0%, #2b1d12 0%, #141221 55%, #090910 100%);
+    border-color: rgba(245,158,11,0.42);
+  }
+  .dream-dive-stage.style-paprika {
+    background: radial-gradient(circle at 50% 0%, #2e1065 0%, #111631 52%, #070d1b 100%);
+    border-color: rgba(56,189,248,0.42);
+  }
+  .dream-dive-stage.style-inception {
+    background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 55%, #060a14 100%);
+    border-color: rgba(148,163,184,0.42);
+  }
+  .dream-dive-stage.is-alarm {
+    box-shadow: 0 0 0 2px rgba(244,63,94,0.85), 0 0 36px rgba(225,29,72,0.55);
+    animation: redRoomGlitch 2.4s ease-in-out infinite;
+  }
+  @keyframes redRoomGlitch {
+    0%, 92%, 100% { transform: translateX(0); }
+    94% { transform: translateX(-2px); }
+    96% { transform: translateX(2px); }
+    98% { transform: translateX(-1px); }
+  }
+  .dive-top-hud {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+    background: rgba(0,0,0,0.28);
+  }
+  .dive-hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dive-stab-track {
+    margin-top: 8px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    overflow: hidden;
+  }
+  .dive-stab-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f43f5e, #f59e0b, #38bdf8);
+    transition: width 0.4s ease;
+  }
+  .dive-recog-pill {
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #fde68a;
+  }
+  .dive-body-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dive-scene-card {
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    line-height: 1.78;
+    font-size: 13.5px;
+    color: #f1f5f9;
+    white-space: pre-wrap;
+  }
+  .dive-alarm-banner {
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(225,29,72,0.22);
+    border: 1px solid rgba(251,113,133,0.55);
+    color: #fecdd3;
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dive-choice-btn {
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: #f8fafc;
+    font-size: 12.5px;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .dive-choice-btn:hover {
+    background: rgba(253,230,138,0.14);
+    border-color: rgba(253,230,138,0.45);
+  }
+  .dive-pocket-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 6px 14px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    background: rgba(0,0,0,0.22);
+  }
+  .dive-pocket-chip {
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.07);
+    color: #e2e8f0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dive-pocket-chip.selected {
+    background: rgba(253,230,138,0.24);
+    border-color: #fde047;
+    color: #fef9c3;
+  }
+  .dive-pocket-chip.is-totem {
+    border-color: rgba(56,189,248,0.5);
+    color: #bae6fd;
+  }
+  .dive-composer {
+    padding: 9px 14px 12px;
+    border-top: 1px solid rgba(255,255,255,0.09);
+    background: rgba(0,0,0,0.34);
+    display: flex;
+    gap: 8px;
+  }
+  .dive-composer input {
+    flex: 1;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08);
+    color: #f8fafc;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .cult-ticket-card {
+    border-radius: 12px;
+    border: 1.5px dashed rgba(253,230,138,0.55);
+    background: linear-gradient(135deg, rgba(127,29,29,0.42), rgba(15,23,42,0.85));
+    padding: 12px 14px;
+    position: relative;
+  }
+  .cult-ticket-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: #fde68a;
+    border-bottom: 1px dashed rgba(253,230,138,0.25);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
   }
   /* 梦境果萤火：暖香槟金星芒微光 */
   .firefly-fruit {
@@ -1656,8 +2142,8 @@
     display: flex;
     align-items: center;
     justify-content: space-around;
-    height: 54px;
-    padding: 0 14px;
+    height: 60px;
+    padding: 0 12px;
     border-radius: 999px;
     background: #06091e;
     border: 1.5px solid rgba(99, 102, 241, 0.28);
@@ -1669,9 +2155,10 @@
     appearance: none;
     border: none;
     background: transparent;
-    width: 48px;
-    height: 46px;
+    width: 64px;
+    height: 52px;
     display: flex;
+    gap: 2px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -1682,11 +2169,17 @@
     transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .dream-pill-btn svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     fill: currentColor;
     stroke: none;
     transition: all 0.28s ease;
+  }
+  .dream-pill-btn .pill-lbl {
+    font-size: 10px;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
   }
   .dream-pill-btn .pill-dot {
     width: 4.5px;
@@ -2032,6 +2525,10 @@
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
+  .crimson-face-front {
+    position: relative;
+    z-index: 2;
+  }
   .crimson-face-back {
     position: absolute;
     inset: 0;
@@ -2039,18 +2536,62 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    pointer-events: none;
+    visibility: hidden;
+    z-index: 1;
   }
-  /* 解梦背面文字模糊渐显动画 */
+  .crimson-flip-inner.is-flipped .crimson-face-front {
+    pointer-events: none;
+    visibility: hidden;
+    z-index: 0;
+  }
+  .crimson-flip-inner.is-flipped .crimson-face-back {
+    pointer-events: auto;
+    visibility: visible;
+    z-index: 6;
+  }
+  .crimson-face-back .crimson-wax-seal {
+    pointer-events: none;
+  }
+  .crimson-face-back .crimson-desk-board {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .crimson-face-back .crimson-white-letter {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 16px 24px;
+  }
+  /* 解梦背面文字模糊渐显动画（支持顺畅上下滑动，绝不截断；filter:none 避免 3D 命中失效） */
   .decode-blur-reveal {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 4px;
+    padding-bottom: 16px;
     opacity: 0;
-    filter: blur(10px);
+    filter: blur(8px);
     transform: translateY(6px);
-    transition: opacity 0.65s ease, filter 0.75s ease, transform 0.65s ease;
+    transition: opacity 0.45s ease, filter 0.45s ease, transform 0.45s ease;
+  }
+  .decode-blur-reveal::-webkit-scrollbar {
+    width: 4px;
+  }
+  .decode-blur-reveal::-webkit-scrollbar-thumb {
+    background: rgba(159, 18, 57, 0.35);
+    border-radius: 999px;
   }
   .crimson-flip-inner.is-flipped .decode-blur-reveal {
     opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0);
+    filter: none;
+    transform: none;
+    pointer-events: auto;
   }
   .decode-astro-header {
     text-align: center;
@@ -2862,26 +3403,42 @@
         <div class="flying-mail-layer" id="flying-mail-layer"></div>
       </div>
 
-      <div class="sub-nav">
-        <div class="seg-group" id="post-seg-group">
-          <button class="seg-btn active" data-sub="inbox">
+      <!-- 邮局核心操作台：放在信箱动画正下方，宽敞居中不拥挤、适配移动端 -->
+      <div style="display:flex;justify-content:center;margin:0 0 10px;">
+        <div class="glass-dock-outer" style="width:100%;max-width:340px;">
+          <div class="glass-dock-inner">
+            <button class="glass-seg-option" id="btn-fetch-inbox-wave" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;" title="一次性查收 5 封匿名慢信">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 3H9l-3-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+              <span id="lbl-fetch-inbox-wave">查收来信</span>
+            </button>
+            <div class="glass-dock-divider"></div>
+            <button class="glass-seg-option" id="btn-compose-letter" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>提笔写信</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-nav" style="justify-content:center;">
+        <div class="seg-group" id="post-seg-group" style="width:100%;justify-content:space-between;">
+          <button class="seg-btn active" data-sub="inbox" style="flex:1;justify-content:center;">
             <svg viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
             <span>收件</span>
           </button>
-          <button class="seg-btn" data-sub="transit">
+          <button class="seg-btn" data-sub="threads" style="flex:1;justify-content:center;">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>信匣</span>
+          </button>
+          <button class="seg-btn" data-sub="stamps" style="flex:1;justify-content:center;">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" stroke-dasharray="3 2"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg>
+            <span>集邮</span>
+          </button>
+          <button class="seg-btn" data-sub="transit" style="flex:1;justify-content:center;">
             <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             <span>星轨</span>
           </button>
-          <button class="seg-btn" data-sub="starred">
-            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span>星标</span>
-          </button>
         </div>
-
-        <button class="pill-btn primary" id="btn-compose-letter">
-          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          <span>写信</span>
-        </button>
       </div>
 
       <div id="letter-list-container"></div>
@@ -2912,37 +3469,41 @@
             </div>
           </div>
 
-          <!-- 1:1 复刻图2：深空紫发光图标胶囊栏 (弯月祈愿 / 音符残响 / 莲花浇灌 / 画板挂牌) -->
+          <!-- 1:1 复刻图2：深空紫发光图标胶囊栏 (弯月凝梦 / 音符梦录 / 莲花嫁接 / 画笔种梦) -->
           <div class="dream-pill-bar" id="dream-pill-bar">
-            <!-- 图标1：弯月 (祈愿 -3星芒) -->
-            <button class="dream-pill-btn active" id="btn-pray-tree" title="祈愿 (-3 星芒)">
+            <!-- 图标1：弯月 (凝梦：单次 API 刷新结出 4~5 颗潜意识梦核) -->
+            <button class="dream-pill-btn active" id="btn-pray-tree" title="凝梦（刷新并凝结今夜的潜意识梦核）">
               <svg viewBox="0 0 24 24">
                 <path d="M20.2 14.4A8.5 8.5 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6z"/>
               </svg>
+              <span class="pill-lbl">凝梦</span>
               <span class="pill-dot"></span>
             </button>
 
-            <!-- 图标2：双八分音符 (梦境残响手册 & 奏响风铃) -->
-            <button class="dream-pill-btn" id="btn-tree-whisper-log" title="梦境残响手册">
+            <!-- 图标2：双八分音符 (梦录归档 / 电影票根 / 梦境行囊) -->
+            <button class="dream-pill-btn" id="btn-tree-whisper-log" title="梦录归档、电影票根与梦境行囊">
               <svg viewBox="0 0 24 24">
                 <path d="M9 17.5a2.5 2.5 0 1 1-2.5-2.5c.57 0 1.09.19 1.5.51V6.8l11-2.3v10a2.5 2.5 0 1 1-2.5-2.5c.57 0 1.09.19 1.5.51V7.6l-9 1.88v8.02z"/>
               </svg>
+              <span class="pill-lbl">梦录</span>
               <span class="pill-dot"></span>
             </button>
 
-            <!-- 图标3：莲花 (星露浇灌 -1星露) -->
-            <button class="dream-pill-btn" id="btn-water-tree" title="浇灌梦树 (-1 星露)">
+            <!-- 图标3：莲花 (星露浇灌与双梦嫁接回路) -->
+            <button class="dream-pill-btn" id="btn-water-tree" title="浇灌灵气与双梦嫁接">
               <svg viewBox="0 0 24 24">
                 <path d="M12 4.5C10.2 7.2 9.3 9.8 9.3 12.2c0 2.1 1.2 3.9 2.7 4.8 1.5-.9 2.7-2.7 2.7-4.8 0-2.4-.9-5-2.7-7.7zm-3.8 2.8C6.6 9.5 5.8 11.7 6 13.9c.2 1.8 1.3 3.3 3.1 4.1-1.1-1.4-1.6-3.1-1.6-5.1 0-1.9.3-3.8.7-5.6zm7.6 0c.4 1.8.7 3.7.7 5.6 0 2-.5 3.7-1.6 5.1 1.8-.8 2.9-2.3 3.1-4.1.2-2.2-.6-4.4-2.2-6.6zM3.2 11.5c.1 3.5 2.3 6.2 6.5 7.2-2.2-1.5-3.6-3.5-4.1-6-.4-.5-1.3-.9-2.4-1.2zm17.6 0c-1.1.3-2 .7-2.4 1.2-.5 2.5-1.9 4.5-4.1 6 4.2-1 6.4-3.7 6.5-7.2z"/>
               </svg>
+              <span class="pill-lbl">嫁接</span>
               <span class="pill-dot"></span>
             </button>
 
-            <!-- 图标4：调色盘与画笔 (挂上自定义心愿牌) -->
-            <button class="dream-pill-btn" id="btn-hang-custom-charm" title="绘制并挂上心愿牌">
+            <!-- 图标4：调色盘与画笔 (种下我的梦境种子) -->
+            <button class="dream-pill-btn" id="btn-hang-custom-charm" title="种下我的梦境种子">
               <svg viewBox="0 0 24 24">
                 <path d="M11.5 3a8.5 8.5 0 0 0 0 17c1.2 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1.1.9-2 2-2h1.8a4.2 4.2 0 0 0 4.2-4.2C20.5 5.8 16.5 3 11.5 3zm-4 6.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm3-2.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4 1.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm-7.5 4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm14.3-6.2-3.6 8.2-1.8-.8 3.6-8.2a1 1 0 0 1 1.8.8zm-5.9 9.1 1.6.7c-.4 1-.9 1.7-2.2 1.9.1-.9.2-1.7.6-2.6z"/>
               </svg>
+              <span class="pill-lbl">种梦</span>
               <span class="pill-dot"></span>
             </button>
           </div>
@@ -2989,6 +3550,95 @@
 <div id="toast-box"></div>
 
 <script>
+/* =========================================================================
+   0. 统一手绘线性矢量图标库（全站零 Emoji 规范）
+   ========================================================================= */
+const StarIcons = {
+  svg(name, size = 14) {
+    const paths = {
+      mail_fetch: '<path d="M22 12h-4l-3 3H9l-3-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+      quill: '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>',
+      wax_seal: '<circle cx="12" cy="12" r="8"/><path d="M12 7l1.4 3.6L17 12l-3.6 1.4L12 17l-1.4-3.6L7 12l3.6-1.4Z"/>',
+      keepsake: '<path d="M12 21c4-4 7-7.5 7-11.5A4.5 4.5 0 0 0 12 6a4.5 4.5 0 0 0-7 3.5C5 13.5 8 17 12 21Z"/><path d="M12 6v15"/>',
+      mask_reveal: '<path d="M3 10c0-3 4-5 9-5s9 2 9 5c0 4.5-3.5 8-9 8s-9-3.5-9-8Z"/><circle cx="9" cy="11" r="1.4"/><circle cx="15" cy="11" r="1.4"/>',
+      backpack: '<path d="M6 10a6 6 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9Z"/><path d="M9 4.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1.5"/><path d="M9 14h6"/>',
+      postmark: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5" stroke-dasharray="2.5 2"/>',
+      sparkle: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z"/>',
+      stamp: '<rect x="3" y="4" width="18" height="16" rx="2" stroke-dasharray="3 2"/><rect x="6" y="7" width="12" height="10" rx="1"/>',
+      moon_dream: '<path d="M20.2 14.4A8.5 8.5 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6z"/>',
+      copy_topic: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      dream_dive: '<circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 0 0 9 4.5 4.5 0 0 1 0 9"/>',
+      ticket: '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3Z"/><line x1="9" y1="6" x2="9" y2="18" stroke-dasharray="2 2"/>',
+      totem: '<polygon points="12 3 19 10 12 21 5 10"/><line x1="5" y1="10" x2="19" y2="10"/>',
+      pocket: '<path d="M5 7h14l1 12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>'
+    };
+    const inner = paths[name] || paths.sparkle;
+    return `<svg class="star-svg-inline" width="${size}" height="${size}" viewBox="0 0 24 24">${inner}</svg>`;
+  },
+  DREAM_MOTIFS: {
+    hourglass: '<path d="M6 3h12M6 21h12M8 3v4l4 5-4 5v4M16 3v4l-4 5 4 5v4"/>',
+    mirror: '<ellipse cx="12" cy="10" rx="6" ry="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/><path d="M9.5 7.5l2.5-2"/>',
+    fish: '<path d="M4 12c3-4.5 8-5.5 13-2.5-3 3.5-8 4.5-13 2.5Z"/><path d="M17 9.5l4-2.5-1 5 1 5-4-2.5"/><circle cx="8" cy="11.5" r="0.9"/>',
+    key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/>',
+    umbrella: '<path d="M3 12a9 9 0 0 1 18 0Z"/><path d="M12 12v7a2 2 0 0 1-4 0"/><line x1="12" y1="3" x2="12" y2="5"/>',
+    moth: '<path d="M12 6v12M12 10C8 6 4 7 4 11c0 3 4 4 8 2M12 10c4-4 8-3 8 1 0 3-4 4-8 2"/>',
+    bell: '<path d="M6 16c0-4 2-7 6-7s6 3 6 7l1.5 2h-15Z"/><path d="M10 18a2 2 0 0 0 4 0"/><line x1="12" y1="5" x2="12" y2="9"/>',
+    river: '<path d="M3 8q4-3 9 0t9 0M3 13q4-3 9 0t9 0M3 18q4-3 9 0t9 0"/>',
+    chess: '<circle cx="12" cy="7" r="3"/><path d="M9 11h6l1 7H8Z"/><line x1="6" y1="20" x2="18" y2="20"/>',
+    lantern: '<line x1="12" y1="3" x2="12" y2="6"/><rect x="7" y="6" width="10" height="12" rx="4"/><line x1="12" y1="18" x2="12" y2="21"/><circle cx="12" cy="12" r="1.5"/>',
+    moon_eye: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><path d="M13 9a3 3 0 1 0 0 6 2.2 2.2 0 1 1 0-6Z"/>',
+    prism: '<polygon points="12 4 3 19 21 19"/><line x1="2" y1="13" x2="8" y2="12"/><line x1="16" y1="12" x2="22" y2="10"/><line x1="16" y1="14" x2="22" y2="16"/>'
+  },
+  dreamMotifSvg(iconKey, size = 16) {
+    const inner = this.DREAM_MOTIFS[iconKey] || this.DREAM_MOTIFS.moon_eye;
+    return `<svg class="star-svg-inline" width="${size}" height="${size}" viewBox="0 0 24 24">${inner}</svg>`;
+  },
+  STAMPS: [
+    { id: 'guangling_tide', name: '广陵潮声', region: '广陵渡驿', accent: '#38bdf8', art: '<path d="M8 29 Q14 23 20 29 T32 29 T40 29"/><path d="M8 35 Q14 29 20 35 T32 35 T40 35"/><circle cx="32" cy="17" r="4"/>' },
+    { id: 'luoyang_peony', name: '洛阳魏紫', region: '洛阳南市驿', accent: '#fb7185', art: '<circle cx="24" cy="24" r="5"/><path d="M24 14 c3 0 5 4 0 7 c-5-3-3-7 0-7 Z M34 24 c0 3-4 5-7 0 c3-5 7-3 7 0 Z M24 34 c-3 0-5-4 0-7 c5 3 3 7 0 7 Z M14 24 c0-3 4-5 7 0 c-3 5-7 3-7 0 Z"/>' },
+    { id: 'vermilion_post', name: '朱雀飞驿', region: '绣衣暗驿', accent: '#f87171', art: '<path d="M10 29 C16 18 24 16 38 15 C31 22 27 28 24 36 C21 29 16 28 10 29 Z"/><path d="M20 24 L31 19"/>' },
+    { id: 'bamboo_slip', name: '青简遗墨', region: '太学竹轩', accent: '#34d399', art: '<rect x="13" y="12" width="5" height="26" rx="1"/><rect x="21.5" y="12" width="5" height="26" rx="1"/><rect x="30" y="12" width="5" height="26" rx="1"/><line x1="11" y1="18" x2="37" y2="18"/><line x1="11" y1="32" x2="37" y2="32"/>' },
+    { id: 'crescent_blade', name: '残月金戈', region: '北境烽燧', accent: '#f59e0b', art: '<path d="M28 13 A11 11 0 1 0 28 35 A8 8 0 1 1 28 13 Z"/><line x1="15" y1="36" x2="34" y2="16"/>' },
+    { id: 'jiangdong_boat', name: '江东轻舟', region: '吴郡水驿', accent: '#60a5fa', art: '<path d="M10 30 L38 30 L32 36 L16 36 Z"/><path d="M24 13 L24 30 M24 14 L34 26 L24 26"/>' },
+    { id: 'osmanthus_branch', name: '金桂折枝', region: '建业茶巷', accent: '#eab308', art: '<path d="M12 36 Q22 25 36 14"/><circle cx="22" cy="22" r="2.2"/><circle cx="29" cy="18" r="2.2"/><circle cx="26" cy="28" r="2"/><circle cx="17" cy="29" r="1.8"/>' },
+    { id: 'lantern_night', name: '长夜孤灯', region: '子夜邮亭', accent: '#a78bfa', art: '<line x1="24" y1="10" x2="24" y2="15"/><rect x="16" y="15" width="16" height="18" rx="6"/><line x1="24" y1="33" x2="24" y2="39"/><circle cx="24" cy="24" r="2.5"/>' },
+    { id: 'jade_pendant', name: '双鲤玉佩', region: '南渡渡口', accent: '#2dd4bf', art: '<circle cx="24" cy="25" r="10"/><circle cx="24" cy="25" r="4"/><path d="M24 11 V15 M20 35 L18 40 M28 35 L30 40"/>' },
+    { id: 'ink_crane', name: '松烟归鹤', region: '终南山驿', accent: '#cbd5e1', art: '<path d="M10 26 Q18 16 24 24 Q30 14 38 22"/><path d="M16 32 Q24 27 32 33"/>' },
+    { id: 'plum_snow', name: '寒梅映雪', region: '青州雪驿', accent: '#f472b6', art: '<circle cx="24" cy="21" r="2.4"/><circle cx="28" cy="24" r="2.4"/><circle cx="26.5" cy="29" r="2.4"/><circle cx="21.5" cy="29" r="2.4"/><circle cx="20" cy="24" r="2.4"/><path d="M12 37 Q22 33 35 28"/>' },
+    { id: 'star_compass', name: '星轨司南', region: '星屿总驿', accent: '#818cf8', art: '<circle cx="24" cy="24" r="11"/><path d="M24 12 L27 24 L24 36 L21 24 Z"/><circle cx="24" cy="24" r="2"/>' }
+  ],
+  MOTIFS: {
+    wave: '<path d="M8 29 Q14 23 20 29 T32 29 T40 29"/><path d="M8 35 Q14 29 20 35 T32 35 T40 35"/><circle cx="32" cy="17" r="4"/>',
+    flower: '<circle cx="24" cy="24" r="4.5"/><path d="M24 14 c3 0 5 4 0 7 c-5-3-3-7 0-7 Z M34 24 c0 3-4 5-7 0 c3-5 7-3 7 0 Z M24 34 c-3 0-5-4 0-7 c5 3 3 7 0 7 Z M14 24 c0-3 4-5 7 0 c-3 5-7 3-7 0 Z"/>',
+    bird: '<path d="M10 29 C16 18 24 16 38 15 C31 22 27 28 24 36 C21 29 16 28 10 29 Z"/><path d="M20 24 L31 19"/>',
+    moon: '<path d="M28 13 A11 11 0 1 0 28 35 A8 8 0 1 1 28 13 Z"/><circle cx="32" cy="18" r="1.5"/>',
+    mountain: '<path d="M9 36 L19 18 L27 30 L32 22 L39 36 Z"/><circle cx="32" cy="14" r="3"/>',
+    lantern: '<line x1="24" y1="10" x2="24" y2="15"/><rect x="16" y="15" width="16" height="18" rx="6"/><line x1="24" y1="33" x2="24" y2="39"/><circle cx="24" cy="24" r="2.5"/>',
+    boat: '<path d="M10 30 L38 30 L32 36 L16 36 Z"/><path d="M24 13 L24 30 M24 14 L34 26 L24 26"/>',
+    bamboo: '<rect x="14" y="12" width="4.5" height="26" rx="1"/><rect x="22" y="12" width="4.5" height="26" rx="1"/><rect x="30" y="12" width="4.5" height="26" rx="1"/><line x1="11" y1="20" x2="37" y2="20"/>',
+    sword: '<line x1="14" y1="36" x2="34" y2="14"/><line x1="16" y1="26" x2="24" y2="34"/><circle cx="13" cy="37" r="1.8"/>',
+    tea: '<path d="M13 24 h18 v5 a7 7 0 0 1-7 7 h-4 a7 7 0 0 1-7-7 z"/><path d="M31 25 h3 a3 3 0 0 1 0 6 h-3"/><path d="M18 19 q2-3 0-5 M24 19 q2-3 0-5"/>',
+    cloud: '<path d="M13 31 h22 a5 5 0 0 0 0-10 a7 7 0 0 0-13-2 a6 6 0 0 0-9 12 z"/>',
+    fan: '<path d="M12 28 A14 14 0 0 1 36 28 L24 35 Z"/><line x1="24" y1="35" x2="24" y2="15"/><line x1="24" y1="35" x2="17" y2="18"/><line x1="24" y1="35" x2="31" y2="18"/>',
+    scroll: '<rect x="13" y="14" width="22" height="20" rx="2"/><line x1="17" y1="20" x2="31" y2="20"/><line x1="17" y1="25" x2="29" y2="25"/><line x1="17" y1="30" x2="25" y2="30"/>',
+    plum: '<circle cx="24" cy="21" r="2.4"/><circle cx="28" cy="24" r="2.4"/><circle cx="26.5" cy="29" r="2.4"/><circle cx="21.5" cy="29" r="2.4"/><circle cx="20" cy="24" r="2.4"/><path d="M12 37 Q22 33 35 28"/>',
+    star: '<circle cx="24" cy="24" r="11"/><path d="M24 12 L27 24 L24 36 L21 24 Z"/><circle cx="24" cy="24" r="2"/>',
+    koi: '<path d="M13 28 Q22 16 34 22 Q29 30 19 32 Z"/><path d="M34 22 L39 18 L37 25 L39 30 L33 26"/><circle cx="19" cy="24" r="1.2"/>'
+  },
+  stampSvg(stampId, accentOverride, customMeta) {
+    const base = this.STAMPS.find(s => s.id === stampId);
+    const label = (customMeta && customMeta.name) || (base && base.name) || '星屿限定';
+    const art = (customMeta && customMeta.motif && this.MOTIFS[customMeta.motif]) || (base && base.art) || this.MOTIFS.star;
+    const col = accentOverride || (customMeta && customMeta.color) || (base && base.accent) || '#a78bfa';
+    return `<svg viewBox="0 0 48 56" width="54" height="63" style="color:${col};display:block;">
+      <rect x="2" y="2" width="44" height="52" rx="3" fill="rgba(255,250,240,0.06)" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.2"/>
+      <rect x="6" y="6" width="36" height="44" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.75"/>
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${art}</g>
+      <text x="24" y="47" text-anchor="middle" font-size="6.1" font-weight="600" fill="currentColor" opacity="0.9">${label.slice(0, 4)}</text>
+    </svg>`;
+  }
+};
+
 /* =========================================================================
    1. 零依赖 Web Audio 星海合成音效引擎 (水滴 / 风铃 / 翻信纸 / 星芒)
    ========================================================================= */
@@ -3080,72 +3730,9 @@ const INITIAL_DATA = {
       fallbacks: '刚巡视完灯塔回来，就看见你的信落在了窗台。\n字迹还带着温度，我已经把它夹进最常翻开的那页书里了。\n下次见面时，换我讲个故事给你听。'
     }
   ],
-  bottles: [
-    {
-      id: 'b_init_1',
-      authorId: 'p_oc_1',
-      authorName: '沈星回 · 守夜人',
-      style: 'star',
-      mood: 'violet',
-      content: '今晚的星海很安静，我在灯塔顶层放走了一只装满极光的玻璃瓶。如果被你捞起来，记得晃一晃它。',
-      image: '',
-      starred: true,
-      echoes: [
-        { author: '星海旅人', text: '捞到了！里面的极光还在闪 ✨', time: Date.now() - 3600000 }
-      ],
-      createdAt: Date.now() - 7200000
-    },
-    {
-      id: 'b_init_2',
-      authorId: 'p_traveler',
-      authorName: '星海旅人',
-      style: 'glass',
-      mood: 'cyan',
-      content: '把今天没说出口的碎碎念塞进瓶子里，顺着潮水漂向未知的明天吧。',
-      image: '',
-      starred: false,
-      echoes: [],
-      createdAt: Date.now() - 1800000
-    }
-  ],
-  letters: [
-    {
-      id: 'l_init_1',
-      fromId: 'p_oc_1',
-      fromName: '沈星回 · 守夜人',
-      toId: 'p_traveler',
-      toName: '星海旅人',
-      paper: 'paper-star',
-      content: '致远道而来的你：\n\n欢迎来到《星屿回响》。\n在这里，你可以点击顶部面具切换成我的视角亲自写回信，也可以在【造物】工坊把我的名字、头像与口癖改成你心中独一无二的 OC。\n\n愿每一封信都有回音。',
-      image: '',
-      starred: true,
-      read: false,
-      deliverAt: Date.now() - 60000,
-      createdAt: Date.now() - 120000
-    }
-  ],
-  charms: [
-    {
-      id: 'c_init_1',
-      type: 'fruit',
-      title: '发光的梦境果',
-      content: '【梦境残响】原来他在每个没有信件的深夜，都会对着星海练习见到你时的第一句开场白。',
-      author: '星栖梦境树',
-      x: 34,
-      y: 36,
-      createdAt: Date.now()
-    },
-    {
-      id: 'c_init_2',
-      type: 'charm',
-      title: '初遇祈愿牌',
-      content: '愿我们跨越文字与次元的藩篱，在每一个平行宇宙都能重逢。',
-      author: '星海旅人',
-      x: 67,
-      y: 44,
-      createdAt: Date.now()
-    }
-  ],
+  bottles: [],
+  letters: [],
+  charms: [],
   pools: [
     { id: 'pool_b_1', category: 'bottle', mood: 'cyan', content: '【无名海流】有人在瓶底塞了一枚干枯的蓝玫瑰花瓣，背面写着：“别弄丢了你的好奇心。”' },
     { id: 'pool_b_2', category: 'bottle', mood: 'violet', content: '【旧日回音】如果时间可以倒流回那个下午，我会先开口叫住你的名字。' },
@@ -3265,11 +3852,63 @@ const App = {
       for (const p of INITIAL_DATA.personas) await db.put('personas', structuredClone(p));
       this.personas = await db.getAll('personas');
     }
-    this.bottles = (await db.getAll('bottles')).sort((a,b) => b.createdAt - a.createdAt);
-    this.letters = (await db.getAll('letters')).sort((a,b) => b.createdAt - a.createdAt);
-    this.charms = await db.getAll('charms');
+    let allBottles = (await db.getAll('bottles')).sort((a,b) => b.createdAt - a.createdAt);
+    // 自动清理旧版演示瓶、出戏【无名海流】蓝玫瑰瓶及历史幽灵“名士tar”脏数据
+    const legacyBottles = allBottles.filter(b => {
+      if (!b) return true;
+      const bid = String(b.id || '');
+      const an = String(b.authorName || '');
+      const ct = String(b.content || '');
+      return bid.startsWith('b_init_') ||
+        b.authorId === 'p_oc_1' ||
+        b.authorId === 'p_traveler' ||
+        b.authorId === 'char_avatar' ||
+        /^名士[a-z]{2,4}$/i.test(an) ||
+        an === '未知星屿来客' ||
+        ct.includes('【无名海流】') ||
+        ct.includes('蓝玫瑰花瓣');
+    });
+    if (legacyBottles.length > 0) {
+      for (const lb of legacyBottles) {
+        try { await db.delete('bottles', lb.id); } catch (_) {}
+      }
+      allBottles = allBottles.filter(b => !legacyBottles.includes(b));
+    }
+    this.bottles = allBottles;
+    let allLetters = (await db.getAll('letters')).sort((a,b) => b.createdAt - a.createdAt);
+    // 自动清理旧版演示信（沈星回示例信），避免出戏
+    const legacyLetters = allLetters.filter(l => l && (String(l.id || '').startsWith('l_init_') || l.fromId === 'p_oc_1'));
+    if (legacyLetters.length > 0) {
+      for (const ll of legacyLetters) {
+        try { await db.delete('letters', ll.id); } catch (_) {}
+      }
+      allLetters = allLetters.filter(l => !legacyLetters.includes(l));
+    }
+    this.letters = allLetters;
+    let allCharms = await db.getAll('charms');
+    const legacyCharms = allCharms.filter(c => {
+      if (!c) return true;
+      const cid = String(c.id || '');
+      const txt = String(c.content || '');
+      return cid.startsWith('c_init_')
+        || txt.includes('【梦境残响】')
+        || txt.includes('【OC深夜独白】')
+        || txt.includes('【灵感互动签】')
+        || txt.includes('【隐藏设定集】')
+        || c.author === '星海旅人';
+    });
+    if (legacyCharms.length > 0) {
+      for (const lc of legacyCharms) {
+        try { await db.delete('charms', lc.id); } catch (_) {}
+      }
+      allCharms = allCharms.filter(c => !legacyCharms.includes(c));
+    }
+    this.charms = allCharms;
     this.pools = await db.getAll('pools');
     SoundFX.enabled = this.state.soundEnabled !== false;
+    if (this.hostIdentities) {
+      this._mergeHostIdentitiesIntoPersonas(this.hostIdentities);
+    }
   },
 
   getCurrentPersona() {
@@ -3344,24 +3983,21 @@ const App = {
     return 'local';
   },
 
+  getSeaScopedBottles() {
+    const curPersona = this.getCurrentPersona();
+    const curId = curPersona ? curPersona.id : '__milvus_user__';
+    // 每个视角拥有独立的海域与下方瓶架（未标记 ownerScopeId 的历史瓶归属本尊 __milvus_user__）
+    return this.bottles.filter(b => {
+      if (!b) return false;
+      const scope = b.ownerScopeId || '__milvus_user__';
+      return scope === curId;
+    });
+  },
+
   getSeaFloatingBottles() {
     const curPersona = this.getCurrentPersona();
     const curId = curPersona ? curPersona.id : '';
-    const curType = this.getPersonaType(curPersona);
-    return this.bottles.filter(b => {
-      if (!b || b.inSea === false) return false;
-      // 无论本尊还是名士视角，海面都不漂浮“当前视角自己刚扔的瓶子”（自己的瓶子可在下方瓶架「我的」查看）
-      if (b.authorId === curId) return false;
-      if (curType === 'user') {
-        // 本尊视角：海域飘着 NPC 瓶 + 传讯名士瓶（以及本地角色瓶）
-        return b.authorType !== 'user';
-      }
-      if (curType === 'char') {
-        // 名士视角：海域飘着 NPC 瓶 + 用户本尊瓶 + 其他传讯名士瓶
-        return true;
-      }
-      return true;
-    });
+    return this.getSeaScopedBottles().filter(b => b.inSea !== false && b.authorId !== curId);
   },
 
   renderSea() {
@@ -3373,7 +4009,9 @@ const App = {
     // 渲染海面浮动瓶子：下半部分浸入厚重海水中，腰部带有吃水线波光
     const layer = document.getElementById('sea-floating-layer');
     layer.innerHTML = '';
-    const sample = floatingPool.slice(0, 7);
+    const sample = (Array.isArray(this._seaWaveIds) && this._seaWaveIds.length > 0)
+      ? this._seaWaveIds.map(id => floatingPool.find(b => b.id === id)).filter(Boolean).slice(0, 7)
+      : floatingPool.slice(0, 7);
     const moodColors = { cyan: '#38bdf8', violet: '#a78bfa', gold: '#fde047', rose: '#fb7185' };
     sample.forEach((b, idx) => {
       const el = document.createElement('div');
@@ -3402,10 +4040,11 @@ const App = {
       layer.appendChild(el);
     });
 
-    // 渲染下方瓶架列表（按当前视角过滤：本尊看非本尊瓶或「我的」；名士看用户瓶+他名士瓶+NPC瓶或「我的」）
+    // 渲染下方瓶架列表（严格按当前视角独立隔离：本尊看本尊海域，名士看该名士专属海域）
+    const scopedAll = this.getSeaScopedBottles();
     let list = this.bottleFilter === 'mine'
-      ? this.bottles.filter(b => b.authorId === curPersona.id)
-      : this.bottles.filter(b => b.authorId === curPersona.id || floatingPool.some(f => f.id === b.id));
+      ? scopedAll.filter(b => b.authorId === curPersona.id)
+      : scopedAll.slice();
     if (this.bottleFilter === 'starred') list = list.filter(b => b.starred);
     else if (['cyan','violet','gold','rose'].includes(this.bottleFilter)) {
       list = list.filter(b => b.mood === this.bottleFilter);
@@ -3413,7 +4052,7 @@ const App = {
 
     const container = document.getElementById('bottle-list-container');
     if (list.length === 0) {
-      container.innerHTML = `<div class="empty-state">这片海域暂时空无一物，点击上方「投瓶」或「打捞」吧</div>`;
+      container.innerHTML = `<div class="empty-state">${curType === 'char' ? `【${this.escape(curPersona.name)}】的专属星海暂时空无一物，点击上方「打捞」召唤海面漂流瓶吧` : '这片海域暂时空无一物，点击上方「投瓶」或「打捞」吧'}</div>`;
       return;
     }
     container.innerHTML = list.map(b => {
@@ -3421,6 +4060,12 @@ const App = {
         ? '<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(167,139,250,0.2);color:#c4b5fd;margin-left:4px;">名士</span>'
         : b.authorType === 'user'
         ? '<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.18);color:#7dd3fc;margin-left:4px;">本尊</span>'
+        : '';
+      const reactionHtml = b.viewerReaction && b.viewerReaction.action
+        ? `<div style="margin-top:7px;padding:6px 9px;border-radius:10px;background:rgba(139,92,246,0.12);border:1px solid rgba(167,139,250,0.26);font-size:11.5px;line-height:1.55;">
+             <span style="display:inline-block;padding:1px 7px;border-radius:999px;background:rgba(167,139,250,0.24);color:#e9d5ff;font-weight:600;margin-right:6px;">${this.escape(b.viewerReaction.viewerName || curPersona.name)} · ${this.escape(b.viewerReaction.action)}</span>
+             <span style="color:var(--text-sub);">${this.escape(b.viewerReaction.thought || '')}</span>
+           </div>`
         : '';
       return `
       <div class="item-card" data-bid="${b.id}">
@@ -3435,6 +4080,7 @@ const App = {
           </div>
         </div>
         <div class="item-body">${this.escape(b.content)}</div>
+        ${reactionHtml}
         ${b.image ? `<img class="item-thumb" src="${b.image}" alt="">` : ''}
         <div class="item-foot">
           <span>回声 ${b.echoes ? b.echoes.length : 0}</span>
@@ -3692,6 +4338,7 @@ const App = {
         } else {
           const newBottle = {
             id: 'b_' + Date.now(),
+            ownerScopeId: p.id,
             authorId: p.id,
             authorName: p.name,
             authorType: this.getPersonaType(p),
@@ -3814,66 +4461,116 @@ const App = {
   },
 
   async fishRandomBottle() {
-    const curPersona = this.getCurrentPersona();
-    const curType = this.getPersonaType(curPersona);
-    const hasHostChars = Boolean(this.hostIdentities && Array.isArray(this.hostIdentities.characters) && this.hostIdentities.characters.length > 0);
-    const floatingPool = this.getSeaFloatingBottles();
-    const bottlePools = this.pools.filter(p => p.category === 'bottle');
-    const roll = Math.random();
-    let targetBottle = null;
-
-    // 1) 若在宿主内且有传讯名士：优先兼顾零卡顿与活人感新瓶
-    const unreadCharBottles = floatingPool.filter(b => b.authorType === 'char' && !b._openedOnce);
-    if (hasHostChars && (roll < 0.30 || (floatingPool.length === 0 && roll < 0.75))) {
-      this.toast('🌊 星潮涌动，正在从深海打捞名士漂流瓶…');
-      targetBottle = await this.spawnHostCharBottle();
+    if (this._fishingWave) {
+      this.toast('🌊 星潮正在涌来，请稍候…');
+      return;
     }
-
-    // 2) 其次优先从当前视角海域池里捞（本尊看名士+NPC，名士看用户本尊+其他名士+NPC）
-    if (!targetBottle && floatingPool.length > 0 && roll < 0.78) {
-      const priority = floatingPool.filter(b => !b._openedOnce && (b.authorType === 'char' || (curType === 'char' && b.authorType === 'user')));
-      const pickPool = priority.length > 0 ? priority : floatingPool;
-      targetBottle = pickPool[Math.floor(Math.random() * pickPool.length)];
-      // 后台静默补货：海面未读名士瓶少于 2 只时悄悄补充，保证下次打捞秒开
-      if (hasHostChars && unreadCharBottles.length < 2) {
-        this.spawnHostCharBottle().catch(() => {});
-      }
-    }
-
-    // 3) 兜底：从世界语料池生成 NPC 漂流瓶（离线/未配 API 时同样丝滑）
-    if (!targetBottle) {
-      const pick = bottlePools[Math.floor(Math.random() * bottlePools.length)] || { mood: 'cyan', content: '星海深处漂来一只空瓶，里面装着温柔的海浪声。' };
-      const localOCs = this.personas.filter(p => p.id !== this.state.currentPersonaId && !p.isHostUser && !p.isHostChar);
-      const sender = localOCs.length > 0 && Math.random() > 0.4
-        ? localOCs[Math.floor(Math.random() * localOCs.length)]
-        : { id: 'p_unknown', name: '未知星屿来客' };
-      const styles = ['glass', 'star', 'scroll'];
-      const spawned = {
-        id: 'b_' + Date.now(),
-        authorId: sender.id,
-        authorName: sender.name,
-        authorType: 'npc',
-        inSea: true,
-        rethrowCount: 0,
-        style: styles[Math.floor(Math.random() * styles.length)],
-        mood: pick.mood || 'cyan',
-        content: pick.content,
-        image: '',
-        starred: false,
-        echoes: [],
-        createdAt: Date.now()
+    this._fishingWave = true;
+    try {
+      const curPersona = this.getCurrentPersona();
+      const curType = this.getPersonaType(curPersona);
+      const isHosted = Boolean(window.parent && window.parent !== window);
+      const targetWaveCount = 5 + Math.floor(Math.random() * 3); // 每次打捞海面浮出 5~7 只漂流瓶
+      const waveList = [];
+      const usedIds = new Set();
+      const pushWave = (b) => {
+        if (!b || !b.id || usedIds.has(b.id)) return;
+        usedIds.add(b.id);
+        waveList.push(b);
       };
-      await db.put('bottles', spawned);
-      this.bottles.unshift(spawned);
-      this.renderSea();
-      targetBottle = spawned;
-    }
 
-    targetBottle._openedOnce = true;
-    // 先播放深海星芒凝聚渐显打捞动画，再打开瓶中详情
-    this.playFishEmergeAnimation(targetBottle, () => {
-      this.openBottleDetailModal(targetBottle.id, true);
-    });
+      SoundFX.play('drop');
+      this.toast('🌊 正在打捞星海漂流瓶（单次星潮召唤中）…');
+
+      // 1) 名士视角：按 45% 概率（非 100%！）随机漂来 1 只用户本尊投入星海的瓶子（以独立副本落入该名士海域）
+      const curScopeId = curPersona ? curPersona.id : '__milvus_user__';
+      if (curType === 'char') {
+        const userOriginal = this.bottles.filter(b => b.authorType === 'user' && (b.ownerScopeId || '__milvus_user__') === '__milvus_user__');
+        if (userOriginal.length > 0 && Math.random() < 0.45) {
+          const pickedU = userOriginal[Math.floor(Math.random() * userOriginal.length)];
+          const alreadyInScope = this.bottles.find(b => b.ownerScopeId === curScopeId && b.sourceBottleId === pickedU.id);
+          if (alreadyInScope) {
+            pushWave(alreadyInScope);
+          } else {
+            const driftedCopy = Object.assign({}, structuredClone(pickedU), {
+              id: 'b_drift_' + curScopeId + '_' + pickedU.id,
+              sourceBottleId: pickedU.id,
+              ownerScopeId: curScopeId,
+              inSea: true
+            });
+            await db.put('bottles', driftedCopy);
+            this.bottles.unshift(driftedCopy);
+            pushWave(driftedCopy);
+          }
+        }
+      }
+
+      // 2) 单次 API 批量生成剩余名额（名士视角传入 viewerCharId，同时产出名士对每只瓶子的处置态度；全程仅调用 1 次 API！）
+      const needCount = Math.max(5 - waveList.length, targetWaveCount - waveList.length);
+      if (isHosted && needCount > 0) {
+        try {
+          const viewerCharId = (curType === 'char' && curPersona && curPersona.charIdStr) ? curPersona.charIdStr : '';
+          const batch = await this.callHostRpc('STAR_ISLE_GEN_WAVE', {
+            count: needCount,
+            viewerCharId,
+            excludeCharId: viewerCharId
+          });
+          if (Array.isArray(batch)) {
+            for (const b of batch) {
+              if (!b || !b.content) continue;
+              b.ownerScopeId = curScopeId;
+              b.inSea = true;
+              await db.put('bottles', b);
+              this.bottles.unshift(b);
+              pushWave(b);
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 3) 离线 / 未配 API 兜底：使用贴合东汉风物的古风 NPC 漂流瓶（按当前视角独立归属 ownerScopeId）
+      const hanFallbacks = [
+        { author: '广陵茶客', mood: 'cyan', content: '今晨渡口雾大得看不清船影，热豆浆配了两根胡饼，倒也暖和。不知今年秋粮收成如何。' },
+        { author: '洛阳太学生', mood: 'rose', content: '策论改了三遍仍被博士驳回，墨研干了半砚。罢了，今晚偷溜去南市听一回胡笳吧。' },
+        { author: '江东船夫', mood: 'gold', content: '刚送完一船吴郡丝绸，趁潮平风稳歇口气。愿老天保佑下趟水路平安，给小孙女捎盒蜜饯。' },
+        { author: '建业绣娘', mood: 'violet', content: '灯下绣完最后一枝缠枝莲，指尖扎了个小口。听说北边又起风波，只盼家里阿兄早日寄信来。' },
+        { author: '南市货郎', mood: 'cyan', content: '今日西域商队新到了几匣香丸，闻着倒像雨后松林，可惜太贵，只敢蹭着闻两口。' },
+        { author: '夜巡小卒', mood: 'rose', content: '城楼上的风快把甲胄吹透了，好在灶房阿婆偷偷塞了两个烤红薯，揣在怀里顶半宿暖。' },
+        { author: '云游郎中', mood: 'gold', content: '山里采药迷了半日路，倒撞见一坡开得极盛的野桂花，顺手折了一枝夹在药囊里。' }
+      ].sort(() => Math.random() - 0.5);
+      const styles = ['glass', 'star', 'scroll'];
+      let fbIdx = 0;
+      while (waveList.length < targetWaveCount && fbIdx < hanFallbacks.length) {
+        const fb = hanFallbacks[fbIdx++];
+        const spawnedNpc = {
+          id: 'b_npc_' + Date.now() + '_' + fbIdx + '_' + Math.random().toString(36).slice(2, 5),
+          ownerScopeId: curScopeId,
+          authorId: 'p_npc_han_' + fbIdx,
+          authorName: fb.author,
+          authorType: 'npc',
+          inSea: true,
+          rethrowCount: 0,
+          style: styles[fbIdx % styles.length],
+          mood: fb.mood,
+          content: fb.content,
+          image: '',
+          starred: false,
+          echoes: [],
+          createdAt: Date.now() - fbIdx * 1000
+        };
+        await db.put('bottles', spawnedNpc);
+        this.bottles.unshift(spawnedNpc);
+        pushWave(spawnedNpc);
+      }
+
+      waveList.sort(() => Math.random() - 0.5);
+      this._seaWaveIds = waveList.map(b => b.id);
+      this.renderSea();
+      SoundFX.play('chime');
+      this.toast(`✨ 海面浮起 ${waveList.length} 只漂流瓶，点击任意瓶子打捞展阅！`);
+    } finally {
+      this._fishingWave = false;
+    }
   },
 
   openBottleDetailModal(bottleId, isFished = false) {
@@ -3906,6 +4603,14 @@ const App = {
           <span>${this.formatTime(b.createdAt)}</span>
         </div>
         <div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin:8px 0">${this.escape(b.content)}</div>
+        ${b.viewerReaction && b.viewerReaction.action ? `
+          <div style="margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(139,92,246,0.14);border:1px solid rgba(167,139,250,0.34);font-size:12.5px;line-height:1.6;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+              <span style="padding:2px 8px;border-radius:999px;background:rgba(167,139,250,0.28);color:#f3e8ff;font-size:11px;font-weight:600;">🎭 ${this.escape(b.viewerReaction.viewerName || p.name)}的态度：${this.escape(b.viewerReaction.action)}</span>
+            </div>
+            <div style="color:#e2e8f0;">${this.escape(b.viewerReaction.thought || '')}</div>
+          </div>
+        ` : ''}
         ${b.image ? `<img src="${b.image}" style="width:100%;border-radius:12px;margin-top:8px;border:1px solid var(--border-glass)">` : ''}
       </div>
 
@@ -4031,6 +4736,129 @@ const App = {
     });
   },
 
+  /* 名士视角「投瓶」：联动此前在用户海域刷出过的该名士瓶 + 单次 API 生成近期 5~7 封投瓶并持久化到 IndexedDB */
+  async openCharThrownBottlesFlow(forceRefresh = false) {
+    const p = this.getCurrentPersona();
+    if (!p || this.getPersonaType(p) !== 'char') {
+      return this.openThrowBottleModal();
+    }
+    const curScopeId = p.id;
+    const cidStr = p.charIdStr || String(p.id).replace(/^char_/, '');
+
+    // 1) 跨视角联动：把此前用户在「本尊海域」刷出过的该名士漂流瓶，以联动副本同步到该名士的投瓶记录里（连同用户的回声！）
+    const userSeaCharBottles = this.bottles.filter(b =>
+      b && (b.ownerScopeId || '__milvus_user__') === '__milvus_user__' &&
+      b.authorType === 'char' && (b.charId === cidStr || b.authorId === p.id)
+    );
+    for (const ub of userSeaCharBottles) {
+      const linkedId = 'b_linked_' + curScopeId + '_' + ub.id;
+      const exist = this.bottles.find(x => x.id === linkedId);
+      const synced = Object.assign({}, structuredClone(ub), {
+        id: linkedId,
+        sourceBottleId: ub.id,
+        ownerScopeId: curScopeId,
+        isCharThrownLog: true,
+        linkedFromUserSea: true
+      });
+      await db.put('bottles', synced);
+      if (exist) {
+        Object.assign(exist, synced);
+      } else {
+        this.bottles.unshift(synced);
+      }
+    }
+
+    const getMineList = () => this.bottles
+      .filter(b => b && (b.ownerScopeId === curScopeId) && b.authorId === p.id)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    let mineList = getMineList();
+    const targetCount = 5 + Math.floor(Math.random() * 3); // 5~7 封
+
+    // 2) 若当前持久化记录不足 5 封或主动刷新，调用 1 次 API 补齐/生成近期 5~7 封投瓶并落盘 IndexedDB
+    if (forceRefresh || mineList.length < 5) {
+      if (this._genCharThrownBusy) {
+        this.toast('🌊 正在翻阅近期投瓶，请稍候…');
+        return;
+      }
+      this._genCharThrownBusy = true;
+      try {
+        SoundFX.play('drop');
+        this.toast(`🌊 正在调用星潮翻阅【${p.name}】近期投出的漂流瓶…`);
+        const needCount = forceRefresh ? targetCount : Math.max(1, targetCount - mineList.length);
+        const batch = await this.callHostRpc('STAR_ISLE_GEN_CHAR_THROWN', {
+          charId: cidStr,
+          count: needCount,
+          existingContents: mineList.map(x => x.content)
+        });
+        if (Array.isArray(batch)) {
+          for (const nb of batch) {
+            if (!nb || !nb.content) continue;
+            nb.ownerScopeId = curScopeId;
+            await db.put('bottles', nb);
+            this.bottles.unshift(nb);
+          }
+          SoundFX.play('chime');
+        }
+      } catch (err) {
+        this.toast('⚠️ 暂未连接到 AI，已展示已保存的记录');
+      } finally {
+        this._genCharThrownBusy = false;
+      }
+      mineList = getMineList();
+      this.renderSea();
+    }
+
+    const moodColors = { cyan: '#38bdf8', violet: '#a78bfa', gold: '#fde047', rose: '#fb7185' };
+    const cardsHtml = mineList.slice(0, 12).map(b => {
+      const echoCnt = (b.echoes || []).length;
+      const statusHtml = echoCnt > 0
+        ? `<span style="color:var(--emerald);font-size:11px;">💬 收到 ${echoCnt} 条回声</span>`
+        : `<span style="color:var(--text-muted);font-size:11px;">🌊 仍在漂流（暂无回声）</span>`;
+      const linkedTag = b.linkedFromUserSea
+        ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(253,224,71,0.18);color:var(--gold);margin-left:6px;">✦ 曾被本尊捞起</span>`
+        : '';
+      return `
+        <div class="glass-card interactive char-thrown-card" data-bid="${b.id}" style="padding:11px 12px;margin-bottom:8px;cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11.5px;">
+            <div style="display:flex;align-items:center;">
+              <span class="mood-dot" style="background:${moodColors[b.mood] || '#38bdf8'};margin-right:6px;"></span>
+              <span style="color:var(--text-sub);">${this.formatTime(b.createdAt)}</span>${linkedTag}
+            </div>
+            ${statusHtml}
+          </div>
+          <div style="font-size:13px;line-height:1.65;color:var(--text-main);">${this.escape(b.content)}</div>
+        </div>
+      `;
+    }).join('');
+
+    this.openModal(`✍️ 【${this.escape(p.name)}】近期投出的漂流瓶 (${mineList.length})`, `
+      <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:10px;line-height:1.5;">
+        展示【${this.escape(p.name)}】近期陆续抛入星海的漂流瓶（已永久保存在本地，自动联动本尊海域曾捞起过的瓶子）。点击任意一封可展阅回声详情。
+      </div>
+      <div style="max-height:52vh;overflow-y:auto;padding-right:2px;">
+        ${cardsHtml || '<div class="empty-state">暂无投瓶记录，点击下方刷新召唤吧</div>'}
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px;flex-wrap:wrap;">
+        <button class="pill-btn" id="btn-char-manual-throw" style="font-size:12px;padding:7px 12px;">✏️ 代TA手写一封</button>
+        <button class="pill-btn cyan" id="btn-char-refresh-thrown" style="font-size:12px;padding:7px 14px;">🌊 再翻一批近期投瓶</button>
+      </div>
+    `, (modal) => {
+      modal.querySelectorAll('.char-thrown-card').forEach(el => {
+        el.onclick = () => {
+          SoundFX.play('click');
+          this.openBottleDetailModal(el.dataset.bid);
+        };
+      });
+      modal.querySelector('#btn-char-manual-throw').onclick = () => {
+        this.openThrowBottleModal();
+      };
+      modal.querySelector('#btn-char-refresh-thrown').onclick = () => {
+        this.openCharThrownBottlesFlow(true);
+      };
+    });
+  },
+
 /* =====================================================================
      模块 2：邮局 (手绘矢量UI + 信箱开箱飞信动画 + 图1复古齿孔信纸)
      ===================================================================== */
@@ -4112,21 +4940,212 @@ const App = {
     }, 2600);
   },
 
+  getScopedLetters() {
+    const cur = this.getCurrentPersona();
+    const curId = cur ? cur.id : '__milvus_user__';
+    const curType = this.getPersonaType(cur);
+    const cidStr = cur && cur.charIdStr ? cur.charIdStr : '';
+    return this.letters.filter(l => {
+      if (!l) return false;
+      const scope = l.ownerScopeId || '__milvus_user__';
+      if (scope === curId) return true;
+      // 名士视角下，自动镜像展示本尊与该名士之间的双向往来信件（私房信仍严格隔离）
+      if (curType === 'char' && scope === '__milvus_user__') {
+        return l.fromId === curId || l.toId === curId || (cidStr && l.secretCharId === cidStr);
+      }
+      return false;
+    });
+  },
+
+  async fetchPostWaveForCurrentView() {
+    if (this._postWaveBusy) {
+      this.toast('邮驿正在分拣信件，请稍候');
+      return;
+    }
+    const cur = this.getCurrentPersona();
+    const curType = this.getPersonaType(cur);
+    const isHosted = Boolean(window.parent && window.parent !== window);
+    if (!isHosted) {
+      this.toast('请在小手机内打开星屿以查收匿名慢信');
+      return;
+    }
+    this._postWaveBusy = true;
+    try {
+      SoundFX.play('click');
+      if (curType === 'char') {
+        this.toast(`正在翻阅【${cur.name}】的私房信匣…`);
+        const batch = await this.callHostRpc('STAR_ISLE_POST_CHAR_BOX', {
+          viewerCharId: cur.charIdStr || String(cur.id).replace(/^char_/, ''),
+          count: 3
+        });
+        if (Array.isArray(batch) && batch.length > 0) {
+          for (const item of batch) {
+            item.ownerScopeId = cur.id;
+            await db.put('letters', item);
+            this.letters.unshift(item);
+          }
+          this.postSub = 'inbox';
+          this.syncPostSegUI();
+          this.renderPost();
+          this.updateBadges();
+          this.playMailboxBurstAnimation();
+          this.toast(`已收进 ${batch.length} 封【${cur.name}】的私房书信`);
+        }
+      } else {
+        this.toast('星驿正在投递 5 封匿名慢信…');
+        const batch = await this.callHostRpc('STAR_ISLE_POST_INBOX_WAVE', { count: 5 });
+        if (Array.isArray(batch) && batch.length > 0) {
+          for (const item of batch) {
+            item.ownerScopeId = '__milvus_user__';
+            await db.put('letters', item);
+            this.letters.unshift(item);
+          }
+          this.postSub = 'inbox';
+          this.syncPostSegUI();
+          this.renderPost();
+          this.updateBadges();
+          this.playMailboxBurstAnimation();
+          this.toast(`收件箱抵达 ${batch.length} 封匿名慢信，点击破开火漆展阅`);
+        }
+      }
+    } catch (err) {
+      this.toast('收信暂未成功：' + ((err && err.message) || '请检查模型 API 配置'));
+    } finally {
+      this._postWaveBusy = false;
+    }
+  },
+
   renderPost() {
     const now = Date.now();
+    const cur = this.getCurrentPersona();
+    const curType = this.getPersonaType(cur);
+    const lblFetch = document.getElementById('lbl-fetch-inbox-wave');
+    if (lblFetch) lblFetch.textContent = curType === 'char' ? '私房信' : '收信';
+
+    const scoped = this.getScopedLetters();
     const container = document.getElementById('letter-list-container');
+
+    // 视图 A：无限限定手绘集邮册（每次来信皆可解锁全新原创邮票 + 12 款经典图鉴）
+    if (this.postSub === 'stamps') {
+      const bespokeMap = new Map();
+      const classicCounts = {};
+      scoped.forEach(l => {
+        if (l.status === 'generating') return;
+        if (l.stampId && StarIcons.STAMPS.some(s => s.id === l.stampId)) {
+          classicCounts[l.stampId] = (classicCounts[l.stampId] || 0) + 1;
+        } else if (l.stampName) {
+          const k = l.stampId || ('custom_' + l.stampName);
+          if (!bespokeMap.has(k)) {
+            bespokeMap.set(k, {
+              id: k,
+              name: l.stampName,
+              motif: l.stampMotif || 'star',
+              color: l.stampColor || '#a78bfa',
+              region: l.postmark || '星屿限定驿',
+              count: 0
+            });
+          }
+          bespokeMap.get(k).count++;
+        }
+      });
+      const bespokeList = [...bespokeMap.values()];
+      const classicUnlocked = Object.keys(classicCounts).length;
+      const totalCollected = bespokeList.length + classicUnlocked;
+      container.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 2px 8px;font-size:12px;color:var(--text-sub);">
+          <span style="display:inline-flex;align-items:center;gap:5px;">${StarIcons.svg('stamp', 14)}<span>限定手绘邮票库（每次来信皆有新票）</span></span>
+          <strong style="color:var(--gold);">已收录 ${totalCollected} 枚</strong>
+        </div>
+        ${bespokeList.length > 0 ? `
+          <div class="stamp-album-grid">
+            ${bespokeList.map(st => `
+              <div class="stamp-album-card unlocked" title="${this.escape(st.name)} · ${this.escape(st.region)}">
+                ${StarIcons.stampSvg(st.id, st.color, st)}
+                <div style="font-size:11.5px;font-weight:600;color:var(--text-main);">${this.escape(st.name)}</div>
+                <div style="font-size:10px;color:var(--text-sub);">${this.escape(st.region)}${st.count > 1 ? ' ×' + st.count : ''}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `<div class="empty-state" style="padding:16px 10px;margin-bottom:10px;">点击上方「查收来信」，每封新信都会带来独一无二的限定原创邮票</div>`}
+        <div style="font-size:11px;color:var(--text-sub);padding:6px 2px 6px;letter-spacing:0.06em;">经典 12 驿邮票图鉴（${classicUnlocked} / ${StarIcons.STAMPS.length}）</div>
+        <div class="stamp-album-grid">
+          ${StarIcons.STAMPS.map(st => {
+            const cnt = classicCounts[st.id] || 0;
+            const unlocked = cnt > 0;
+            return `
+              <div class="stamp-album-card ${unlocked ? 'unlocked' : 'locked'}" title="${this.escape(st.name)} · ${this.escape(st.region)}">
+                ${StarIcons.stampSvg(st.id, unlocked ? st.accent : '#64748b')}
+                <div style="font-size:11.5px;font-weight:600;color:${unlocked ? 'var(--text-main)' : 'var(--text-muted)'};">${this.escape(st.name)}</div>
+                <div style="font-size:10px;color:var(--text-sub);">${unlocked ? (this.escape(st.region) + ' ×' + cnt) : '尚未收录'}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      return;
+    }
+
+    // 视图 B：笔友信匣（按 threadKey 聚合历史往来长信脉络）
+    if (this.postSub === 'threads') {
+      const delivered = scoped.filter(l => l.deliverAt <= now && l.status !== 'generating');
+      const map = new Map();
+      delivered.forEach(l => {
+        const partnerName = l.fromId === cur.id ? l.toName : (l.revealed && l.secretRealName ? `${l.fromName}（${l.secretRealName}）` : l.fromName);
+        const key = l.threadKey || ('partner_' + partnerName);
+        if (!map.has(key)) map.set(key, { key, partnerName, letters: [], unread: 0, latestAt: 0, stampId: l.stampId || 'star_compass' });
+        const grp = map.get(key);
+        grp.letters.push(l);
+        if (!l.read) grp.unread++;
+        if ((l.createdAt || 0) > grp.latestAt) {
+          grp.latestAt = l.createdAt || 0;
+          grp.latestText = l.content;
+          if (l.stampId) grp.stampId = l.stampId;
+        }
+      });
+      const groups = [...map.values()].sort((a, b) => b.latestAt - a.latestAt);
+      if (groups.length === 0) {
+        container.innerHTML = `<div class="empty-state">笔友信匣尚空，点击上方「${curType === 'char' ? '私房信' : '收信'}」或「写信」开启第一段书信往来</div>`;
+        return;
+      }
+      container.innerHTML = groups.map(g => `
+        <div class="item-card penpal-thread-card" data-tkey="${this.escape(g.key)}">
+          <div class="item-head">
+            <div class="item-author">
+              ${StarIcons.svg('postmark', 14)}
+              <strong>${this.escape(g.partnerName)}</strong>
+              <span style="font-size:10.5px;padding:1px 6px;border-radius:999px;background:rgba(148,163,255,0.14);color:var(--text-sub);">${g.letters.length} 封往来</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${g.unread > 0 ? `<span style="font-size:10.5px;color:var(--gold);font-weight:600;">${g.unread} 未读</span>` : ''}
+              <span>${this.formatTime(g.latestAt)}</span>
+            </div>
+          </div>
+          <div class="item-body">${this.escape((g.latestText || '').slice(0, 80))}</div>
+        </div>
+      `).join('');
+      container.querySelectorAll('.penpal-thread-card').forEach(card => {
+        card.onclick = () => {
+          const grp = groups.find(x => x.key === card.dataset.tkey);
+          if (grp) this.openPenpalThreadModal(grp);
+        };
+      });
+      return;
+    }
+
     let list = [];
     if (this.postSub === 'inbox') {
-      list = this.letters.filter(l => l.deliverAt <= now);
+      list = scoped.filter(l => l.deliverAt <= now && l.status !== 'generating');
     } else if (this.postSub === 'transit') {
-      list = this.letters.filter(l => l.deliverAt > now);
+      list = scoped.filter(l => l.deliverAt > now || l.status === 'generating');
     } else if (this.postSub === 'starred') {
-      list = this.letters.filter(l => l.starred);
+      list = scoped.filter(l => l.starred);
     }
 
     if (list.length === 0) {
       const emptyTips = {
-        inbox: '收件箱静悄悄的，点击右上角「写信」寄出一封跨越时空的信吧',
+        inbox: curType === 'char'
+          ? `【${this.escape(cur.name)}】的私房信匣暂空，点击上方「私房信」翻阅TA的往来书信`
+          : '收件箱静悄悄的，点击上方「收信」一次查收 5 封匿名慢信，或点「写信」寄出长信',
         transit: '当前没有正在星轨中飞行的信件',
         starred: '还没有加星标的珍藏信件'
       };
@@ -4142,22 +5161,35 @@ const App = {
     const svgBolt = `<svg class="inline-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
 
     container.innerHTML = list.map(l => {
-      const inTransit = l.deliverAt > now;
+      const isGenerating = l.status === 'generating';
+      const inTransit = !isGenerating && l.deliverAt > now;
       const remainSec = Math.max(0, Math.ceil((l.deliverAt - now) / 1000));
+      const senderDisplay = l.isAnonymous && !l.revealed ? l.fromName : (l.revealed && l.secretRealName ? `${l.fromName} · ${l.secretRealName}` : l.fromName);
+      const sealPill = l.waxSealed && !l.read && !inTransit && !isGenerating
+        ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(225,29,72,0.22);color:#fda4af;display:inline-flex;align-items:center;gap:3px;">${StarIcons.svg('wax_seal', 11)}火漆未拆</span>`
+        : '';
+      const anonPill = l.isAnonymous && !l.revealed
+        ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(167,139,250,0.18);color:var(--violet);">匿名</span>`
+        : '';
       return `
         <div class="item-card" data-lid="${l.id}">
           <div class="item-head">
             <div class="item-author">
-              <span>${inTransit ? svgTransit : (l.read ? svgRead : svgUnread)}</span>
-              <span>${this.escape(l.fromName)} ${svgArrow} ${this.escape(l.toName)}</span>
+              <span>${(inTransit || isGenerating) ? svgTransit : (l.read ? svgRead : svgUnread)}</span>
+              <span>${this.escape(senderDisplay)} ${svgArrow} ${this.escape(l.toName)}</span>
+              ${anonPill}
             </div>
             <div style="display:flex;align-items:center;gap:6px">
-              ${!l.read && !inTransit ? '<span style="color:var(--gold);font-weight:600">未读</span>' : ''}
+              ${sealPill}
+              ${!l.read && !inTransit && !isGenerating && !l.waxSealed ? '<span style="color:var(--gold);font-weight:600">未读</span>' : ''}
               ${l.starred ? svgStar : ''}
               <span>${this.formatTime(l.createdAt)}</span>
             </div>
           </div>
-          ${inTransit ? `
+          ${isGenerating ? `
+            <div style="font-size:12px;color:var(--violet);margin:6px 0">对方正在灯下提笔回信中，墨迹未干…</div>
+            <div class="transit-bar"><div class="transit-fill" style="width:45%"></div></div>
+          ` : inTransit ? `
             <div style="font-size:12px;color:var(--violet);margin:6px 0">正在穿越星轨... 剩余 ${remainSec} 秒抵达</div>
             <div class="transit-bar"><div class="transit-fill" style="width:65%"></div></div>
             <div style="display:flex;justify-content:flex-end;margin-top:6px">
@@ -4165,8 +5197,14 @@ const App = {
                 ${svgBolt}<span>立即送达</span>
               </button>
             </div>
+          ` : l.waxSealed && !l.read ? `
+            <div style="font-size:12.5px;color:var(--text-sub);margin:6px 0;display:flex;align-items:center;gap:6px;">
+              ${StarIcons.svg('postmark', 13)}
+              <span>来自「${this.escape(l.postmark || '远方驿站')}」的火漆封缄慢信 · 点击揭印展阅</span>
+            </div>
           ` : `
             <div class="item-body">${this.escape(l.content)}</div>
+            ${l.keepsake ? `<div style="font-size:11px;color:var(--text-sub);margin-top:5px;display:flex;align-items:center;gap:5px;">${StarIcons.svg('keepsake', 12)}<span>随信小物：${this.escape(l.keepsake)}</span></div>` : ''}
             ${l.image ? `<img class="item-thumb" src="${l.image}" alt="">` : ''}
           `}
         </div>
@@ -4203,6 +5241,36 @@ const App = {
     });
   },
 
+  openPenpalThreadModal(grp) {
+    const ordered = grp.letters.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    const lastLetter = ordered[ordered.length - 1];
+    const itemsHtml = ordered.map(l => `
+      <div class="glass-card interactive thread-letter-row" data-lid="${l.id}" style="padding:10px 12px;margin-bottom:8px;cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-sub);margin-bottom:5px;">
+          <span><strong>${this.escape(l.fromName)}</strong> → ${this.escape(l.toName)}</span>
+          <span>${this.formatTime(l.createdAt)}</span>
+        </div>
+        <div style="font-size:12.5px;line-height:1.65;color:var(--text-main);">${l.waxSealed && !l.read ? '火漆封缄慢信，点击破印展阅' : this.escape(l.content.slice(0, 120))}</div>
+      </div>
+    `).join('');
+
+    this.openModal(`${StarIcons.svg('postmark', 16)}<span>笔友书信集 · ${this.escape(grp.partnerName)}</span>`, `
+      <div style="max-height:56vh;overflow-y:auto;padding-right:2px;">${itemsHtml}</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+        <button class="pill-btn primary" id="btn-thread-reply" style="font-size:12px;padding:7px 14px;">
+          ${StarIcons.svg('quill', 14)}<span>给此笔友写新信</span>
+        </button>
+      </div>
+    `, (modal) => {
+      modal.querySelectorAll('.thread-letter-row').forEach(el => {
+        el.onclick = () => this.openLetterDetailModal(el.dataset.lid);
+      });
+      modal.querySelector('#btn-thread-reply').onclick = () => {
+        this.openComposeLetterModal(lastLetter);
+      };
+    });
+  },
+
   syncPostSegUI() {
     document.querySelectorAll('#post-seg-group .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.sub === this.postSub);
@@ -4225,47 +5293,77 @@ const App = {
     ].join('');
 
     const titleIcon = `<svg class="inline-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+    const nowD = new Date();
+    const pad2 = n => String(n).padStart(2, '0');
+    const todayShort = `${pad2(nowD.getMonth() + 1)}/${pad2(nowD.getDate())}`;
 
     this.openModal(editLetter ? `${titleIcon}<span>编辑信件</span>` : `${titleIcon}<span>撰写书信 · ${this.escape(sender.name)}</span>`, `
-      <div class="field-group">
-        <div class="field-label"><span>收件人</span></div>
-        <select class="input-box" id="sel-letter-to">${recipientOptions}</select>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;" id="sel-letter-paper">
+        <div class="chip ${curPaper==='paper-star'?'active':''}" data-val="paper-star">
+          <svg class="inline-svg" viewBox="0 0 24 24"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+          <span>绯红暖笺</span>
+        </div>
+        <div class="chip ${curPaper==='paper-abyss'?'active':''}" data-val="paper-abyss">
+          <svg class="inline-svg" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          <span>雾海蓝笺</span>
+        </div>
+        <div class="chip ${curPaper==='paper-gold'?'active':''}" data-val="paper-gold">
+          <svg class="inline-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span>复古羊皮</span>
+        </div>
       </div>
-      <div class="field-group">
-        <div class="field-label"><span>邮票信笺底纹与时效</span></div>
-        <div style="display:flex;gap:6px;margin-bottom:8px" id="sel-letter-paper">
-          <div class="chip ${curPaper==='paper-star'?'active':''}" data-val="paper-star">
-            <svg class="inline-svg" viewBox="0 0 24 24"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-            <span>绯红暖笺</span>
+
+      <!-- 与收信同款的复古齿孔信纸书写区 -->
+      <div class="vintage-stamp-frame" style="margin-bottom:10px;">
+        <div class="vintage-stamp-card ${curPaper}" id="compose-vintage-card">
+          <div class="vintage-letter-header">A LETTER TO YOU</div>
+          <div class="vintage-meta-grid">
+            <div class="vintage-to-from" style="flex:1;min-width:0;">
+              <div class="vintage-line-row">
+                <span class="vintage-line-label">TO:</span>
+                <select id="sel-letter-to" style="flex:1;min-width:0;border:none;background:transparent;color:inherit;font:inherit;font-weight:600;outline:none;cursor:pointer;">${recipientOptions}</select>
+              </div>
+              <div class="vintage-line-row">
+                <span class="vintage-line-label">FROM:</span>
+                <span class="vintage-line-val">${this.escape(sender.name)}</span>
+              </div>
+            </div>
+            <div style="flex-shrink:0;margin-left:8px;">
+              ${StarIcons.stampSvg('star_compass', 'currentColor')}
+            </div>
           </div>
-          <div class="chip ${curPaper==='paper-abyss'?'active':''}" data-val="paper-abyss">
-            <svg class="inline-svg" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-            <span>雾海蓝笺</span>
-          </div>
-          <div class="chip ${curPaper==='paper-gold'?'active':''}" data-val="paper-gold">
-            <svg class="inline-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-            <span>复古羊皮</span>
+
+          <textarea id="inp-letter-content" placeholder="展信佳，见字如晤……" style="width:100%;min-height:165px;border:none;outline:none;resize:vertical;background:transparent;color:inherit;font:inherit;font-size:13.5px;line-height:1.85;margin:8px 0;padding:4px 0;">${editLetter ? this.escape(editLetter.content) : (prefill ? this.escape(prefill.content) : '')}</textarea>
+
+          <div class="vintage-bottom-bar" style="margin-top:4px;">
+            <div class="vintage-date-num">${todayShort}</div>
+            <svg class="vintage-postmark-svg" viewBox="0 0 110 46" fill="none" stroke="currentColor">
+              <circle cx="23" cy="23" r="17" stroke-width="1.5"/>
+              <circle cx="23" cy="23" r="13.5" stroke-width="1" stroke-dasharray="3 2"/>
+              <path d="M36 13 Q48 8 60 13 T84 13 T108 13" stroke-width="1.4"/>
+              <path d="M37 20 Q49 15 61 20 T85 20 T108 20" stroke-width="1.4"/>
+              <path d="M37 27 Q49 22 61 27 T85 27 T108 27" stroke-width="1.4"/>
+              <path d="M36 34 Q48 29 60 34 T84 34 T108 34" stroke-width="1.4"/>
+            </svg>
           </div>
         </div>
-        ${editLetter ? '' : `
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <label class="chip active" id="lbl-delay-mode" style="cursor:pointer">
-              <input type="checkbox" id="chk-letter-delay" style="margin-right:4px">
-              <svg class="inline-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>星轨飞行(12秒)</span>
-            </label>
-            <label class="chip active" style="cursor:pointer">
-              <input type="checkbox" id="chk-auto-reply" checked style="margin-right:4px">
-              <svg class="inline-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              <span>触发OC智能回信</span>
-            </label>
-          </div>
-        `}
       </div>
-      <div class="field-group">
-        <textarea class="textarea-box" id="inp-letter-content" style="min-height:130px" placeholder="展信佳...">${editLetter ? this.escape(editLetter.content) : (prefill ? this.escape(prefill.content) : '')}</textarea>
-      </div>
-      <div class="field-group" style="display:flex;align-items:center;justify-content:space-between">
+
+      ${editLetter ? '' : `
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+          <label class="chip active" id="lbl-delay-mode" style="cursor:pointer">
+            <input type="checkbox" id="chk-letter-delay" style="margin-right:4px">
+            <svg class="inline-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>星轨飞行(12秒)</span>
+          </label>
+          <label class="chip active" style="cursor:pointer">
+            <input type="checkbox" id="chk-auto-reply" checked style="margin-right:4px">
+            <svg class="inline-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>触发深度回信</span>
+          </label>
+        </div>
+      `}
+      <div class="field-group" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
         <label class="pill-btn" style="cursor:pointer;padding:6px 12px;font-size:12px">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           <span>附照片/涂鸦</span>
@@ -4285,6 +5383,8 @@ const App = {
           modal.querySelectorAll('#sel-letter-paper .chip').forEach(x => x.classList.remove('active'));
           c.classList.add('active');
           curPaper = c.dataset.val;
+          const cardEl = modal.querySelector('#compose-vintage-card');
+          if (cardEl) cardEl.className = 'vintage-stamp-card ' + curPaper;
         };
       });
       modal.querySelector('#inp-letter-img').onchange = async (e) => {
@@ -4326,15 +5426,17 @@ const App = {
 
         const newLetter = {
           id: 'l_' + now,
+          ownerScopeId: sender.id,
+          threadKey: (replyToLetter && replyToLetter.threadKey) || ('direct_' + targetPersona.id),
           fromId: sender.id,
           fromName: sender.name,
           toId: targetPersona.id,
-          toName: targetPersona.name,
+          toName: (replyToLetter && replyToLetter.isAnonymous && !replyToLetter.revealed) ? replyToLetter.fromName : targetPersona.name,
           paper: curPaper,
           content,
           image: imgData,
           starred: false,
-          read: false,
+          read: true,
           deliverAt: deliverTime,
           createdAt: now
         };
@@ -4344,16 +5446,82 @@ const App = {
         await this.saveState();
         SoundFX.play('chime');
 
-        if (useAutoReply) {
+        const isHostCharReply = Boolean(
+          useAutoReply &&
+          window.parent && window.parent !== window &&
+          (this.getPersonaType(targetPersona) === 'char' || (replyToLetter && (replyToLetter.secretCharId || replyToLetter.isAnonymous)))
+        );
+
+        if (isHostCharReply) {
+          const replyId = 'l_rep_' + (now + 1);
+          const replyDelay = useDelay ? 14000 : 3000;
+          const keepAnon = Boolean(replyToLetter && replyToLetter.isAnonymous && !replyToLetter.revealed);
+          const displayFrom = keepAnon ? (replyToLetter.aliasName || replyToLetter.fromName) : targetPersona.name;
+          const targetCharId = (replyToLetter && replyToLetter.secretCharId) || targetPersona.charIdStr || '';
+          const placeholderReply = {
+            id: replyId,
+            ownerScopeId: sender.id,
+            threadKey: newLetter.threadKey,
+            fromId: targetPersona.id,
+            fromName: displayFrom,
+            aliasName: keepAnon ? displayFrom : '',
+            isAnonymous: keepAnon,
+            revealed: !keepAnon,
+            secretCharId: targetCharId,
+            secretRealName: (replyToLetter && replyToLetter.secretRealName) || targetPersona.name,
+            toId: sender.id,
+            toName: sender.name,
+            paper: curPaper,
+            status: 'generating',
+            waxSealed: true,
+            content: '',
+            image: '',
+            starred: false,
+            read: false,
+            deliverAt: now + replyDelay,
+            createdAt: now + 100
+          };
+          await db.put('letters', placeholderReply);
+          this.letters.unshift(placeholderReply);
+
+          const threadHist = this.getScopedLetters()
+            .filter(x => x.threadKey === newLetter.threadKey && x.content && x.status !== 'generating')
+            .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+          this.callHostRpc('STAR_ISLE_POST_REPLY', {
+            charId: targetCharId,
+            userLetter: newLetter,
+            threadHistory: threadHist,
+            keepAnonymous: keepAnon,
+            aliasName: displayFrom,
+            fromId: targetPersona.id
+          }).then(async (res) => {
+            if (!res || !res.content) return;
+            Object.assign(placeholderReply, res, { status: 'ready', deliverAt: Math.max(placeholderReply.deliverAt, Date.now() + 500) });
+            await db.put('letters', placeholderReply);
+            this.renderPost();
+            this.updateBadges();
+            SoundFX.play('chime');
+            this.toast(`收到来自「${placeholderReply.fromName}」的回信，已投递至收件箱`);
+          }).catch(async () => {
+            placeholderReply.status = 'ready';
+            placeholderReply.content = this.generateOCSmartReply(targetPersona, sender.name, content);
+            await db.put('letters', placeholderReply);
+            this.renderPost();
+          });
+        } else if (useAutoReply) {
           const replyText = this.generateOCSmartReply(targetPersona, sender.name, content);
           const replyDelay = useDelay ? 16000 : 3500;
           const replyLetter = {
             id: 'l_' + (now + 1),
+            ownerScopeId: sender.id,
+            threadKey: newLetter.threadKey,
             fromId: targetPersona.id,
             fromName: targetPersona.name,
             toId: sender.id,
             toName: sender.name,
             paper: curPaper,
+            waxSealed: true,
             content: replyText,
             image: '',
             starred: false,
@@ -4398,6 +5566,37 @@ const App = {
   async openLetterDetailModal(letterId) {
     const l = this.letters.find(x => x.id === letterId);
     if (!l) return;
+    if (l.status === 'generating') {
+      this.toast('对方正在灯下提笔回信中，请稍候');
+      return;
+    }
+
+    // Gorker 仪式感：未拆封的火漆慢信，先点击破开火漆印再展阅信笺
+    if (l.waxSealed && !l.read) {
+      this.openModal(`${StarIcons.svg('wax_seal', 16)}<span>火漆封缄慢信</span>`, `
+        <div class="wax-seal-gate">
+          <div style="font-size:11px;letter-spacing:0.16em;opacity:0.75;text-transform:uppercase;">SEALED SLOW MAIL</div>
+          <div style="font-size:15px;font-weight:600;">致 ${this.escape(l.toName)}</div>
+          <div style="font-size:12px;opacity:0.8;">寄信人：${this.escape(l.fromName)}${l.postmark ? ' · ' + this.escape(l.postmark) : ''}</div>
+          <button type="button" class="wax-seal-btn" id="btn-break-wax-seal" title="点击破开火漆印展阅">
+            ${StarIcons.svg('wax_seal', 34)}
+          </button>
+          <div style="font-size:12px;opacity:0.78;">轻点朱砂火漆印，展开书信</div>
+        </div>
+      `, (modal) => {
+        modal.querySelector('#btn-break-wax-seal').onclick = async () => {
+          l.waxSealed = false;
+          l.read = true;
+          await db.put('letters', l);
+          SoundFX.play('chime');
+          this.renderPost();
+          this.updateBadges();
+          this.openLetterDetailModal(l.id);
+        };
+      });
+      return;
+    }
+
     if (!l.read) {
       l.read = true;
       await db.put('letters', l);
@@ -4456,11 +5655,13 @@ const App = {
           </div>
 
           <div class="vintage-body-text">${this.escape(l.content)}</div>
+          ${l.keepsake ? `<div class="keepsake-strip">${StarIcons.svg('keepsake', 15)}<span><strong>随信附寄小物：</strong>${this.escape(l.keepsake)}</span></div>` : ''}
+          ${l.marginNote ? `<div class="keepsake-strip" style="background:rgba(139,92,246,0.08);border-color:rgba(139,92,246,0.3);color:#4c1d95;">${StarIcons.svg('quill', 14)}<span><strong>信角眉批：</strong>${this.escape(l.marginNote)}</span></div>` : ''}
           ${l.image ? `<img src="${l.image}" style="width:100%;border-radius:8px;margin:6px 0 12px;border:1px solid rgba(158,62,62,0.3)">` : ''}
 
           <div class="vintage-footer-sign">
-            <div>With love,</div>
-            <div>@${this.escape(l.fromName)}</div>
+            <div>${this.escape(l.postmark || '星屿驿站')}${l.stampName ? ' · 邮票「' + this.escape(l.stampName) + '」' : ''}</div>
+            <div>@${this.escape(l.revealed && l.secretRealName ? (l.fromName + '（' + l.secretRealName + '）') : l.fromName)}</div>
           </div>
 
           <div class="vintage-bottom-bar">
@@ -4480,14 +5681,19 @@ const App = {
 
       <!-- 底部全矢量操作栏 (无 Emoji) -->
       <div class="action-row" style="justify-content:space-between">
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="pill-btn primary" id="btn-letter-reply" style="padding:7px 13px;font-size:12px">
             <svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
             <span>回信</span>
           </button>
-          <button class="pill-btn" id="btn-letter-switch-rp" style="padding:7px 11px;font-size:12px" title="切换到收件人视角亲自执笔回信">
-            <svg viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-            <span>切视角回信</span>
+          ${l.isAnonymous && !l.revealed && l.secretAuthorType === 'char' ? `
+          <button class="pill-btn" id="btn-letter-reveal" style="padding:7px 11px;font-size:12px" title="揭晓匿名笔友的真实身份">
+            ${StarIcons.svg('mask_reveal', 14)}
+            <span>揭晓真身</span>
+          </button>` : ''}
+          <button class="pill-btn" id="btn-letter-backpack" style="padding:7px 11px;font-size:12px" title="将此信存入小手机行囊">
+            ${StarIcons.svg('backpack', 14)}
+            <span>存行囊</span>
           </button>
         </div>
         <div style="display:flex;gap:5px">
@@ -4509,15 +5715,29 @@ const App = {
       modal.querySelector('#btn-letter-reply').onclick = () => {
         this.openComposeLetterModal(l);
       };
-      modal.querySelector('#btn-letter-switch-rp').onclick = async () => {
-        const target = this.personas.find(p => p.id === l.toId);
-        if (target) {
-          this.state.currentPersonaId = target.id;
-          await this.saveState();
-          this.toast(`已切换为「${target.name}」视角`);
-        }
-        this.openComposeLetterModal(l);
-      };
+      const revealBtn = modal.querySelector('#btn-letter-reveal');
+      if (revealBtn) {
+        revealBtn.onclick = async () => {
+          l.revealed = true;
+          await db.put('letters', l);
+          SoundFX.play('chime');
+          this.renderPost();
+          this.toast(`原来这封匿名信来自【${l.secretRealName}】`);
+          this.openLetterDetailModal(l.id);
+        };
+      }
+      const bpBtn = modal.querySelector('#btn-letter-backpack');
+      if (bpBtn) {
+        bpBtn.onclick = async () => {
+          try {
+            await this.callHostRpc('STAR_ISLE_POST_SAVE_BACKPACK', { letter: l });
+            SoundFX.play('chime');
+            this.toast('已存入小手机行囊（设置 · 隐私 · 我的背包）');
+          } catch (err) {
+            this.toast('存入行囊失败：' + ((err && err.message) || '请在小手机内使用'));
+          }
+        };
+      }
       modal.querySelector('#btn-letter-star').onclick = async () => {
         l.starred = !l.starred;
         await db.put('letters', l);
@@ -4571,8 +5791,13 @@ const App = {
 
   renderTree() {
     const info = this.getTreeStageInfo();
-    document.getElementById('tree-name-text').textContent = this.state.treeName || '星栖梦境树';
-    document.getElementById('tree-stage-badge').textContent = info.name;
+    const curPersona = this.getCurrentPersona();
+    const curScope = this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__';
+    const isCharTree = curScope !== '__milvus_user__';
+    document.getElementById('tree-name-text').textContent = isCharTree
+      ? `${curPersona.name}的潜意识树`
+      : (this.state.treeName || '星栖梦境树');
+    document.getElementById('tree-stage-badge').textContent = isCharTree ? '名士私密潜意识' : info.name;
     document.getElementById('tree-exp-text').textContent = `灵气 ${this.state.treeExp} / ${info.next}`;
     document.getElementById('tree-exp-fill').style.width = `${Math.min(100, info.progress)}%`;
 
@@ -4752,16 +5977,37 @@ const App = {
       ${lv4Branches}
     `;
 
-    // 渲染树枝上的星星点点萤火微光 (点击后触发：滑到眼前 -> 液态融化 -> 缓缓展开酒红火漆信笺卡片)
+    // 12 个精准锚定电路树焊盘末端的黄金槽位坐标（避免随机重叠）
+    const DREAM_SLOTS = [
+      { x: 24, y: 39 }, { x: 76, y: 41 }, { x: 32, y: 18 }, { x: 68, y: 18 },
+      { x: 20, y: 27 }, { x: 80, y: 26 }, { x: 18, y: 50 }, { x: 82, y: 49 },
+      { x: 37, y: 29 }, { x: 63, y: 30 }, { x: 28, y: 55 }, { x: 72, y: 54 }
+    ];
+    const scopeId = this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__';
+    const scopedCharms = this.charms.filter(c => {
+      if (!c) return false;
+      const cidScope = c.ownerScopeId || '__milvus_user__';
+      return cidScope === scopeId && !c.archived;
+    });
+
+    // 渲染树枝上的脉冲梦核萤火（36x36px 触控热区，最多显示 9 颗活跃梦核）
     const layer = document.getElementById('tree-ornaments-layer');
     layer.innerHTML = '';
-    this.charms.forEach((c, idx) => {
+    scopedCharms.slice(0, 9).forEach((c, idx) => {
+      const slot = DREAM_SLOTS[(typeof c.slotIndex === 'number' ? c.slotIndex : idx) % DREAM_SLOTS.length];
+      const px = typeof c.slotIndex === 'number' ? slot.x : (c.x || slot.x);
+      const py = typeof c.slotIndex === 'number' ? slot.y : (c.y || slot.y);
       const node = document.createElement('div');
       node.className = 'tree-node';
-      node.style.left = (c.x || 50) + '%';
-      node.style.top = (c.y || 45) + '%';
+      node.style.left = px + '%';
+      node.style.top = py + '%';
       const delay = ((idx * 0.43) % 2.8).toFixed(2);
-      if (c.type === 'fruit') {
+      const dt = c.dreamType || (c.type === 'fruit' ? 'char_dream' : 'user_seed');
+      const col = c.moodColor || (dt === 'shared_dream' ? '#fde047' : dt === 'world_omen' ? '#2dd4bf' : dt === 'user_seed' ? '#93c5fd' : '#a78bfa');
+      if (c.type === 'dream' || c.dreamType) {
+        const cls = (dt === 'shared_dream' || dt === 'fused_dream') ? 'firefly-dream-core is-shared' : (dt === 'world_omen' ? 'firefly-dream-core is-omen' : 'firefly-dream-core');
+        node.innerHTML = `<div class="${cls}" style="--dream-col:${col};animation-delay:${delay}s" title="${this.escape(c.title || '潜意识梦核')} · ${this.escape(c.author || '')}"></div>`;
+      } else if (c.type === 'fruit') {
         node.innerHTML = `<div class="firefly-fruit" style="animation-delay:${delay}s" title="点击触碰梦果萤火：${this.escape(c.title)}"></div>`;
       } else {
         node.innerHTML = `<div class="firefly-charm" style="animation-delay:${delay}s" title="点击触碰心愿萤火：${this.escape(c.title)}"></div>`;
@@ -4779,21 +6025,46 @@ const App = {
 
   openCharmOrFruitModal(charmId, startX = window.innerWidth / 2, startY = window.innerHeight * 0.42, isNewCompose = false) {
     const curPersona = this.getCurrentPersona();
+    const scopeId = this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__';
     let c = isNewCompose
       ? {
           id: 'c_' + Date.now(),
+          ownerScopeId: scopeId,
           type: 'charm',
+          dreamType: 'user_seed',
           title: '',
           subNote: '',
           content: '',
           author: curPersona.name,
-          x: 22 + Math.floor(Math.random() * 56),
-          y: 25 + Math.floor(Math.random() * 45),
+          moodColor: '#93c5fd',
+          motifs: [],
+          interventions: [],
+          archived: false,
+          slotIndex: this.pickNextDreamSlotIndex(),
           createdAt: Date.now()
         }
       : this.charms.find(x => x.id === charmId);
     if (!c) return;
     const isFruit = c.type === 'fruit';
+    const isDreamCore = c.type === 'dream' || Boolean(c.dreamType && c.dreamType !== 'user_seed');
+    const dreamTypeMap = {
+      char_dream: '名士潜意识梦',
+      shared_dream: '稀有共梦 · 撞梦',
+      world_omen: '十三州潜流梦',
+      user_seed: '梦境种子',
+      fused_dream: '金色异梦结晶'
+    };
+    const dreamTypeLabel = dreamTypeMap[c.dreamType] || (isFruit ? '梦境果' : '梦境种子');
+    const motifs = (Array.isArray(c.motifs) && c.motifs.length > 0)
+      ? c.motifs.slice(0, 3)
+      : [
+          { icon: 'hourglass', label: '停滞铜漏', meaning: '尚未落定的悬念' },
+          { icon: 'mirror', label: '雾面铜镜', meaning: '未说出口的另一面' },
+          { icon: 'lantern', label: '孤灯残影', meaning: '夜色中的微弱锚点' }
+        ];
+    const latestIv = (Array.isArray(c.interventions) && c.interventions.length > 0)
+      ? c.interventions[c.interventions.length - 1]
+      : null;
 
     SoundFX.play('drop');
     setTimeout(() => SoundFX.play('chime'), 340);
@@ -4812,22 +6083,45 @@ const App = {
     orb.style.setProperty('--start-y', `${startY}px`);
     mask.appendChild(orb);
 
-    const otherOCs = this.personas.filter(p => p.id !== curPersona.id);
-    const refOC = otherOCs.length > 0 ? otherOCs[0].name : '远方守夜人';
-    const interpretations = [
-      `这道萤火在星盘第 VII 象限折射出「重逢与默契」的琥珀色波长。\n\n${refOC}或许正在同一片星云下，默念着与你相同的未尽之言。那些白日里没能说出口的思念，已经在梦境树的根系里完成了共振。`,
-      `梦境树的折线脉络感应到温热的潮汐频率，象征「跨越藩篱的守候」。\n\n今夜的风正吹往${refOC}所在的灯塔，你的话语会比平时更快抵达彼岸。宜点击下方「入梦」，在手账中记下这一刻的微光。`,
-      `萤火核心封存着微甜的旧日余温，卦象指向「念念不忘，必有回响」。\n\n当你凝视这行字迹时，平行时空里的${refOC}恰好也停下脚步抬头望向了星空。你们的轨迹正在慢慢重叠。`
-    ];
+    const sharedStripHtml = [
+      (c.dreamType === 'shared_dream' && c.sharedUserFragment)
+        ? `<div class="dream-shared-strip"><strong>${c.linkedFromUserSeed ? '跨视角传染源：' : '你的撞梦残片：'}</strong>${this.escape(c.sharedUserFragment)}</div>`
+        : '',
+      c.selfNote
+        ? `<div class="dream-shared-strip" style="background:rgba(127,29,29,0.08);border-left-color:#9f1239;color:#7f1d1d;"><strong>醒后自注（${this.escape(c.selfAttitude || '留存')}）：</strong>${this.escape(c.selfNote)}</div>`
+        : '',
+      isNewCompose
+        ? `<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:5px;" id="seed-mood-picker">
+             <span style="font-size:10px;color:#7f1d1d;opacity:0.8">底色：</span>
+             ${[
+               { col: '#93c5fd', name: '雾蓝' },
+               { col: '#fb7185', name: '绯红' },
+               { col: '#fbbf24', name: '琥珀' },
+               { col: '#2dd4bf', name: '青黛' },
+               { col: '#e2e8f0', name: '银白' }
+             ].map(s => `<button type="button" class="seed-mood-dot" data-col="${s.col}" title="${s.name}" style="width:15px;height:15px;border-radius:50%;border:2px solid ${c.moodColor === s.col ? '#7f1d1d' : 'rgba(127,29,29,0.22)'};background:${s.col};cursor:pointer;padding:0;"></button>`).join('')}
+           </div>`
+        : ''
+    ].filter(Boolean).join('');
 
-    // 2. 酒红火漆羽毛笔信笺卡（支持直接在卡面上输入修改标题与梦境内容！）
+    const motifsHtml = motifs.map(m => `
+      <div class="dream-motif-chip">
+        <div class="m-ico">${StarIcons.dreamMotifSvg(m.icon, 16)}</div>
+        <div class="m-lbl">${this.escape(m.label)}</div>
+        <div class="m-mean">${this.escape(m.meaning)}</div>
+      </div>
+    `).join('');
+
+    const giftTags = ['油纸伞', '铜铃', '桂花糕', '温茶'];
+
+    // 2. 酒红火漆羽毛笔信笺卡（正面读梦/写梦，背面解梦星盘 + 清醒梦轻干预）
     const wrap = document.createElement('div');
     wrap.className = 'dream-unfold-wrap';
     wrap.innerHTML = `
       <div class="crimson-flip-scene">
         <div class="crimson-flip-inner" id="crimson-flip-inner">
 
-          <!-- ========== 正面：酒红火漆羽毛笔信笺 (支持直接在卡面上写字记梦) ========== -->
+          <!-- ========== 正面：酒红火漆羽毛笔信笺 ========== -->
           <div class="crimson-face-front">
             <div class="crimson-desk-board">
               <svg class="crimson-corner-stamp" viewBox="0 0 72 88">
@@ -4865,16 +6159,16 @@ const App = {
                   <text x="25" y="30" text-anchor="middle" font-size="4.8" font-weight="700" fill="#9f1239" font-family="Georgia, serif">Dream</text>
                 </svg>
 
-                <div class="crimson-dear-line">dear, ${this.escape(curPersona.name)}</div>
+                <div class="crimson-dear-line">${this.escape(dreamTypeLabel)} · ${this.escape(c.author || curPersona.name)}</div>
 
-                <!-- 直接在白卡上书写/修改梦境正文 -->
                 <textarea class="crimson-direct-body-inp" id="crimson-direct-body" placeholder="在此直接落笔，记下你的梦境碎片或心愿...">${this.escape(c.content)}</textarea>
+                ${sharedStripHtml}
 
                 <div class="crimson-sub-wish">
                   <span>✦</span>
                   <input class="crimson-direct-title-inp" id="crimson-direct-title" value="${this.escape(c.title)}" placeholder="点击输入本章梦境标题...">
                   <span>✦</span>
-                  <div>${isNewCompose ? '写完后点击下方按钮，即可化作萤火点亮枝头。' : (isFruit ? '愿这枚梦果为你照亮今夜的归途。' : '愿这道心愿微光在星海深处长明。')}</div>
+                  <div>${isNewCompose ? '写完后点击「点亮萤火」，即可挂上梦树枝头。' : (latestIv ? '已留下清醒梦干预余韵，点击「入梦」翻阅手账。' : '点击下方「解梦」，翻转星盘并往梦里递入一物。')}</div>
                 </div>
 
                 <svg class="crimson-quill-pen" viewBox="0 0 60 175">
@@ -4898,7 +6192,7 @@ const App = {
             </div>
           </div>
 
-          <!-- ========== 背面：解梦卡面 (翻转后高斯模糊渐显出解梦星盘签文) ========== -->
+          <!-- ========== 背面：解梦星盘（3 枚意象符码 + 清醒梦轻干预） ========== -->
           <div class="crimson-face-back">
             <div class="crimson-desk-board">
               <div class="crimson-back-stamp-sheet"></div>
@@ -4911,20 +6205,48 @@ const App = {
 
                 <div class="decode-blur-reveal">
                   <div class="decode-astro-header">
-                    <div style="font-size:10px;letter-spacing:2px;color:#9f1239;font-weight:700">ONEIRIC INTERPRETATION</div>
-                    <div style="font-size:15px;font-weight:700;color:#7f1d1d;margin-top:2px">✦ 星盘解梦回响 ✦</div>
+                    <div style="font-size:9.5px;letter-spacing:1.8px;color:#9f1239;font-weight:700">ONEIRIC ASTROLABE</div>
+                    <div style="font-size:14px;font-weight:700;color:#7f1d1d;margin-top:1px">✦ 解梦星盘与清醒梦干预 ✦</div>
                   </div>
 
-                  <div class="decode-tags-row">
-                    <span class="decode-tag-pill">意象：${isFruit ? '琥珀梦果' : '星海祈愿'}</span>
-                    <span class="decode-tag-pill">共鸣者：${this.escape(refOC)}</span>
+                  <div class="dream-motif-grid">${motifsHtml}</div>
+
+                  <!-- Phase 2 主入口：DC-Mini 脑波三幕入梦剧场 -->
+                  <div class="dive-entry-bar">
+                    <div style="font-size:10px;font-weight:700;color:#4c0519;display:flex;align-items:center;justify-content:space-between;">
+                      <span style="display:inline-flex;align-items:center;gap:4px;">${StarIcons.svg('ticket', 12)}<span>DC-Mini 脑波入梦 · 导演滤镜</span></span>
+                      <span style="font-size:9px;opacity:0.75">3 幕交互</span>
+                    </div>
+                    <div class="dive-style-pills" id="dive-style-pills">
+                      <button type="button" class="dive-style-chip active" data-style="lynch">红帷幕·林奇</button>
+                      <button type="button" class="dive-style-chip" data-style="kurosawa">太阳雨·黑泽明</button>
+                      <button type="button" class="dive-style-chip" data-style="paprika">百鬼游行·红辣椒</button>
+                      <button type="button" class="dive-style-chip" data-style="inception">纸醉迷宫·盗梦</button>
+                    </div>
+                    <button type="button" class="dive-launch-btn" id="btn-launch-dream-dive">
+                      ${StarIcons.svg('dream_dive', 13)}
+                      <span>${(c.diveSession && c.diveSession.status === 'active') ? `继续潜入（第 ${c.diveSession.act || 1}/3 幕断点）` : '潜入脑波 · 开启三幕入梦'}</span>
+                    </button>
                   </div>
 
-                  <div class="crimson-body-content" id="decode-back-text" style="min-height:86px;font-size:12.4px;text-align:left;padding:2px 4px"></div>
-
-                  <div class="crimson-sub-wish" style="margin-top:8px">
-                    <div style="font-size:10.5px;opacity:0.8">再次点击下方「解梦」可翻转回正面信笺</div>
+                  <div class="dream-intervene-box">
+                    <div style="font-size:10.5px;font-weight:700;color:#7f1d1d;display:flex;align-items:center;gap:4px;">
+                      ${StarIcons.svg('sparkle', 12)}<span>或快速轻干预：往梦里递入一物</span>
+                    </div>
+                    <div class="dream-gift-row" id="dream-gift-row">
+                      ${giftTags.map(g => `<button type="button" class="dream-gift-chip" data-gift="${g}">${g}</button>`).join('')}
+                    </div>
+                    <input class="dream-intervene-inp" id="dream-intervene-inp" placeholder="如：把你手里的算盘换成一碟热桂花糕...">
+                    <button type="button" class="dream-intervene-btn" id="btn-run-lucid-intervene">
+                      ${StarIcons.svg('sparkle', 13)}<span>沉入梦境 · 演算醒后余韵</span>
+                    </button>
                   </div>
+
+                  ${latestIv ? `
+                    <div style="margin-top:6px;font-size:10px;color:#78350f;text-align:left;line-height:1.4;background:rgba(217,119,6,0.08);padding:4px 7px;border-radius:6px;">
+                      <strong>上次余韵：</strong>${this.escape(String(latestIv.wakeRipple || '').slice(0, 48))}…
+                    </div>
+                  ` : ''}
                 </div>
 
                 <div class="crimson-bottom-pill">decoded @StarIsle Oracle</div>
@@ -4939,17 +6261,17 @@ const App = {
       <div class="dream-card-actions">
         <div class="glass-dock-outer">
           <div class="glass-dock-inner">
-            <button class="glass-seg-option" id="btn-dream-decode" title="翻转卡面，模糊显影解梦星盘">
+            <button class="glass-seg-option" id="btn-dream-decode" title="翻转卡面，查看解梦星盘与清醒梦干预">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 0 0 9 4.5 4.5 0 0 1 0 9"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="12" cy="16.5" r="1" fill="currentColor"/></svg>
               <span>解梦</span>
             </button>
             <div class="glass-dock-divider"></div>
-            <button class="glass-seg-option" id="btn-dream-enter" title="保存并模糊沉入复古手账本，圆珠笔逐字书写显影">
+            <button class="glass-seg-option" id="btn-dream-enter" title="潜入对方脑波，开启三幕互动入梦剧场（可自由打字或甩道具引导梦境）">
               <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
               <span>入梦</span>
             </button>
             <div class="glass-dock-divider"></div>
-            <button class="glass-seg-option" id="btn-dream-read" title="${isNewCompose ? '将写好的梦境化作萤火挂上梦树' : '采摘收录并翻阅梦境残响手册'}">
+            <button class="glass-seg-option" id="btn-dream-read" title="${isNewCompose ? '将写好的梦境化作萤火挂上梦树' : '收录并翻阅梦境手账归档'}">
               <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
               <span>${isNewCompose ? '点亮萤火' : '阅梦'}</span>
             </button>
@@ -4974,13 +6296,13 @@ const App = {
       }
     }, 720);
 
-    // 同步保存卡面上直接书写的内容到数据库
     const syncCardEditToDB = async () => {
       const bodyVal = wrap.querySelector('#crimson-direct-body').value.trim();
       const titleVal = wrap.querySelector('#crimson-direct-title').value.trim() || '星海梦境微光';
       if (!bodyVal) return false;
       c.title = titleVal;
       c.content = bodyVal;
+      c.ownerScopeId = c.ownerScopeId || scopeId;
       await db.put('charms', c);
       if (!this.charms.some(x => x.id === c.id)) {
         this.charms.push(c);
@@ -4999,13 +6321,99 @@ const App = {
       if (e.target === mask) closeCinema();
     };
 
-    // 按钮1：【解梦】—— 先同步卡面文字，再直接 3D 翻转卡面 + 运动模糊显影
+    // 种梦 5 色潜意识底色选择
+    wrap.querySelectorAll('.seed-mood-dot').forEach(dot => {
+      dot.onclick = () => {
+        c.moodColor = dot.dataset.col || '#93c5fd';
+        wrap.querySelectorAll('.seed-mood-dot').forEach(d => {
+          d.style.borderColor = d === dot ? '#7f1d1d' : 'rgba(127,29,29,0.22)';
+        });
+      };
+    });
+
+    // 背面导演滤镜选择 + 启动 DC-Mini 三幕入梦剧场
+    let selectedDirectorStyle = (c.diveSession && c.diveSession.directorStyle) || 'lynch';
+    wrap.querySelectorAll('.dive-style-chip').forEach(btn => {
+      if (btn.dataset.style === selectedDirectorStyle) {
+        wrap.querySelectorAll('.dive-style-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      btn.onclick = () => {
+        selectedDirectorStyle = btn.dataset.style || 'lynch';
+        wrap.querySelectorAll('.dive-style-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      };
+    });
+    const launchDiveBtn = wrap.querySelector('#btn-launch-dream-dive');
+    if (launchDiveBtn) {
+      launchDiveBtn.onclick = async () => {
+        const ok = await syncCardEditToDB();
+        if (!ok) return this.toast('请先在信笺正面写下梦境内容');
+        SoundFX.play('drop');
+        wrap.classList.add('blur-sink-out');
+        setTimeout(() => {
+          mask.remove();
+          this.openDreamDiveTheater(c, selectedDirectorStyle);
+        }, 420);
+      };
+    }
+
+    // 背面信物快捷选择
+    let selectedGift = '';
+    wrap.querySelectorAll('.dream-gift-chip').forEach(btn => {
+      btn.onclick = () => {
+        const g = btn.dataset.gift || '';
+        if (selectedGift === g) {
+          selectedGift = '';
+          btn.classList.remove('active');
+        } else {
+          selectedGift = g;
+          wrap.querySelectorAll('.dream-gift-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+      };
+    });
+
+    // 背面「沉入梦境 · 演算醒后余韵」清醒梦轻干预
+    const ivBtn = wrap.querySelector('#btn-run-lucid-intervene');
+    if (ivBtn) {
+      ivBtn.onclick = async () => {
+        const ok = await syncCardEditToDB();
+        if (!ok) return this.toast('请先在信笺正面写下梦境内容');
+        const txt = (wrap.querySelector('#dream-intervene-inp')?.value || '').trim();
+        if (!txt && !selectedGift) {
+          return this.toast('请先点选一个信物或输入干预念头');
+        }
+        ivBtn.disabled = true;
+        ivBtn.innerHTML = `${StarIcons.svg('sparkle', 13)}<span>潜意识回路演算中...</span>`;
+        try {
+          const ivRes = await this.callHostRpc('STAR_ISLE_DREAM_INTERVENE', {
+            dream: c,
+            interventionText: txt,
+            giftTag: selectedGift
+          }, 45000);
+          c.interventions = Array.isArray(c.interventions) ? c.interventions : [];
+          c.interventions.push(ivRes);
+          await db.put('charms', c);
+          this.state.treeExp = (this.state.treeExp || 0) + 2;
+          await this.saveState();
+          SoundFX.play('drop');
+          wrap.classList.add('blur-sink-out');
+          setTimeout(() => {
+            mask.remove();
+            this.openJournalDreamStage(c, ivRes);
+          }, 480);
+        } catch (err) {
+          this.toast((err && err.message) || '清醒梦演算失败，请检查模型配置');
+          ivBtn.disabled = false;
+          ivBtn.innerHTML = `${StarIcons.svg('sparkle', 13)}<span>沉入梦境 · 演算醒后余韵</span>`;
+        }
+      };
+    }
+
+    // 按钮1：【解梦】—— 3D 翻转查看星盘符码与清醒梦干预面板
     wrap.querySelector('#btn-dream-decode').onclick = async () => {
       await syncCardEditToDB();
-      const curText = c.content || '一段未命名的星海梦境';
-      const decodeText = interpretations[(curText.length + c.createdAt) % interpretations.length];
-      wrap.querySelector('#decode-back-text').textContent = decodeText;
-
       SoundFX.play('chime');
       const flipInner = wrap.querySelector('#crimson-flip-inner');
       flipInner.classList.add('flipping-blur');
@@ -5015,7 +6423,7 @@ const App = {
       }, 460);
     };
 
-    // 按钮2：【入梦】—— 保存卡面书写的内容，高斯模糊沉入 1:1 手账本页面
+    // 按钮2：【入梦】—— 直接启动 DC-Mini 脑波三幕入梦剧场（可自由打字/选分支/甩道具引导梦境）
     wrap.querySelector('#btn-dream-enter').onclick = async () => {
       const ok = await syncCardEditToDB();
       if (!ok) return this.toast('请先在信笺上写下梦境内容');
@@ -5023,8 +6431,8 @@ const App = {
       wrap.classList.add('blur-sink-out');
       setTimeout(() => {
         mask.remove();
-        this.openJournalDreamStage(c);
-      }, 480);
+        this.openDreamDiveTheater(c, selectedDirectorStyle);
+      }, 420);
     };
 
     // 按钮3：【阅梦 / 点亮萤火】
@@ -5037,7 +6445,7 @@ const App = {
         mask.classList.remove('active');
         setTimeout(() => mask.remove(), 320);
         this.switchTab('tree');
-        return this.toast('✦ 已化作萤火点亮在梦境树枝头');
+        return this.toast('已化作梦境种子点亮在梦树枝头');
       }
 
       this.state.unlockedWhispers = this.state.unlockedWhispers || [];
@@ -5045,17 +6453,21 @@ const App = {
       if (!exists) {
         this.state.unlockedWhispers.unshift({
           title: c.title,
+          author: c.author || '',
+          dreamType: c.dreamType || '',
           content: c.content,
+          wakeRipple: latestIv ? latestIv.wakeRipple : '',
+          keepsake: latestIv ? latestIv.keepsake : null,
           time: Date.now()
         });
       }
-      if (isFruit) {
-        this.state.dew += 1;
-        await db.delete('charms', c.id);
-        this.charms = this.charms.filter(x => x.id !== c.id);
-        this.toast('梦果萤火已采摘收录至阅梦手册，获得 +1 星露');
+      if (isFruit || isDreamCore) {
+        c.archived = true;
+        await db.put('charms', c);
+        this.state.dew = (this.state.dew || 0) + 1;
+        this.toast('梦核已收录归档至梦境手账，获得 +1 星露');
       } else {
-        this.toast('心愿萤火已同步收录至阅梦手册');
+        this.toast('梦境种子已同步收录至梦境手账');
       }
       await this.saveState();
       this.renderTree();
@@ -5082,15 +6494,32 @@ const App = {
   /* =====================================================================
      入梦专属新页面：1:1 双页复古皮革手账本 (阶段/物品/心情 + 后退/前进 + 主题与纸面输入框 + 圆珠笔显影 + Close直回梦树)
      ===================================================================== */
-  openJournalDreamStage(charmObj) {
+  openJournalDreamStage(charmObj, activeIntervention = null) {
     const curPersona = this.getCurrentPersona();
     const oldJournal = document.getElementById('journal-stage-mask');
     if (oldJournal) oldJournal.remove();
 
-    // 组合全部梦境章节，支持「后退 / 前进」翻页与实时编辑
+    const ivForEntry = (entry) => {
+      if (activeIntervention && entry && entry.id === charmObj.id) return activeIntervention;
+      if (entry && Array.isArray(entry.interventions) && entry.interventions.length > 0) {
+        return entry.interventions[entry.interventions.length - 1];
+      }
+      return null;
+    };
+    const buildJournalText = (entry) => {
+      if (!entry) return '';
+      const iv = ivForEntry(entry);
+      if (iv && iv.dreamTwist) {
+        const ksLine = iv.keepsake && iv.keepsake.name ? `\n\n【凝结奇物】${iv.keepsake.name} —— ${iv.keepsake.description || ''}` : '';
+        return `【梦境转折】\n${iv.dreamTwist}\n\n【清晨醒后现实切片】\n${iv.wakeRipple || ''}${ksLine}`;
+      }
+      return entry.content || '';
+    };
+
+    const scopeId = this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__';
     const dreamEntries = [
       charmObj,
-      ...this.charms.filter(x => x.id !== charmObj.id)
+      ...this.charms.filter(x => x.id !== charmObj.id && (x.ownerScopeId || '__milvus_user__') === scopeId)
     ];
     let currentIdx = 0;
 
@@ -5217,6 +6646,16 @@ const App = {
             </div>
 
           </div>
+        </div>
+
+        <!-- 左下角梦境工具胶囊：收藏奇物至背包 / 复制托梦话题 -->
+        <div class="journal-dream-tools">
+          <button type="button" class="journal-tool-pill" id="btn-journal-save-bp">
+            ${StarIcons.svg('backpack', 13)}<span>收藏奇物至背包</span>
+          </button>
+          <button type="button" class="journal-tool-pill" id="btn-journal-copy-topic">
+            ${StarIcons.svg('copy_topic', 13)}<span>复制托梦话题</span>
+          </button>
         </div>
 
         <!-- 右下角黄色横线便利贴：A 提笔显影保存 / B 合上手账直接回到梦树页面 -->
@@ -5365,8 +6804,46 @@ const App = {
       bodyInp.focus();
     };
 
-    // 初次进入启动圆珠笔逐字显影
-    startBallpointWriting(dreamEntries[0].content);
+    // 初次进入启动圆珠笔逐字显影（如有清醒梦干预余韵，优先书写梦境转折与清晨现实切片）
+    startBallpointWriting(buildJournalText(dreamEntries[0]));
+
+    const bpBtn = jMask.querySelector('#btn-journal-save-bp');
+    if (bpBtn) {
+      bpBtn.onclick = async () => {
+        const entry = dreamEntries[currentIdx] || charmObj;
+        const iv = ivForEntry(entry);
+        try {
+          const item = await this.callHostRpc('STAR_ISLE_DREAM_SAVE_BACKPACK', {
+            dream: entry,
+            intervention: iv
+          }, 12000);
+          SoundFX.play('chime');
+          this.toast(`已将「${(item && item.name) || '梦境奇物'}」存入小手机背包`);
+        } catch (err) {
+          this.toast((err && err.message) || '存入背包失败');
+        }
+      };
+    }
+
+    const copyBtn = jMask.querySelector('#btn-journal-copy-topic');
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        const entry = dreamEntries[currentIdx] || charmObj;
+        const iv = ivForEntry(entry);
+        const topic = iv && iv.wakeRipple
+          ? `昨晚我好像撞进了你的梦里，梦到「${entry.title || '一件怪事'}」……你今早醒来有没有觉得哪里不对劲？`
+          : `昨晚我在梦树上摘到一段关于「${entry.title || '旧事'}」的梦境残片，你最近是不是也在挂心这件事？`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(topic);
+          }
+          SoundFX.play('click');
+          this.toast('已复制托梦话题，可带去传讯中闲聊');
+        } catch (_) {
+          this.toast(topic);
+        }
+      };
+    }
 
     // 点击左页「阶段 / 物品 / 心情」任意素描格，将对应意象写入随笔或正文并用圆珠笔显影
     jMask.querySelectorAll('.j-grid-cell').forEach(cell => {
@@ -5393,7 +6870,7 @@ const App = {
       });
       themeInp.value = entry.title || '';
       subnoteInp.value = entry.subNote || `与 ${curPersona.name} 在星栖树下的梦境速写`;
-      startBallpointWriting(entry.content || '');
+      startBallpointWriting(buildJournalText(entry));
     };
 
     jMask.querySelector('#btn-journal-prev').onclick = () => switchEntry(currentIdx - 1);
@@ -5450,119 +6927,665 @@ const App = {
     svg.classList.add('sway');
   },
 
-  openWhisperLogModal() {
+  pickNextDreamSlotIndex() {
+    const scopeId = this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__';
+    const used = new Set(
+      this.charms
+        .filter(c => c && !c.archived && (c.ownerScopeId || '__milvus_user__') === scopeId && typeof c.slotIndex === 'number')
+        .map(c => c.slotIndex)
+    );
+    for (let i = 0; i < 12; i++) {
+      if (!used.has(i)) return i;
+    }
+    return Math.floor(Math.random() * 12);
+  },
+
+  /* =====================================================================
+     Phase 2: DC-Mini 脑波三幕入梦剧场（盗梦空间 × 红辣椒 × 林奇/黑泽明）
+     ===================================================================== */
+  openDreamDiveTheater(charmObj, chosenStyle = 'lynch') {
+    const oldDive = document.getElementById('dream-dive-mask');
+    if (oldDive) oldDive.remove();
+
+    this.state.dreamPocket = Array.isArray(this.state.dreamPocket) ? this.state.dreamPocket : [];
+    this.state.dreamFilmography = Array.isArray(this.state.dreamFilmography) ? this.state.dreamFilmography : [];
+
+    const styleMeta = {
+      lynch: { name: '红帷幕 · 林奇式', tag: 'LYNCHIAN RED ROOM' },
+      kurosawa: { name: '太阳雨 · 黑泽明式', tag: 'KUROSAWA DREAMS' },
+      paprika: { name: '百鬼游行 · 红辣椒式', tag: 'PAPRIKA MATCH-CUT' },
+      inception: { name: '纸醉迷宫 · 盗梦式', tag: 'INCEPTION LABYRINTH' }
+    };
+    const recogLabels = {
+      stranger: '陌路投射（不认识你）',
+      deja_vu: '似曾相识（隐约眼熟）',
+      recognized: '清醒同行（认出你了）'
+    };
+
+    let session = (charmObj.diveSession && charmObj.diveSession.status === 'active')
+      ? charmObj.diveSession
+      : {
+          status: 'active',
+          act: 0,
+          directorStyle: styleMeta[chosenStyle] ? chosenStyle : 'lynch',
+          stability: 75,
+          recognition: ['stranger', 'deja_vu', 'recognized'][Math.floor(Math.random() * 3)],
+          totemUsed: false,
+          actsLog: [],
+          endingType: '',
+          filmTitle: '',
+          wakeRipple: '',
+          lootItem: null
+        };
+    charmObj.diveSession = session;
+
+    let selectedPocketItem = null;
+    let pendingTotem = false;
+    let isStepping = false;
+
+    const mask = document.createElement('div');
+    mask.id = 'dream-dive-mask';
+    mask.className = 'dream-dive-mask';
+    document.body.appendChild(mask);
+    requestAnimationFrame(() => mask.classList.add('active'));
+
+    const closeTheater = async () => {
+      await db.put('charms', charmObj);
+      mask.classList.remove('active');
+      setTimeout(() => mask.remove(), 260);
+    };
+
+    const renderStage = (loadingMsg = '') => {
+      const st = styleMeta[session.directorStyle] || styleMeta.lynch;
+      const latestAct = session.actsLog.length > 0 ? session.actsLog[session.actsLog.length - 1] : null;
+      const isAlarm = session.stability <= 20;
+      const isFinished = session.status === 'finished';
+
+      const priorHtml = session.actsLog.slice(0, -1).map(a => `
+        <div style="font-size:11px;color:rgba(226,232,240,0.68);padding:6px 10px;border-left:2px solid rgba(253,230,138,0.35);background:rgba(255,255,255,0.03);border-radius:0 8px 8px 0;">
+          <strong>第 ${a.act} 幕 · ${this.escape(a.sceneTitle || '')}</strong>：${this.escape(a.summary || String(a.narration || '').slice(0, 75))}
+        </div>
+      `).join('');
+
+      const bodyContent = loadingMsg
+        ? `<div class="dive-scene-card" style="text-align:center;padding:28px 16px;color:#fde68a;">
+             <div style="margin-bottom:8px;">${StarIcons.svg('dream_dive', 26)}</div>
+             <div style="font-size:13px;letter-spacing:0.06em;">${this.escape(loadingMsg)}</div>
+             <div style="font-size:11px;opacity:0.65;margin-top:6px;">${st.tag} · DC-Mini 脑波同步中</div>
+           </div>`
+        : isFinished
+          ? `${priorHtml}
+             <div class="dive-scene-card">
+               <div style="font-size:11px;color:#fde68a;margin-bottom:6px;letter-spacing:0.08em;">第 ${latestAct ? latestAct.act : 3} 幕 · ${this.escape((latestAct && latestAct.sceneTitle) || '梦核抽离')}</div>
+               <div>${this.escape((latestAct && latestAct.narration) || '')}</div>
+             </div>
+             <div class="cult-ticket-card">
+               <div class="cult-ticket-head">
+                 <span>STARISLE CULT ARCHIVE</span>
+                 <span>${this.escape(session.endingType || '圆满落幕')}</span>
+               </div>
+               <div style="font-size:15px;font-weight:700;color:#fef3c7;margin-bottom:5px;">《${this.escape(session.filmTitle || charmObj.title)}》</div>
+               <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">导演滤镜：${st.name} ｜ 梦主：${this.escape(charmObj.author || '未知')} ｜ 终幕认知：${recogLabels[session.recognition] || session.recognition}</div>
+               <div style="font-size:12px;line-height:1.6;color:#f1f5f9;background:rgba(0,0,0,0.28);padding:8px 10px;border-radius:8px;margin-bottom:9px;">
+                 <strong style="color:#fde68a;">清晨醒后现实切片：</strong>${this.escape(session.wakeRipple || '')}
+               </div>
+               ${session.lootItem ? `
+                 <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(253,230,138,0.12);border:1px solid rgba(253,230,138,0.35);margin-bottom:10px;">
+                   <span style="color:#fde68a;">${StarIcons.dreamMotifSvg(session.lootItem.icon, 18)}</span>
+                   <div style="font-size:11.5px;line-height:1.4;">
+                     <strong style="color:#fef9c3;">掉落跨梦奇物：${this.escape(session.lootItem.name)}</strong>
+                     <div style="font-size:10.5px;color:#e2e8f0;opacity:0.85;">${this.escape(session.lootItem.effectHint || '')}（已收入梦境行囊，下次入梦可用）</div>
+                   </div>
+                 </div>
+               ` : ''}
+               <div style="display:flex;gap:8px;">
+                 <button type="button" class="dive-launch-btn" id="btn-dive-to-journal" style="flex:1;">
+                   ${StarIcons.svg('quill', 13)}<span>沉入圆珠笔手账</span>
+                 </button>
+                 <button type="button" class="dive-launch-btn" id="btn-dive-save-bp" style="flex:1;background:linear-gradient(135deg,#0f766e,#0369a1);">
+                   ${StarIcons.svg('backpack', 13)}<span>奇物存入背包</span>
+                 </button>
+               </div>
+             </div>`
+          : `${priorHtml}
+             ${isAlarm ? `<div class="dive-alarm-banner">${StarIcons.svg('totem', 14)}<span>红房间排异警报！稳定度过低，梦境NPC正转头盯住你，建议启动图腾或谨慎引导。</span></div>` : ''}
+             <div class="dive-scene-card">
+               <div style="font-size:11px;color:#fde68a;margin-bottom:6px;letter-spacing:0.08em;">第 ${latestAct ? latestAct.act : 1} 幕 · ${this.escape((latestAct && latestAct.sceneTitle) || '脑波切入')}</div>
+               <div>${this.escape((latestAct && latestAct.narration) || '')}</div>
+             </div>
+             <div style="display:flex;flex-direction:column;gap:6px;">
+               ${((latestAct && latestAct.choices) || []).map((ch, idx) => `
+                 <button type="button" class="dive-choice-btn" data-cidx="${idx}">${idx + 1}. ${this.escape(ch)}</button>
+               `).join('')}
+             </div>`;
+
+      const pocketHtml = (!isFinished && !loadingMsg) ? `
+        <div class="dive-pocket-bar" id="dive-pocket-bar">
+          <button type="button" class="dive-pocket-chip is-totem ${pendingTotem ? 'selected' : ''}" id="btn-dive-totem" ${session.totemUsed ? 'disabled style="opacity:0.4"' : ''}>
+            ${StarIcons.svg('totem', 12)}<span>${session.totemUsed ? '图腾已用' : '青铜陀螺(+25稳)'}</span>
+          </button>
+          ${this.state.dreamPocket.map(it => `
+            <button type="button" class="dive-pocket-chip ${(selectedPocketItem && selectedPocketItem.id === it.id) ? 'selected' : ''}" data-pid="${this.escape(it.id)}" title="${this.escape(it.effectHint || '')}">
+              ${StarIcons.dreamMotifSvg(it.icon, 12)}<span>${this.escape(it.name)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="dive-composer">
+          <input id="dive-free-inp" placeholder="${selectedPocketItem ? `准备甩出「${this.escape(selectedPocketItem.name)}」，补充一句话或直接发送...` : '自由输入你在梦中的行动或台词...'}" />
+          <button type="button" class="dive-launch-btn" id="btn-dive-send" style="width:auto;padding:7px 14px;border-radius:999px;">执行</button>
+        </div>
+      ` : '';
+
+      mask.innerHTML = `
+        <div class="dream-dive-stage style-${session.directorStyle} ${isAlarm && !isFinished ? 'is-alarm' : ''}">
+          <div class="dive-top-hud">
+            <div class="dive-hud-row">
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#fef3c7;">
+                ${StarIcons.svg('ticket', 14)}<span>${st.name}</span>
+                <span style="font-size:10.5px;opacity:0.75;">· 第 ${Math.max(1, session.act)}/3 幕</span>
+              </div>
+              <button type="button" id="btn-dive-close" style="background:rgba(255,255,255,0.1);border:none;color:#f8fafc;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">暂离(存断点)</button>
+            </div>
+            <div class="dive-hud-row" style="margin-top:6px;">
+              <span style="font-size:10.5px;color:${isAlarm ? '#fda4af' : '#cbd5e1'};">梦境稳定度 ${session.stability}%</span>
+              <span class="dive-recog-pill">${recogLabels[session.recognition] || session.recognition}</span>
+            </div>
+            <div class="dive-stab-track"><div class="dive-stab-fill" style="width:${session.stability}%"></div></div>
+          </div>
+          <div class="dive-body-scroll">${bodyContent}</div>
+          ${pocketHtml}
+        </div>
+      `;
+
+      mask.querySelector('#btn-dive-close').onclick = () => closeTheater();
+
+      if (isFinished) {
+        const jBtn = mask.querySelector('#btn-dive-to-journal');
+        if (jBtn) {
+          jBtn.onclick = () => {
+            const synthIv = {
+              input: `DC-Mini 三幕入梦 · ${st.name}`,
+              dreamTwist: session.actsLog.map(a => `【第${a.act}幕·${a.sceneTitle || ''}】\n${a.narration}`).join('\n\n'),
+              wakeRipple: session.wakeRipple,
+              keepsake: session.lootItem ? { name: session.lootItem.name, icon: session.lootItem.icon, description: session.lootItem.effectHint } : null,
+              time: Date.now()
+            };
+            mask.remove();
+            this.openJournalDreamStage(charmObj, synthIv);
+          };
+        }
+        const bpBtn = mask.querySelector('#btn-dive-save-bp');
+        if (bpBtn) {
+          bpBtn.onclick = async () => {
+            try {
+              const item = await this.callHostRpc('STAR_ISLE_DREAM_SAVE_BACKPACK', {
+                dream: charmObj,
+                lootItem: session.lootItem,
+                intervention: { wakeRipple: session.wakeRipple, keepsake: session.lootItem }
+              }, 12000);
+              SoundFX.play('chime');
+              this.toast(`已将「${(item && item.name) || '梦境奇物'}」存入小手机背包`);
+            } catch (err) {
+              this.toast((err && err.message) || '存入背包失败');
+            }
+          };
+        }
+        return;
+      }
+
+      if (!loadingMsg) {
+        mask.querySelectorAll('.dive-choice-btn').forEach(btn => {
+          btn.onclick = () => {
+            const cidx = Number(btn.dataset.cidx);
+            const chText = latestAct && latestAct.choices && latestAct.choices[cidx];
+            if (chText) advanceAct(chText);
+          };
+        });
+        const totemBtn = mask.querySelector('#btn-dive-totem');
+        if (totemBtn && !session.totemUsed) {
+          totemBtn.onclick = () => {
+            pendingTotem = !pendingTotem;
+            renderStage();
+          };
+        }
+        mask.querySelectorAll('.dive-pocket-chip[data-pid]').forEach(btn => {
+          btn.onclick = () => {
+            const pid = btn.dataset.pid;
+            if (selectedPocketItem && selectedPocketItem.id === pid) {
+              selectedPocketItem = null;
+            } else {
+              selectedPocketItem = this.state.dreamPocket.find(x => x.id === pid) || null;
+            }
+            renderStage();
+          };
+        });
+        const sendBtn = mask.querySelector('#btn-dive-send');
+        const freeInp = mask.querySelector('#dive-free-inp');
+        if (sendBtn && freeInp) {
+          const triggerFree = () => {
+            const val = freeInp.value.trim();
+            if (!val && !selectedPocketItem && !pendingTotem) {
+              return this.toast('请点选分支、选择道具或输入你的行动');
+            }
+            const actionTxt = val || (selectedPocketItem ? `从梦境行囊甩出「${selectedPocketItem.name}」` : '启动随身图腾稳住梦境');
+            advanceAct(actionTxt);
+          };
+          sendBtn.onclick = triggerFree;
+          freeInp.onkeydown = (e) => { if (e.key === 'Enter') triggerFree(); };
+        }
+      }
+    };
+
+    const advanceAct = async (actionText) => {
+      if (isStepping) return;
+      isStepping = true;
+      const useItem = selectedPocketItem;
+      const useTotem = pendingTotem;
+      selectedPocketItem = null;
+      pendingTotem = false;
+      renderStage(session.act === 0 ? '正在切入对方脑波，展开第一幕...' : `正在演算第 ${session.act + 1} 幕异变...`);
+      try {
+        const step = await this.callHostRpc('STAR_ISLE_DREAM_DIVE_STEP', {
+          dream: charmObj,
+          session: session,
+          playerAction: actionText || '',
+          usedItem: useItem,
+          useTotem: useTotem
+        }, 55000);
+
+        session.act = step.act;
+        session.stability = step.stability;
+        session.recognition = step.recognition;
+        if (useTotem) session.totemUsed = true;
+        session.actsLog.push({
+          act: step.act,
+          sceneTitle: step.sceneTitle,
+          narration: step.narration,
+          summary: step.summary,
+          playerAction: actionText || '',
+          usedItemId: useItem ? useItem.id : '',
+          choices: step.choices || []
+        });
+
+        if (step.finished) {
+          session.status = 'finished';
+          session.endingType = step.endingType;
+          session.filmTitle = step.filmTitle;
+          session.wakeRipple = step.wakeRipple;
+          session.lootItem = step.lootItem;
+          // 归档电影票根 + 跨梦奇物进入梦境行囊（上限 30 件）
+          if (step.lootItem) {
+            this.state.dreamPocket.unshift(step.lootItem);
+            if (this.state.dreamPocket.length > 30) this.state.dreamPocket = this.state.dreamPocket.slice(0, 30);
+          }
+          this.state.dreamFilmography.unshift({
+            id: 'film_' + Date.now(),
+            filmTitle: step.filmTitle,
+            dreamTitle: charmObj.title || '',
+            author: charmObj.author || '',
+            directorStyle: session.directorStyle,
+            endingType: step.endingType,
+            recognition: session.recognition,
+            wakeRipple: step.wakeRipple,
+            lootItem: step.lootItem,
+            time: Date.now()
+          });
+          this.state.treeExp = (this.state.treeExp || 0) + 5;
+          await this.saveState();
+          SoundFX.play('chime');
+        } else {
+          SoundFX.play('drop');
+        }
+        charmObj.diveSession = session;
+        await db.put('charms', charmObj);
+        renderStage();
+      } catch (err) {
+        this.toast((err && err.message) || '脑波演算失败，请重试');
+        renderStage();
+      } finally {
+        isStepping = false;
+      }
+    };
+
+    if (session.act === 0) {
+      advanceAct('');
+    } else {
+      renderStage();
+    }
+  },
+
+  openWhisperLogModal(initialTab = 'logs') {
+    const scopeId = this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__';
+    const archivedDreams = this.charms
+      .filter(c => c && (c.ownerScopeId || '__milvus_user__') === scopeId && (c.archived || (Array.isArray(c.interventions) && c.interventions.length > 0) || (c.diveSession && c.diveSession.status === 'finished')))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const list = this.state.unlockedWhispers || [];
+    const merged = archivedDreams.length > 0
+      ? archivedDreams.map(d => {
+          const iv = Array.isArray(d.interventions) && d.interventions.length ? d.interventions[d.interventions.length - 1] : null;
+          const ds = d.diveSession && d.diveSession.status === 'finished' ? d.diveSession : null;
+          return {
+            title: d.title || '未名梦核',
+            author: d.author || '',
+            content: d.content || '',
+            wakeRipple: (ds && ds.wakeRipple) || (iv && iv.wakeRipple) || '',
+            keepsake: (ds && ds.lootItem) || (iv && iv.keepsake) || null,
+            time: d.createdAt || Date.now()
+          };
+        })
+      : list;
+    const films = Array.isArray(this.state.dreamFilmography) ? this.state.dreamFilmography : [];
+    const pocket = Array.isArray(this.state.dreamPocket) ? this.state.dreamPocket : [];
+
+    const styleNames = { lynch: '红帷幕·林奇', kurosawa: '太阳雨·黑泽明', paprika: '百鬼游行·红辣椒', inception: '纸醉迷宫·盗梦' };
     const bookSvg = `<svg class="inline-svg" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
-    const html = list.length === 0
-      ? '<div class="empty-state">尚未采摘过梦境果萤火，浇灌或祈愿梦境树即可在枝头凝结金色萤火</div>'
-      : list.map(w => `
-          <div class="glass-card" style="margin-bottom:8px">
-            <div class="item-head"><strong style="color:var(--gold)">✦ ${this.escape(w.title)}</strong><span>${this.formatTime(w.time)}</span></div>
-            <div style="font-size:13px;line-height:1.6">${this.escape(w.content)}</div>
+
+    const renderTabBody = (tab) => {
+      if (tab === 'tickets') {
+        if (!films.length) return '<div class="empty-state">尚未收藏 Cult 电影票根。翻转任意梦核，点击「潜入脑波 · 开启三幕入梦」即可解锁首张电影票根</div>';
+        return films.map(f => `
+          <div class="cult-ticket-card" style="margin-bottom:9px">
+            <div class="cult-ticket-head">
+              <span>${this.escape(styleNames[f.directorStyle] || 'CULT FILM')}</span>
+              <span>${this.escape(f.endingType || '圆满落幕')}</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:#fef3c7;">《${this.escape(f.filmTitle || f.dreamTitle)}》</div>
+            <div style="font-size:11px;color:#cbd5e1;margin:3px 0 6px;">梦主：${this.escape(f.author || '未知')} ｜ ${this.formatTime(f.time)}</div>
+            ${f.wakeRipple ? `<div style="font-size:11.5px;line-height:1.55;color:#e2e8f0;">${this.escape(f.wakeRipple)}</div>` : ''}
+            ${f.lootItem ? `<div style="margin-top:6px;font-size:11px;color:#fde68a;display:flex;align-items:center;gap:5px">${StarIcons.dreamMotifSvg(f.lootItem.icon, 13)}<span>掉落奇物：${this.escape(f.lootItem.name)}</span></div>` : ''}
           </div>
         `).join('');
-    this.openModal(`${bookSvg}<span>梦境残响手册</span>`, html);
+      }
+      if (tab === 'pocket') {
+        if (!pocket.length) return '<div class="empty-state">梦境行囊空空如也。完成一次「三幕入梦」即可掉落可跨梦复用的奇物道具</div>';
+        return pocket.map((it, idx) => `
+          <div class="glass-card" style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <span style="color:#fde68a;margin-top:2px;">${StarIcons.dreamMotifSvg(it.icon, 17)}</span>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#fef3c7;">${this.escape(it.name)}</div>
+                <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">出自：${this.escape(it.originChar || '未知')}《${this.escape(it.originDream || '')}》</div>
+                <div style="font-size:11px;color:#a5b4fc;margin-top:2px;">入梦特效：${this.escape(it.effectHint || '')}</div>
+              </div>
+            </div>
+            <button type="button" class="pill-btn pocket-bp-btn" data-pidx="${idx}" style="flex-shrink:0;font-size:11px;padding:4px 9px;">存背包</button>
+          </div>
+        `).join('');
+      }
+      return merged.length === 0
+        ? '<div class="empty-state">尚未归档梦境手账。点击下方「弯月」即可在电路枝头凝结今夜的潜意识梦核</div>'
+        : merged.map(w => `
+            <div class="glass-card" style="margin-bottom:8px">
+              <div class="item-head"><strong style="color:var(--gold)">✦ ${this.escape(w.title)}${w.author ? ' · ' + this.escape(w.author) : ''}</strong><span>${this.formatTime(w.time)}</span></div>
+              <div style="font-size:12.5px;line-height:1.6">${this.escape(w.content)}</div>
+              ${w.wakeRipple ? `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(167,139,250,0.1);font-size:11.5px;line-height:1.5;color:#e2e8f0"><strong>清晨醒后余韵：</strong>${this.escape(w.wakeRipple)}</div>` : ''}
+              ${w.keepsake && w.keepsake.name ? `<div style="margin-top:5px;font-size:11px;color:#fde68a;display:flex;align-items:center;gap:5px">${StarIcons.dreamMotifSvg(w.keepsake.icon, 13)}<span>凝结奇物：${this.escape(w.keepsake.name)}</span></div>` : ''}
+            </div>
+          `).join('');
+    };
+
+    const html = `
+      <div style="display:flex;gap:6px;margin-bottom:10px;" id="dream-archive-tabs">
+        <button type="button" class="pill-btn ${initialTab === 'logs' ? 'primary' : ''}" data-atab="logs" style="flex:1;justify-content:center;font-size:11.5px;">梦录归档 (${merged.length})</button>
+        <button type="button" class="pill-btn ${initialTab === 'tickets' ? 'primary' : ''}" data-atab="tickets" style="flex:1;justify-content:center;font-size:11.5px;">电影票根 (${films.length})</button>
+        <button type="button" class="pill-btn ${initialTab === 'pocket' ? 'primary' : ''}" data-atab="pocket" style="flex:1;justify-content:center;font-size:11.5px;">梦境行囊 (${pocket.length})</button>
+      </div>
+      <div id="dream-archive-body">${renderTabBody(initialTab)}</div>
+    `;
+    this.openModal(`${bookSvg}<span>潜意识梦录 · 剧目与行囊</span>`, html, (body) => {
+      const bindPocketBtns = () => {
+        body.querySelectorAll('.pocket-bp-btn').forEach(btn => {
+          btn.onclick = async () => {
+            const it = pocket[Number(btn.dataset.pidx)];
+            if (!it) return;
+            try {
+              const saved = await this.callHostRpc('STAR_ISLE_DREAM_SAVE_BACKPACK', { lootItem: it }, 12000);
+              SoundFX.play('chime');
+              this.toast(`已将「${(saved && saved.name) || it.name}」存入小手机背包`);
+            } catch (err) {
+              this.toast((err && err.message) || '存入背包失败');
+            }
+          };
+        });
+      };
+      bindPocketBtns();
+      body.querySelectorAll('#dream-archive-tabs button').forEach(btn => {
+        btn.onclick = () => {
+          const tab = btn.dataset.atab;
+          body.querySelectorAll('#dream-archive-tabs button').forEach(b => b.classList.remove('primary'));
+          btn.classList.add('primary');
+          body.querySelector('#dream-archive-body').innerHTML = renderTabBody(tab);
+          bindPocketBtns();
+        };
+      });
+    });
   },
 
   async waterTree() {
-    if (this.state.dew < 1) {
-      return this.toast('💧 星露不足！去【🌊 星海】投瓶或回应瓶子即可获得星露');
-    }
-    this.state.dew -= 1;
-    this.state.treeExp += 2;
-    await this.saveState();
-    SoundFX.play('drop');
-    this.triggerTreeSway();
+    const scopeId = this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__';
+    const activeDreams = this.charms
+      .filter(c => c && !c.archived && (c.ownerScopeId || '__milvus_user__') === scopeId)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-    // 45% 几率凝结一颗新的梦境果
-    if (Math.random() < 0.45 || this.charms.filter(c => c.type === 'fruit').length === 0) {
-      await this.spawnDreamFruit();
-      this.toast('💧 浇灌成功！枝头凝结出了一颗发光的【🔮 梦境果】');
-    } else {
-      this.toast('💧 梦境树吸收了星露，灵气 +2');
-    }
-    this.renderTree();
-    this.updateBadges();
+    const html = `
+      <div class="glass-card" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#fde68a;">星露浇灌梦树</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">当前星露：${this.state.dew || 0} ｜ 消耗 1 点星露，回路灵气 +2</div>
+        </div>
+        <button type="button" class="pill-btn primary" id="btn-do-water-dew" style="flex-shrink:0;">浇灌 (+2灵气)</button>
+      </div>
+      <div class="glass-card">
+        <div style="font-size:13px;font-weight:700;color:#fef3c7;margin-bottom:4px;">双梦嫁接回路（Dream Grafting）</div>
+        <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">任意勾选树上 2 颗梦核，碰撞融合为一颗【金色异梦结晶】并掉落稀有跨梦奇物。</div>
+        ${activeDreams.length < 2
+          ? '<div class="empty-state" style="padding:14px 8px;">当前枝头活跃梦核不足 2 颗，请先点击底部「弯月」凝梦或「画笔」种下你的梦</div>'
+          : `<div id="graft-dream-list" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;margin-bottom:10px;">
+               ${activeDreams.map(d => `
+                 <button type="button" class="dive-choice-btn graft-pick-btn" data-did="${this.escape(d.id)}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;">
+                   <span style="display:flex;align-items:center;gap:6px;min-width:0;">
+                     <span style="width:8px;height:8px;border-radius:50%;background:${d.moodColor || '#a78bfa'};flex-shrink:0;"></span>
+                     <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escape(d.title || '未名梦')} · ${this.escape(d.author || '')}</span>
+                   </span>
+                   <span class="graft-mark" style="font-size:10px;color:#fde68a;"></span>
+                 </button>
+               `).join('')}
+             </div>
+             <button type="button" class="dive-launch-btn" id="btn-run-dream-graft" disabled style="opacity:0.5;">
+               ${StarIcons.svg('sparkle', 13)}<span>启动回路嫁接（已选 0/2）</span>
+             </button>`}
+      </div>
+    `;
+    this.openModal(`${StarIcons.svg('sparkle', 15)}<span>浇灌灵气与双梦嫁接</span>`, html, (body) => {
+      const waterBtn = body.querySelector('#btn-do-water-dew');
+      if (waterBtn) {
+        waterBtn.onclick = async () => {
+          if ((this.state.dew || 0) < 1) {
+            return this.toast('星露不足，去「星海」投瓶或回应漂流瓶即可获得星露');
+          }
+          this.state.dew -= 1;
+          this.state.treeExp = (this.state.treeExp || 0) + 2;
+          await this.saveState();
+          SoundFX.play('drop');
+          this.triggerTreeSway();
+          this.renderTree();
+          this.updateBadges();
+          this.closeModal();
+          this.toast('梦境树吸收了星露，回路灵气 +2');
+        };
+      }
+
+      const selectedIds = [];
+      const graftBtn = body.querySelector('#btn-run-dream-graft');
+      body.querySelectorAll('.graft-pick-btn').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.did;
+          const idx = selectedIds.indexOf(id);
+          if (idx >= 0) {
+            selectedIds.splice(idx, 1);
+            btn.style.borderColor = '';
+            btn.style.background = '';
+            btn.querySelector('.graft-mark').textContent = '';
+          } else {
+            if (selectedIds.length >= 2) {
+              return this.toast('每次最多勾选 2 颗梦核进行嫁接');
+            }
+            selectedIds.push(id);
+            btn.style.borderColor = '#fde047';
+            btn.style.background = 'rgba(253,224,71,0.14)';
+            btn.querySelector('.graft-mark').textContent = selectedIds.length === 1 ? '梦核 A' : '梦核 B';
+          }
+          if (graftBtn) {
+            const ready = selectedIds.length === 2;
+            graftBtn.disabled = !ready;
+            graftBtn.style.opacity = ready ? '1' : '0.5';
+            graftBtn.innerHTML = `${StarIcons.svg('sparkle', 13)}<span>启动回路嫁接（已选 ${selectedIds.length}/2）</span>`;
+          }
+        };
+      });
+
+      if (graftBtn) {
+        graftBtn.onclick = async () => {
+          if (selectedIds.length !== 2) return;
+          const dreamA = activeDreams.find(d => d.id === selectedIds[0]);
+          const dreamB = activeDreams.find(d => d.id === selectedIds[1]);
+          if (!dreamA || !dreamB) return;
+          graftBtn.disabled = true;
+          graftBtn.innerHTML = `${StarIcons.svg('sparkle', 13)}<span>电路主干共振嫁接中...</span>`;
+          try {
+            const res = await this.callHostRpc('STAR_ISLE_DREAM_FUSE', {
+              dreamA,
+              dreamB,
+              ownerScopeId: scopeId
+            }, 55000);
+            const fused = res && res.dream;
+            if (!fused) throw new Error('未返回融合梦核');
+            fused.slotIndex = this.pickNextDreamSlotIndex();
+            await db.put('charms', fused);
+            this.charms.push(fused);
+            if (res.lootItem) {
+              this.state.dreamPocket = Array.isArray(this.state.dreamPocket) ? this.state.dreamPocket : [];
+              this.state.dreamPocket.unshift(res.lootItem);
+              if (this.state.dreamPocket.length > 30) this.state.dreamPocket = this.state.dreamPocket.slice(0, 30);
+            }
+            this.state.treeExp = (this.state.treeExp || 0) + 5;
+            await this.saveState();
+            SoundFX.play('chime');
+            this.triggerTreeSway();
+            this.renderTree();
+            this.updateBadges();
+            this.closeModal();
+            this.toast(`双梦嫁接成功！结出金色异梦「${fused.title}」，并获得稀有奇物「${(res.lootItem && res.lootItem.name) || '异梦残片'}」`);
+          } catch (err) {
+            this.toast((err && err.message) || '双梦嫁接失败，请重试');
+            graftBtn.disabled = false;
+            graftBtn.innerHTML = `${StarIcons.svg('sparkle', 13)}<span>启动回路嫁接（已选 2/2）</span>`;
+          }
+        };
+      }
+    });
   },
 
   async prayOnTree() {
-    if (this.state.star < 3) {
-      return this.toast('✦ 星芒不足 3 点！去【✉️ 邮局】寄信即可获得星芒');
+    const scopeId = this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__';
+    const curPersona = this.getCurrentPersona();
+    const isCharTree = scopeId !== '__milvus_user__';
+    if (this._dreamBloomLoading) {
+      return this.toast('梦树回路正在凝结潜意识萤火，请稍候');
     }
-    this.state.star -= 3;
-    this.state.treeExp += 5;
-    await this.saveState();
+    this._dreamBloomLoading = true;
+    this._dreamRenderToken = (this._dreamRenderToken || 0) + 1;
+    const myToken = this._dreamRenderToken;
+    const btn = document.getElementById('btn-pray-tree');
+    if (btn) btn.style.opacity = '0.55';
     SoundFX.play('chime');
     this.triggerTreeSway();
-
-    // 必结出一颗金色梦境果 + 触发一封来自 OC 的神秘来信
-    await this.spawnDreamFruit(true);
-    const cur = this.getCurrentPersona();
-    const others = this.personas.filter(p => p.id !== cur.id);
-    const sender = others.length > 0 ? others[Math.floor(Math.random() * others.length)] : cur;
-    const fruitPools = this.pools.filter(p => p.category === 'fruit');
-    const lore = fruitPools.length > 0
-      ? fruitPools[Math.floor(Math.random() * fruitPools.length)].content
-      : '昨晚梦境树的枝叶一直在发光，我知道那是你在树下祈愿。';
-
-    const surpriseLetter = {
-      id: 'l_' + Date.now(),
-      fromId: sender.id,
-      fromName: sender.name,
-      toId: cur.id,
-      toName: cur.name,
-      paper: 'paper-gold',
-      content: `致 树下祈愿的 ${cur.name}：\n\n感应到了梦境树的星芒共振，所以我顺着光迹给你寄了这封信。\n\n${lore}\n\n—— ${sender.name}`,
-      image: '',
-      starred: true,
-      read: false,
-      deliverAt: Date.now(),
-      createdAt: Date.now()
-    };
-    await db.put('letters', surpriseLetter);
-    this.letters.unshift(surpriseLetter);
-
-    this.renderTree();
-    this.renderPost();
-    this.updateBadges();
-    this.toast('✦ 祈愿达成！结出【🔮 梦境果】并收到一封神秘来信！');
+    this.toast(isCharTree ? `正在潜入${curPersona.name}的私人潜意识脉络...` : '正在感应潜意识脉络，凝结今夜梦核...');
+    try {
+      const userSeeds = this.charms
+        .filter(c => c && (c.dreamType === 'user_seed' || c.type === 'charm') && (c.ownerScopeId || '__milvus_user__') === '__milvus_user__')
+        .slice(-5);
+      const newDreams = isCharTree
+        ? await this.callHostRpc('STAR_ISLE_DREAM_CHAR_TREE', {
+            charId: curPersona.rawId || curPersona.id,
+            count: 4,
+            userSeedsPool: userSeeds
+          }, 65000)
+        : await this.callHostRpc('STAR_ISLE_DREAM_BLOOM', {
+            count: 5,
+            userSeeds: userSeeds.slice(-3)
+          }, 65000);
+      if (!Array.isArray(newDreams) || newDreams.length === 0) {
+        throw new Error('本次凝梦未感应到新的梦境信号');
+      }
+      // 落库并分配不重叠的 12 黄金焊盘槽位
+      for (const d of newDreams) {
+        d.ownerScopeId = scopeId;
+        d.slotIndex = this.pickNextDreamSlotIndex();
+        await db.put('charms', d);
+        this.charms.push(d);
+      }
+      // 活跃梦核超过 9 颗时，将较早的梦核温和沉入梦境手账归档（零数据丢失）
+      const activeList = this.charms
+        .filter(c => c && !c.archived && (c.ownerScopeId || '__milvus_user__') === scopeId)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (activeList.length > 9) {
+        for (const old of activeList.slice(9)) {
+          old.archived = true;
+          await db.put('charms', old);
+        }
+      }
+      this.state.treeExp = (this.state.treeExp || 0) + 4;
+      await this.saveState();
+      if (this._dreamRenderToken === myToken && (this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__') === scopeId) {
+        this.renderTree();
+        this.updateBadges();
+        const linkedCount = newDreams.filter(d => d.linkedFromUserSeed).length;
+        const sharedCount = newDreams.filter(d => d.dreamType === 'shared_dream').length;
+        if (isCharTree) {
+          this.toast(linkedCount > 0
+            ? `${curPersona.name}的潜意识树点亮 ${newDreams.length} 颗私密梦（其中 1 颗被你的梦境种子传染！）`
+            : `${curPersona.name}的潜意识树点亮了 ${newDreams.length} 颗私密梦境`);
+        } else {
+          this.toast(sharedCount > 0
+            ? `凝梦完成！枝头点亮 ${newDreams.length} 颗梦核（含 ${sharedCount} 颗稀有共梦）`
+            : `凝梦完成！电路枝头点亮了 ${newDreams.length} 颗潜意识梦核`);
+        }
+      }
+    } catch (err) {
+      this.toast((err && err.message) || '凝梦失败，请检查模型 API 配置');
+    } finally {
+      this._dreamBloomLoading = false;
+      if (btn) btn.style.opacity = '';
+    }
   },
 
   async spawnDreamFruit(isGold = false) {
-    const fruitPools = this.pools.filter(p => p.category === 'fruit');
-    const pick = fruitPools.length > 0
-      ? fruitPools[Math.floor(Math.random() * fruitPools.length)].content
-      : '【梦境残响】在星海相逢的人，连呼吸的频率都会在梦里慢慢同步。';
-    const fruit = {
-      id: 'c_' + Date.now() + Math.floor(Math.random()*100),
-      type: 'fruit',
-      title: isGold ? '星穹金梦果' : '微光梦境果',
-      content: pick,
-      author: this.state.treeName,
-      x: 24 + Math.floor(Math.random() * 52),
-      y: 22 + Math.floor(Math.random() * 44),
-      createdAt: Date.now()
-    };
-    await db.put('charms', fruit);
-    this.charms.push(fruit);
+    return this.prayOnTree();
   },
 
   async hangOnTree(title, content, author) {
+    const scopeId = this.getActiveScopeId ? this.getActiveScopeId() : '__milvus_user__';
     const charm = {
       id: 'c_' + Date.now(),
+      ownerScopeId: scopeId,
       type: 'charm',
-      title: title || '星海心愿牌',
+      dreamType: 'user_seed',
+      title: title || '梦境种子',
       content,
       author: author || this.getCurrentPersona().name,
-      x: 22 + Math.floor(Math.random() * 56),
-      y: 25 + Math.floor(Math.random() * 45),
+      moodColor: '#93c5fd',
+      motifs: [],
+      interventions: [],
+      archived: false,
+      slotIndex: this.pickNextDreamSlotIndex(),
       createdAt: Date.now()
     };
     await db.put('charms', charm);
     this.charms.push(charm);
     SoundFX.play('chime');
     this.renderTree();
-    this.toast('🏮 已挂上梦境树枝头！');
+    this.toast('梦境种子已挂上梦树枝头');
   },
 
   /* =====================================================================
@@ -5790,8 +7813,15 @@ const App = {
       this.toast(SoundFX.enabled ? '🔔 星海音效已开启' : '🔕 星海音效已静音');
     };
 
-    // Tab 1: 星海事件
-    document.getElementById('btn-throw-modal').onclick = () => this.openThrowBottleModal();
+    // Tab 1: 星海事件（名士视角点击「投瓶」查看/单次API生成该名士近期 5~7 封投瓶并持久化；本尊视角直接写瓶投海）
+    document.getElementById('btn-throw-modal').onclick = () => {
+      const cur = this.getCurrentPersona();
+      if (this.getPersonaType(cur) === 'char') {
+        this.openCharThrownBottlesFlow(false);
+      } else {
+        this.openThrowBottleModal();
+      }
+    };
     document.getElementById('btn-fish-bottle').onclick = () => this.fishRandomBottle();
     document.getElementById('btn-refresh-sea').onclick = async () => {
       SoundFX.play('drop');
@@ -5831,6 +7861,8 @@ const App = {
       };
     });
     document.getElementById('btn-compose-letter').onclick = () => this.openComposeLetterModal();
+    const fetchWaveBtn = document.getElementById('btn-fetch-inbox-wave');
+    if (fetchWaveBtn) fetchWaveBtn.onclick = () => this.fetchPostWaveForCurrentView();
 
     // Tab 3: 梦境树事件 (含图2胶囊发光高亮切换)
     const setDreamPillActive = (btnEl) => {
@@ -5963,9 +7995,8 @@ App.callHostRpc = function (type, payload) {
   });
 };
 
-App.applyHostIdentities = function (identities) {
+App._mergeHostIdentitiesIntoPersonas = function (identities) {
   if (!identities || typeof identities !== 'object') return;
-  this.hostIdentities = identities;
   const localOnly = (this.personas || []).filter(p => p && !p.isHostUser && !p.isHostChar);
   const merged = [];
   if (identities.userPersona) merged.push(identities.userPersona);
@@ -5976,21 +8007,34 @@ App.applyHostIdentities = function (identities) {
     if (!merged.some(m => m.id === p.id)) merged.push(p);
   });
   this.personas = merged;
-  // 若当前仍为默认旅人或不在列表中，自动切换为「设置 · 身份配置库」本尊身份
-  const curExists = this.personas.some(p => p.id === this.state.currentPersonaId);
-  if (identities.userPersona && (!curExists || this.state.currentPersonaId === 'p_traveler')) {
-    this.state.currentPersonaId = identities.userPersona.id;
-    this.saveState();
-  }
-  this.renderAll();
-  // 若海域尚无名士漂流瓶，后台静默预热 1 只活人感名士瓶，保证开屏即见星海来客
-  const hasCharInSea = this.getSeaFloatingBottles().some(b => b.authorType === 'char');
-  if (!hasCharInSea && Array.isArray(identities.characters) && identities.characters.length > 0) {
-    setTimeout(() => { this.spawnHostCharBottle().catch(() => {}); }, 700);
+  if (this.state) {
+    const curExists = this.personas.some(p => p.id === this.state.currentPersonaId);
+    if (identities.userPersona && (!curExists || this.state.currentPersonaId === 'p_traveler')) {
+      this.state.currentPersonaId = identities.userPersona.id;
+      this.saveState();
+    }
   }
 };
 
+App.applyHostIdentities = function (identities) {
+  if (!identities || typeof identities !== 'object') return;
+  this.hostIdentities = identities;
+  this._mergeHostIdentitiesIntoPersonas(identities);
+  if (this.state) this.renderAll();
+};
+
 App.openPersonaDropdown = function () {
+  // 若在宿主内且尚未拿到本尊/传讯名士列表，打开菜单时主动向宿主实时拉取一次
+  const hasHostInList = (this.personas || []).some(p => p && (p.isHostUser || p.isHostChar));
+  if (!hasHostInList && window.parent && window.parent !== window) {
+    this.callHostRpc('STAR_ISLE_SYNC_IDENTITIES').then((ids) => {
+      if (ids) {
+        this.applyHostIdentities(ids);
+        const m = document.getElementById('persona-dd-mask');
+        if (m && m.classList.contains('open')) this.openPersonaDropdown();
+      }
+    }).catch(() => {});
+  }
   let mask = document.getElementById('persona-dd-mask');
   if (!mask) {
     mask = document.createElement('div');
@@ -6041,6 +8085,7 @@ App.openPersonaDropdown = function () {
       const target = this.personas.find(x => x.id === pid);
       if (target) {
         this.state.currentPersonaId = target.id;
+        this._seaWaveIds = null;
         this.saveState();
         SoundFX.play('click');
         this.renderAll();

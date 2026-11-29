@@ -147,7 +147,7 @@
       try {
         var fname = file.name || "";
         var isGlb = /\.(glb|vrm)$/i.test(fname);
-        var isAnimImg = /\.(gif|webp)$/i.test(fname);
+        var isAnimImg = /\.(gif|webp|png|jpg|jpeg)$/i.test(fname);
         var rec = (isGlb && typeof importer.importGlbFile === "function")
           ? await importer.importGlbFile(file, function (stage) { setImportStatus(stage); })
           : (isAnimImg && typeof importer.importAnimatedImage === "function")
@@ -370,7 +370,37 @@
                         ? h(MiniCottonPreview, { snapshot: pet.snapshot })
                         : h("div", { style: { width: "86px", height: "110px", borderRadius: "10px", background: "#EEF2F6", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", color: "#64748B", fontWeight: 700 } }, badge.text),
                     h("div", { style: { fontSize: "12.5px", fontWeight: 700, color: "#1F2937", maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, pet.name),
-                    h("div", { style: { fontSize: "10.5px", color: isActive ? "#1E5F50" : "#888", fontWeight: isActive ? 700 : 400 } }, isActive ? "当前陪伴中" : "点击设为桌宠")
+                    h("div", { style: { fontSize: "10.5px", color: isActive ? "#1E5F50" : "#888", fontWeight: isActive ? 700 : 400 } }, isActive ? "当前陪伴中" : "点击设为桌宠"),
+                    (pet.type === "spine" || pet.type === "frames") &&
+                      h("button", {
+                        type: "button",
+                        onClick: function (ev) {
+                          ev.stopPropagation();
+                          if (global.SpineRigMapper && typeof global.SpineRigMapper.open === "function") {
+                            global.SpineRigMapper.open(pet, {
+                              onSaved: function (updatedPet) {
+                                setPets(function (prev) {
+                                  return prev.map(function (x) { return String(x.id) === String(updatedPet.id) ? updatedPet : x; });
+                                });
+                                if (isActive && global.HomeDollPetEngine && typeof global.HomeDollPetEngine.reloadActivePet === "function") {
+                                  try { global.HomeDollPetEngine.reloadActivePet(); } catch (_) {}
+                                }
+                              }
+                            });
+                          }
+                        },
+                        style: {
+                          marginTop: "2px",
+                          padding: "3px 9px",
+                          borderRadius: "999px",
+                          border: (pet.meta && (pet.meta.spinePenMap || (pet.meta.spineRigMap && !pet.meta.spineRigMap.autoGuessed))) ? "1px solid #0D9488" : "1px solid #D97706",
+                          background: (pet.meta && (pet.meta.spinePenMap || (pet.meta.spineRigMap && !pet.meta.spineRigMap.autoGuessed))) ? "#CCFBF1" : "#FEF3C7",
+                          color: (pet.meta && (pet.meta.spinePenMap || (pet.meta.spineRigMap && !pet.meta.spineRigMap.autoGuessed))) ? "#0F766E" : "#B45309",
+                          fontSize: "10px",
+                          fontWeight: 700,
+                          cursor: "pointer"
+                        }
+                      }, (pet.meta && (pet.meta.spinePenMap || (pet.meta.spineRigMap && !pet.meta.spineRigMap.autoGuessed))) ? "已精修·编辑" : "钢笔精修")
                   );
                 })
               )
@@ -527,9 +557,9 @@
           h(
             "div",
             { style: { background: "#FFFFFF", borderRadius: "16px", padding: "14px 16px", boxShadow: "0 2px 10px rgba(0,0,0,0.04)", display: "flex", flexDirection: "column", gap: "8px" } },
-            h("div", { style: { fontSize: "14px", fontWeight: 700, color: "#1F2937" } }, "导入外部模型（Live2D / Spine / Shimeji / 3D GLB & VRM）"),
-            h("div", { style: { fontSize: "12px", color: "#6B7280", lineHeight: 1.5 } }, "支持 Live2D、Spine（3.8~4.3）、Java Shimeji、Python 序列帧 .zip、透明 .gif/.webp，以及 Nomad .glb 与 MateEngine/VRoid .vrm 3D 模型。"),
-            h("input", { ref: fileInputRef, type: "file", accept: ".zip,application/zip,.gif,.webp,image/gif,image/webp,.glb,.vrm,model/gltf-binary", onChange: handleZipSelected, style: { display: "none" } }),
+            h("div", { style: { fontSize: "14px", fontWeight: 700, color: "#1F2937" } }, "导入外部模型或单张立绘（PNG / Live2D / Spine / VRM）"),
+            h("div", { style: { fontSize: "12px", color: "#6B7280", lineHeight: 1.5 } }, "支持直接上传单张透明 .png / .jpg 立绘（上传后点「钢笔精修」即可变身眨眼/说话/九轴面捕活人桌宠），也支持 Live2D、Spine（3.8~4.3）、Shimeji .zip、.gif/.webp 与 3D .vrm/.glb。"),
+            h("input", { ref: fileInputRef, type: "file", accept: ".png,.jpg,.jpeg,image/png,image/jpeg,.zip,application/zip,.gif,.webp,image/gif,image/webp,.glb,.vrm,model/gltf-binary", onChange: handleZipSelected, style: { display: "none" } }),
             h("button", {
               type: "button",
               disabled: importing,
@@ -545,7 +575,7 @@
                 fontWeight: 700,
                 cursor: importing ? "wait" : "pointer"
               }
-            }, importing ? "正在解析与导入模型…" : "选择本地 .zip / .vrm / .glb / .gif 上传"),
+            }, importing ? "正在解析与导入模型…" : "选择本地 .png 立绘 / .zip / .vrm / .glb / .gif 上传"),
             importStatus && h("div", { style: { fontSize: "11.5px", color: "#1E5F50", background: "#F0FDF9", padding: "7px 10px", borderRadius: "10px", lineHeight: 1.45 } }, importStatus)
           )
       )

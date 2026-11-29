@@ -158,16 +158,19 @@
     var out = [];
     for (var i = 0; i < rawList.length; i++) {
       var c = rawList[i];
-      if (!c || c.isGroup || c.type === "group") continue;
+      if (!c || typeof c !== "object" || c.isGroup || c.type === "group") continue;
       var cid = c.id;
       if (cid === undefined || cid === null || cid === "") continue;
       var cidStr = String(cid);
+      // 过滤非角色的系统配置键（如 avatar / config / setting 等，杜绝出现“名士tar”等幽灵条目）
+      if (/avatar|config|setting|cache|meta/i.test(cidStr)) continue;
       if (seen[cidStr]) continue;
-      seen[cidStr] = true;
 
       var pf = c.profile || {};
       var extra = charSettings[cidStr] || {};
-      var name = String(c.name || pf.name || extra.name || ("名士" + cidStr.slice(-3))).trim();
+      var name = String(c.name || pf.name || extra.name || "").trim();
+      if (!name) continue;
+      seen[cidStr] = true;
       var rawAv = extra.avatar || c.avatar || pf.avatar || "";
       var resolvedAv = await resolveAvatarForIframe(rawAv);
 
@@ -463,13 +466,266 @@
     };
   }
 
+  /**
+   * 单次 API 调用一口气生成整波 5~7 只漂流瓶（传讯名士活人感瓶 + 贴合世界书的东汉/世界观 NPC 瓶）
+   * 仅消耗 1 次 LLM 请求，杜绝多次并发与出戏泛化语料！
+   */
+  async function generateSeaWaveBatch(opts) {
+    if (_genBusy) throw new Error("星潮正在凝聚中，请稍候");
+    _genBusy = true;
+    try {
+      var o = opts || {};
+      var totalCount = Math.max(5, Math.min(7, Number(o.count) || (5 + Math.floor(Math.random() * 3))));
+      var viewerCharId = o.viewerCharId ? String(o.viewerCharId).replace(/^char_/, "") : "";
+      var excludeStr = viewerCharId || (o.excludeCharId ? String(o.excludeCharId).replace(/^char_/, "") : "");
+      var user = readActiveUserPersonaSync();
+      var allChars = await readAllMessengerCharacters();
+      var viewerChar = viewerCharId
+        ? allChars.find(function (c) { return c.charIdStr === viewerCharId; }) || null
+        : null;
+      var charPool = excludeStr
+        ? allChars.filter(function (c) { return c.charIdStr !== excludeStr; })
+        : allChars;
+
+      // 挑选 2~3 位不同传讯名士（若名士总数不足则全选），其余名额由贴合世界书的 NPC 补齐至 5~7 只
+      var wantCharCount = Math.min(charPool.length, totalCount >= 6 ? 3 : 2);
+      var shuffledChars = charPool.slice().sort(function () { return Math.random() - 0.5; });
+      var chosenChars = shuffledChars.slice(0, wantCharCount);
+      var npcCount = Math.max(1, totalCount - chosenChars.length);
+
+      var worldBook = await readEnabledWorldBook(1500);
+      var charBlocks = [];
+      for (var i = 0; i < chosenChars.length; i++) {
+        var ch = chosenChars[i];
+        var slice = pickLifeSlice();
+        var caps = await readCompanionCapsules(ch.charIdStr, 460);
+        var recent = await readRecentChatTranscript(ch.charId, ch.name, user.name);
+        charBlocks.push(
+          "【名士 #" + (i + 1) + "】charId=\"" + ch.charIdStr + "\" | 姓名：" + ch.name + "\n" +
+          buildCharProfileLines(ch) +
+          (caps ? "\n- 伴侣记忆胶囊：\n" + caps : "") +
+          (recent ? "\n- 近期与" + user.name + "传讯：\n" + recent.slice(-460) : "") +
+          "\n- " + slice.guide
+        );
+      }
+
+      var sysPrompt = "";
+      if (viewerChar) {
+        // 名士视角专属：围绕世界书 + 当前扮演名士的 6 维自身配置生成海域漂流瓶，并附带该名士对每只瓶子的真实处置态度！
+        sysPrompt =
+          "你是「星屿」星海生成器。当前视角是【" + viewerChar.name + "】独自在星海边打捞漂流瓶。\n" +
+          "【当前打捞者（" + viewerChar.name + "）的 6 维角色配置】\n" + buildCharProfileLines(viewerChar) + "\n" +
+          (worldBook ? "\n【当前开启的世界书】\n" + worldBook + "\n" : "\n【默认世界观】东汉末年（洛阳、广陵、江东、建业、绣衣楼与乱世市井）。\n") +
+          "\n请**一次性**生成共 " + totalCount + " 只漂流瓶，内容必须高度贴合世界书以及【" + viewerChar.name + "】所处圈子、身份、经历或会引起TA触动/吐槽/共鸣的人与事：\n" +
+          (chosenChars.length > 0
+            ? "1) 其中 " + chosenChars.length + " 只来自传讯里的其他名士：\n" + charBlocks.join("\n\n") + "\n\n"
+            : "") +
+          "2) 其余 " + npcCount + " 只来自符合世界书的东汉/世界观 NPC（如与" + viewerChar.name + "背景相关的同僚、百姓、故人、密探、书生、船夫等，严禁现代科幻或蓝玫瑰等出戏语料）。\n" +
+          "3) **关键要求**：针对每一只漂流瓶，都要严格按照【" + viewerChar.name + "】的 MBTI、星座、语言风格与性格特点，给出TA看到这只瓶子后的**真实态度与处置方式**（比如：提笔回复、随手扔回海里、默默收进袖中、冷笑销毁、借酒浇愁等，务必多样化且极富活人感！）。\n\n" +
+          "【输出格式】仅输出严格 JSON（不要 markdown 代码块，不要多余解释）：\n" +
+          '{"bottles":[{"authorType":"char|npc","charId":"若为其他名士填对应charId否则空串","authorName":"名士真名或世界观NPC身份","mood":"cyan|violet|gold|rose","style":"glass|star|scroll","content":"35~100字第一人称漂流瓶内容","viewerAction":"4~8字处置动作如：提笔回复/随手扔回海里/默默珍藏/冷笑烧毁/叹气放走","viewerThought":"20~65字，用' + viewerChar.name + '的真实口吻写下看到此瓶时的内心吐槽、神态或想法","viewerReply":"仅当viewerAction为回复类时写20~55字回信，否则留空串"}]}';
+      } else {
+        sysPrompt =
+          "你是「星屿」星海漂流瓶生成器。请**一次性**生成共 " + totalCount + " 只活人感极强的漂流瓶，严格分为两部分：\n" +
+          (chosenChars.length > 0
+            ? "1) **" + chosenChars.length + " 只传讯名士漂流瓶**（严格对应下方每位名士，100% 贴合其性格、口癖、背景与指定选题，允许写他们自己的私事与苦恼，不要全围绕用户）：\n" + charBlocks.join("\n\n") + "\n\n"
+            : "") +
+          "2) **" + npcCount + " 只世界观 NPC 漂流瓶**：必须 100% 贴合下方【开启的世界书】时代背景与风土人情（若世界书为东汉末年/代号鸢，则应为洛阳书生、广陵绣衣密探、江东船夫、江南茶娘、太学学子、边塞戍卒、市井货郎等活生生的东汉人士的真实日常、吐槽、私事或心愿；严禁出现现代科幻、蓝玫瑰、星际漫游等出戏内容！）。\n" +
+          (worldBook ? "\n【当前开启的世界书】\n" + worldBook + "\n" : "\n【默认世界观】东汉末年（洛阳、广陵、江东、建业、绣衣楼、市井风物与乱世日常）。\n") +
+          "\n【输出格式】仅输出严格 JSON（不要 markdown 代码块，不要多余解释）：\n" +
+          '{"bottles":[{"authorType":"char|npc","charId":"若为名士填对应charId否则空串","authorName":"名士真名或符合世界观的NPC雅号/身份","mood":"cyan|violet|gold|rose","style":"glass|star|scroll","content":"35~105字第一人称活人感随笔，不要加【】前缀或旁白"}]}';
+      }
+
+      var rawReply = await callLlm([
+        { role: "system", content: sysPrompt },
+        { role: "user", content: "请一次性生成这 " + totalCount + " 只漂流瓶的 JSON。" }
+      ], o);
+
+      var parsed = parseJsonBlock(rawReply);
+      var arr = parsed && Array.isArray(parsed.bottles) ? parsed.bottles : (Array.isArray(parsed) ? parsed : []);
+      if (arr.length === 0) throw new Error("批量漂流瓶返回为空");
+
+      var validMoods = { cyan: 1, violet: 1, gold: 1, rose: 1 };
+      var validStyles = { glass: 1, star: 1, scroll: 1 };
+      var now = Date.now();
+      var ownerScopeId = viewerChar ? viewerChar.id : "__milvus_user__";
+      var out = [];
+
+      for (var k = 0; k < arr.length; k++) {
+        var it = arr[k];
+        if (!it || !String(it.content || "").trim()) continue;
+        var text = String(it.content).replace(/^【[^】]+】\s*/, "").trim().slice(0, 150);
+        if (!text) continue;
+
+        var matchedChar = null;
+        if (it.authorType === "char" || it.charId) {
+          var cidClean = String(it.charId || "").replace(/^char_/, "");
+          matchedChar = chosenChars.find(function (c) {
+            return (cidClean && c.charIdStr === cidClean) || (it.authorName && c.name === String(it.authorName).trim());
+          }) || null;
+        }
+
+        var isChar = Boolean(matchedChar);
+        var mood = validMoods[it.mood] ? it.mood : (["cyan", "violet", "gold", "rose"][k % 4]);
+        var style = validStyles[it.style] ? it.style : (["glass", "star", "scroll"][k % 3]);
+
+        var viewerReaction = null;
+        var initEchoes = [];
+        if (viewerChar && (it.viewerAction || it.viewerThought)) {
+          var vReply = String(it.viewerReply || "").trim();
+          viewerReaction = {
+            viewerId: viewerChar.id,
+            viewerName: viewerChar.name,
+            action: String(it.viewerAction || "驻足一瞥").trim().slice(0, 14),
+            thought: String(it.viewerThought || "").trim().slice(0, 110),
+            reply: vReply.slice(0, 100)
+          };
+          if (vReply) {
+            initEchoes.push({
+              author: viewerChar.name,
+              authorId: viewerChar.id,
+              authorType: "char",
+              text: vReply,
+              time: now - k * 500
+            });
+          }
+        }
+
+        out.push({
+          id: (isChar ? "b_char_" + matchedChar.charIdStr : "b_npc") + "_" + now + "_" + k,
+          ownerScopeId: ownerScopeId,
+          authorId: isChar ? matchedChar.id : ("p_npc_" + now + "_" + k),
+          authorName: isChar ? matchedChar.name : (String(it.authorName || "广陵过客").trim().slice(0, 14)),
+          authorAvatar: isChar ? matchedChar.avatar : "",
+          authorType: isChar ? "char" : "npc",
+          charId: isChar ? matchedChar.charIdStr : "",
+          style: style,
+          mood: mood,
+          content: text,
+          viewerReaction: viewerReaction,
+          image: "",
+          inSea: true,
+          rethrowCount: 0,
+          starred: false,
+          echoes: initEchoes,
+          createdAt: now - k * 1000
+        });
+      }
+
+      if (out.length === 0) throw new Error("未能解析有效漂流瓶");
+      return out;
+    } finally {
+      _genBusy = false;
+    }
+  }
+
+  /**
+   * 名士视角「投瓶」：单次 API 调用生成该名士近期投出的 5~7 封漂流瓶（随机部分有路人/他名士回声，部分石沉大海）
+   * 若此前用户海域已刷出过该名士的瓶子，会作为已有背景避重并只补足剩余数量。
+   */
+  async function generateCharThrownBottlesBatch(charId, opts) {
+    if (_genBusy) throw new Error("星潮正在凝聚中，请稍候");
+    _genBusy = true;
+    try {
+      var o = opts || {};
+      var cidStr = String(charId || "").replace(/^char_/, "");
+      var ctx = await collectCharSeaContext(cidStr);
+      var allChars = await readAllMessengerCharacters();
+      var otherChars = allChars.filter(function (c) { return c.charIdStr !== cidStr; });
+      var otherNames = otherChars.map(function (c) { return c.name; }).slice(0, 8);
+      var count = Math.max(1, Math.min(7, Number(o.count) || (5 + Math.floor(Math.random() * 3))));
+      var existingSnippets = Array.isArray(o.existingContents) ? o.existingContents.slice(0, 6) : [];
+
+      var sysPrompt =
+        "你是「星屿」星海记录官。现在请你以【" + ctx.char.name + "】的第一人称视角，**一次性**补写TA近期陆续投进星海的 " + count + " 封漂流瓶。\n" +
+        "【" + ctx.char.name + "的 6 维角色配置】\n" + buildCharProfileLines(ctx.char) +
+        (ctx.worldBook ? "\n\n【当前开启的世界书】\n" + ctx.worldBook : "\n\n【默认世界观】东汉末年（洛阳、广陵、江东、建业、绣衣楼与乱世市井）。") +
+        (ctx.capsules ? "\n\n【伴侣记忆胶囊（近期重要回忆，可偶有呼应但绝不要每封都围绕用户）】\n" + ctx.capsules : "") +
+        (ctx.recentChat ? "\n\n【近期与" + ctx.user.name + "传讯上下文】\n" + ctx.recentChat.slice(-520) : "") +
+        (existingSnippets.length > 0 ? "\n\n【TA 近期已经投过的瓶子（严禁重复相同主题与措辞）】\n- " + existingSnippets.join("\n- ") : "") +
+        "\n\n【创作要求】\n" +
+        "1. 这 " + count + " 封瓶子跨越最近数日，题材要丰富有活人感：大部分写TA自己的私事、烦恼、微小日常吐槽或匿名心愿，仅少数 1~2 封可含蓄流露对近况/牵挂的余韵。\n" +
+        "2. **真实随机回声**：这 " + count + " 封中，大约一半随机收到 1 条回声（回复者可以是符合世界书的东汉路人，偶尔也可以是传讯里的其他名士" + (otherNames.length ? "如：" + otherNames.join("、") : "") + "），另一半保持无人回复（echoes 为空数组 `[]`），体现漂流瓶落海后的真实随机性。\n" +
+        "3. 严禁出现现代科幻、蓝玫瑰等出戏内容。\n\n" +
+        "【输出格式】仅输出严格 JSON（不要 markdown 代码块，不要多余解释）：\n" +
+        '{"bottles":[{"mood":"cyan|violet|gold|rose","style":"glass|star|scroll","daysAgo":0,"content":"35~105字第一人称随笔","echoes":[{"author":"回复者名字或东汉NPC身份","authorType":"char|npc","text":"20~60字回声"}]}]}';
+
+      var rawReply = await callLlm([
+        { role: "system", content: sysPrompt },
+        { role: "user", content: "请一次性生成【" + ctx.char.name + "】近期投出的 " + count + " 封漂流瓶 JSON。" }
+      ], o);
+
+      var parsed = parseJsonBlock(rawReply);
+      var arr = parsed && Array.isArray(parsed.bottles) ? parsed.bottles : (Array.isArray(parsed) ? parsed : []);
+      if (arr.length === 0) throw new Error("名士近期投瓶返回为空");
+
+      var validMoods = { cyan: 1, violet: 1, gold: 1, rose: 1 };
+      var validStyles = { glass: 1, star: 1, scroll: 1 };
+      var now = Date.now();
+      var out = [];
+
+      for (var k = 0; k < arr.length; k++) {
+        var it = arr[k];
+        if (!it || !String(it.content || "").trim()) continue;
+        var text = String(it.content).replace(/^【[^】]+】\s*/, "").trim().slice(0, 150);
+        if (!text) continue;
+        var daysAgo = Math.max(0, Math.min(14, Number(it.daysAgo) || k));
+        var createdAt = now - daysAgo * 86400000 - k * 3600000;
+
+        var echoes = [];
+        if (Array.isArray(it.echoes)) {
+          for (var j = 0; j < it.echoes.length; j++) {
+            var ec = it.echoes[j];
+            if (!ec || !String(ec.text || "").trim()) continue;
+            var ecAuthor = String(ec.author || "广陵过客").trim().slice(0, 16);
+            var matchedOther = otherChars.find(function (c) { return c.name === ecAuthor; });
+            echoes.push({
+              author: matchedOther ? matchedOther.name : ecAuthor,
+              authorId: matchedOther ? matchedOther.id : ("p_npc_ec_" + k + "_" + j),
+              authorType: matchedOther ? "char" : "npc",
+              text: String(ec.text).trim().slice(0, 110),
+              time: createdAt + 7200000
+            });
+          }
+        }
+
+        out.push({
+          id: "b_cthrow_" + ctx.char.charIdStr + "_" + now + "_" + k,
+          ownerScopeId: ctx.char.id,
+          authorId: ctx.char.id,
+          authorName: ctx.char.name,
+          authorAvatar: ctx.char.avatar,
+          authorType: "char",
+          charId: ctx.char.charIdStr,
+          isCharThrownLog: true,
+          style: validStyles[it.style] ? it.style : (["glass", "star", "scroll"][k % 3]),
+          mood: validMoods[it.mood] ? it.mood : (["cyan", "violet", "gold", "rose"][k % 4]),
+          content: text,
+          image: "",
+          inSea: true,
+          rethrowCount: 0,
+          starred: false,
+          echoes: echoes,
+          createdAt: createdAt
+        });
+      }
+
+      if (out.length === 0) throw new Error("未能解析有效的名士投瓶");
+      return out;
+    } finally {
+      _genBusy = false;
+    }
+  }
+
   global.StarIsleSeaAI = {
-    version: "1.0.0",
+    version: "1.2.0",
     LIFE_SLICES: LIFE_SLICES,
     syncIdentities: syncIdentities,
     collectCharSeaContext: collectCharSeaContext,
     pickLifeSlice: pickLifeSlice,
     generateCharBottle: generateCharBottle,
+    generateSeaWaveBatch: generateSeaWaveBatch,
+    generateCharThrownBottlesBatch: generateCharThrownBottlesBatch,
     generateCharEcho: generateCharEcho
   };
 })(typeof window !== "undefined" ? window : globalThis);

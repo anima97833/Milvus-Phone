@@ -444,6 +444,7 @@
     const [newTimeInput, setNewTimeInput] = React.useState("18:30");
     const [characters, setCharacters] = React.useState([]);
     const [mansionSprites, setMansionSprites] = React.useState([]);
+    const [availablePets, setAvailablePets] = React.useState([]);
     const [anchorSourceLabel, setAnchorSourceLabel] = React.useState("默认猫嘴主播");
     const [autoplayBlocked, setAutoplayBlocked] = React.useState(false);
     const [isSynthesizing, setIsSynthesizing] = React.useState(false);
@@ -482,6 +483,21 @@
     // 同步加载配置、角色列表、心纸居立绘与今日新闻稿
     const syncAnchorToScene = async (st) => {
       if (!eng) return;
+      if (st && st.anchorMode === "pet" && st.anchorPetId && global.GuanglingNewsAnchorAdapter && sceneApiRef.current && typeof sceneApiRef.current.setLiveAnchorPet === "function") {
+        setAnchorSourceLabel("正在挂载桌宠主播...");
+        sceneApiRef.current.setLiveAnchorPet(st.anchorPetId, {
+          onReady: (meta) => {
+            setAnchorSourceLabel(`桌宠主播 · ${meta.name}（${meta.typeBadge}）`);
+          },
+          onError: async (msg) => {
+            flash(msg || "桌宠主播加载失败，已回退默认主播");
+            const fallback = await eng.resolveAnchorDisplay({ ...st, anchorMode: "default" });
+            setAnchorSourceLabel(fallback.sourceLabel || "默认猫嘴主播");
+            if (sceneApiRef.current) sceneApiRef.current.setAnchorImage(fallback.imageUrl || "");
+          }
+        });
+        return;
+      }
       const resolved = await eng.resolveAnchorDisplay(st);
       setMansionSprites(resolved.sprites || []);
       setAnchorSourceLabel(resolved.sourceLabel || "默认猫嘴主播");
@@ -537,6 +553,12 @@
             if (alive && Array.isArray(allChars)) setCharacters(allChars);
           } catch (_) {}
         }
+        if (global.GuanglingNewsAnchorAdapter && typeof global.GuanglingNewsAnchorAdapter.listAvailablePets === "function") {
+          try {
+            const pets = await global.GuanglingNewsAnchorAdapter.listAvailablePets();
+            if (alive && Array.isArray(pets)) setAvailablePets(pets);
+          } catch (_) {}
+        }
 
         const bcStatus = eng.evaluateBroadcastStatus(st, watched, new Date());
         setStatus(bcStatus);
@@ -572,7 +594,12 @@
 
       setTypedText("");
       setIsTyping(true);
-      if (sceneApiRef.current) sceneApiRef.current.setTalking(true);
+      if (sceneApiRef.current) {
+        sceneApiRef.current.setTalking(true);
+        if (sceneApiRef.current.setMood && global.GuanglingNewsAnchorAdapter && typeof global.GuanglingNewsAnchorAdapter.inferMoodFromLine === "function") {
+          sceneApiRef.current.setMood(global.GuanglingNewsAnchorAdapter.inferMoodFromLine(fullText));
+        }
+      }
 
       const vCtrl = voiceRef.current;
       if (vCtrl) {
@@ -789,9 +816,26 @@
         renderer.setSize(nw, nh);
       };
 
+      let liveAnchorSession = null;
+      const disposeLiveAnchorSession = () => {
+        if (liveAnchorSession) {
+          try { liveAnchorSession.dispose && liveAnchorSession.dispose(); } catch (_) {}
+          liveAnchorSession = null;
+        }
+      };
+
       sceneApiRef.current = {
-        setTalking: (v) => { stateRef.isTalking = !!v; },
-        pulseSyllable: () => { stateRef.pulseBoost = 0.042; },
+        setTalking: (v) => {
+          stateRef.isTalking = !!v;
+          if (liveAnchorSession && liveAnchorSession.setTalking) liveAnchorSession.setTalking(!!v);
+        },
+        pulseSyllable: () => {
+          stateRef.pulseBoost = 0.042;
+          if (liveAnchorSession && liveAnchorSession.pulseSyllable) liveAnchorSession.pulseSyllable();
+        },
+        setMood: (m) => {
+          if (liveAnchorSession && liveAnchorSession.setMood) liveAnchorSession.setMood(m);
+        },
         playIntro: () => { stateRef.introProgress = 0.0; },
         resizeNow,
         setLogo: (main, sub) => {
@@ -802,8 +846,42 @@
           stateRef.scale = sc;
           stateRef.offsetX = ox;
           stateRef.offsetY = oy;
+          if (liveAnchorSession && liveAnchorSession.setUserTransform) {
+            liveAnchorSession.setUserTransform(sc, ox, oy);
+          }
+        },
+        setLiveAnchorPet: (petId, callbacks) => {
+          disposeLiveAnchorSession();
+          if (!petId || !global.GuanglingNewsAnchorAdapter) return;
+          liveAnchorSession = global.GuanglingNewsAnchorAdapter.createStudioAnchorSession({
+            petId,
+            THREE,
+            initialScale: stateRef.scale,
+            initialOffsetX: stateRef.offsetX,
+            initialOffsetY: stateRef.offsetY,
+            onTextureReady: (canvasTex, aspect, meta) => {
+              if (disposed || !canvasTex) return;
+              const baseH = 1.92;
+              charMesh.geometry.dispose();
+              charMesh.geometry = new THREE.PlaneGeometry(baseH * (aspect || 0.8), baseH);
+              if (charMat.map && charMat.map !== defaultTex && charMat.map !== canvasTex) {
+                charMat.map.dispose();
+              }
+              charMat.map = canvasTex;
+              charMat.needsUpdate = true;
+              if (liveAnchorSession && liveAnchorSession.setTalking) {
+                liveAnchorSession.setTalking(stateRef.isTalking);
+              }
+              if (callbacks && typeof callbacks.onReady === "function") callbacks.onReady(meta);
+            },
+            onError: (msg) => {
+              disposeLiveAnchorSession();
+              if (callbacks && typeof callbacks.onError === "function") callbacks.onError(msg);
+            }
+          });
         },
         setAnchorImage: (dataUrl) => {
+          disposeLiveAnchorSession();
           if (!dataUrl) {
             charMesh.geometry.dispose();
             charMesh.geometry = new THREE.PlaneGeometry(1.52, 1.9);
@@ -858,9 +936,17 @@
         const bounce = stateRef.isTalking
           ? Math.abs(Math.sin(elapsed * 16)) * 0.022 + stateRef.pulseBoost
           : Math.sin(elapsed * 2.2) * 0.008;
-        charMesh.scale.set(stateRef.scale, stateRef.scale, 1);
-        charMesh.position.x = stateRef.offsetX;
-        charMesh.position.y = charBaseY + stateRef.offsetY + bounce;
+        const isGlbLive = liveAnchorSession && liveAnchorSession.getPetType && liveAnchorSession.getPetType() === "glb";
+        if (isGlbLive) {
+          // 3D VRM 的缩放与上下偏移已直接驱动其 3D 摄像机，charMesh 保持满幅避免二次裁切或重叠缩放
+          charMesh.scale.set(1.12, 1.12, 1);
+          charMesh.position.x = 0;
+          charMesh.position.y = charBaseY + 0.08 + bounce * 0.45;
+        } else {
+          charMesh.scale.set(stateRef.scale, stateRef.scale, 1);
+          charMesh.position.x = stateRef.offsetX;
+          charMesh.position.y = charBaseY + stateRef.offsetY + bounce;
+        }
 
         if (stateRef.introProgress < 1.0) {
           stateRef.introProgress = Math.min(1.0, stateRef.introProgress + 0.016);
@@ -882,6 +968,7 @@
 
       return () => {
         disposed = true;
+        disposeLiveAnchorSession();
         if (rafId) cancelAnimationFrame(rafId);
         global.removeEventListener("resize", resizeNow);
         sceneApiRef.current = null;
@@ -1657,6 +1744,47 @@
                 "button",
                 {
                   type: "button",
+                  onClick: async () => {
+                    let list = availablePets;
+                    if (global.GuanglingNewsAnchorAdapter && typeof global.GuanglingNewsAnchorAdapter.listAvailablePets === "function") {
+                      list = await global.GuanglingNewsAnchorAdapter.listAvailablePets();
+                      setAvailablePets(list);
+                    }
+                    if (!list || list.length === 0) {
+                      flash("暂无已安装的棉花娃娃或桌宠，请先在桌宠工坊/商店添加");
+                      return;
+                    }
+                    const picked = list.find((p) => p.id === settings.anchorPetId) || list[0];
+                    const defTf = global.GuanglingNewsAnchorAdapter
+                      ? global.GuanglingNewsAnchorAdapter.getDefaultTransformForPetType(picked.type)
+                      : { anchorScale: 1.05, anchorOffsetX: 0, anchorOffsetY: -0.04 };
+                    await updateSetting(
+                      {
+                        anchorMode: "pet",
+                        anchorPetId: picked.id,
+                        anchorName: picked.name || settings.anchorName,
+                        ...defTf
+                      },
+                      true
+                    );
+                    flash(`已切换桌宠主播：${picked.name}（${picked.typeBadge}）`);
+                  },
+                  style: {
+                    padding: "6px 10px",
+                    borderRadius: "9px",
+                    border: settings.anchorMode === "pet" ? "1px solid #F59E0B" : "1px solid rgba(251,191,36,0.34)",
+                    background: settings.anchorMode === "pet" ? "rgba(217, 119, 6, 0.35)" : "rgba(255,255,255,0.06)",
+                    color: "#FEF3C7",
+                    fontSize: "11.5px",
+                    cursor: "pointer"
+                  }
+                },
+                "用桌宠/棉花娃娃"
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
                   onClick: () => fileInputRef.current && fileInputRef.current.click(),
                   style: { display: "inline-flex", alignItems: "center", gap: "4px", padding: "6px 10px", borderRadius: "9px", border: "none", background: "#2563EB", color: "#FFF", fontSize: "11.5px", cursor: "pointer" }
                 },
@@ -1665,6 +1793,103 @@
               ),
               h("input", { ref: fileInputRef, type: "file", accept: "image/*", onChange: handleUploadAnchor, style: { display: "none" } })
             ),
+
+            // 若选择桌宠/棉花娃娃模式，展示已安装桌宠点选条（棉花娃娃置顶）
+            settings.anchorMode === "pet" &&
+              h(
+                "div",
+                { style: { display: "flex", gap: "7px", overflowX: "auto", paddingBottom: "4px" } },
+                availablePets.length === 0
+                  ? h("div", { style: { fontSize: "11px", color: "#94A3B8", padding: "4px 2px" } }, "暂无已安装的棉花娃娃或桌宠")
+                  : availablePets.map((pet) => {
+                      const active = String(settings.anchorPetId || "") === String(pet.id);
+                      return h(
+                        "button",
+                        {
+                          key: pet.id,
+                          type: "button",
+                          onClick: async () => {
+                            const defTf = global.GuanglingNewsAnchorAdapter
+                              ? global.GuanglingNewsAnchorAdapter.getDefaultTransformForPetType(pet.type)
+                              : { anchorScale: 1.05, anchorOffsetX: 0, anchorOffsetY: -0.04 };
+                            await updateSetting(
+                              {
+                                anchorMode: "pet",
+                                anchorPetId: pet.id,
+                                anchorName: pet.name || settings.anchorName,
+                                ...defTf
+                              },
+                              true
+                            );
+                            flash(`已换上主播：${pet.name}（${pet.typeBadge}）`);
+                          },
+                          style: {
+                            minWidth: "84px",
+                            padding: "6px 8px",
+                            borderRadius: "10px",
+                            border: active ? "1.5px solid #F59E0B" : "1px solid rgba(255,255,255,0.18)",
+                            background: active ? "rgba(217,119,6,0.28)" : "rgba(15,23,42,0.72)",
+                            color: "#F8FAFC",
+                            cursor: "pointer",
+                            flexShrink: 0,
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            gap: "3px"
+                          }
+                        },
+                        pet.previewUrl
+                          ? h("img", {
+                              src: pet.previewUrl,
+                              alt: pet.name,
+                              style: { width: "40px", height: "40px", objectFit: "contain", borderRadius: "6px" }
+                            })
+                          : h(
+                              "div",
+                              {
+                                style: {
+                                  width: "40px",
+                                  height: "40px",
+                                  borderRadius: "8px",
+                                  background: "rgba(251,191,36,0.14)",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  color: "#FDE68A"
+                                }
+                              },
+                              h(StudioSvg.Spark, null)
+                            ),
+                        h(
+                          "span",
+                          {
+                            style: {
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              maxWidth: "78px",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap"
+                            }
+                          },
+                          pet.name
+                        ),
+                        h(
+                          "span",
+                          {
+                            style: {
+                              fontSize: "9.5px",
+                              padding: "1px 5px",
+                              borderRadius: "999px",
+                              background: "rgba(255,255,255,0.1)",
+                              color: "#FDE68A"
+                            }
+                          },
+                          pet.typeBadge
+                        )
+                      );
+                    })
+              ),
 
             // 若该角色在心纸居有多套形态立绘，直接展示缩略图切换条
             settings.anchorMode === "mansion" &&
@@ -1712,7 +1937,36 @@
                 `上下偏移 (${Number(settings.anchorOffsetY || 0).toFixed(2)})`,
                 h("input", { type: "range", min: -0.5, max: 0.6, step: 0.02, value: settings.anchorOffsetY || 0, onChange: (e) => updateSetting({ anchorOffsetY: parseFloat(e.target.value) }) })
               )
-            )
+            ),
+            settings.anchorMode === "pet" &&
+              h(
+                "div",
+                { style: { display: "flex", justifyContent: "flex-end" } },
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => {
+                      const curPet = availablePets.find((p) => String(p.id) === String(settings.anchorPetId));
+                      const defTf = global.GuanglingNewsAnchorAdapter
+                        ? global.GuanglingNewsAnchorAdapter.getDefaultTransformForPetType(curPet && curPet.type)
+                        : { anchorScale: 1.05, anchorOffsetX: 0, anchorOffsetY: -0.04 };
+                      updateSetting(defTf);
+                      flash("已重置为推荐主播坐姿");
+                    },
+                    style: {
+                      padding: "4px 9px",
+                      borderRadius: "8px",
+                      border: "1px solid rgba(251,191,36,0.35)",
+                      background: "rgba(255,255,255,0.06)",
+                      color: "#FDE68A",
+                      fontSize: "10.5px",
+                      cursor: "pointer"
+                    }
+                  },
+                  "重置推荐坐姿"
+                )
+              )
           ),
 
           // 区块 3：语音播报与主播声线（动森狸语 / 克隆音色 / 真人口播 / 复古电子音）

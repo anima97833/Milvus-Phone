@@ -9,7 +9,7 @@
 (function (global) {
   "use strict";
 
-  var PAGE_VERSION = "1795720000176";
+  var PAGE_VERSION = "1795720000190";
   var PAGE_SRC = encodeURI("./星屿.html") + "?v=" + PAGE_VERSION;
 
   function setDesktopPetPaused(flag) {
@@ -130,12 +130,134 @@
           );
           return;
         }
+        if (data.type === "STAR_ISLE_GEN_WAVE" && global.StarIsleSeaAI) {
+          global.StarIsleSeaAI.generateSeaWaveBatch({
+            count: data.count || 6,
+            viewerCharId: data.viewerCharId || "",
+            excludeCharId: data.excludeCharId || ""
+          }).then(
+            function (bottles) { reply({ ok: true, data: bottles }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "GEN_WAVE_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_GEN_CHAR_THROWN" && global.StarIsleSeaAI) {
+          global.StarIsleSeaAI.generateCharThrownBottlesBatch(data.charId || "", {
+            count: data.count || 6,
+            existingContents: data.existingContents || []
+          }).then(
+            function (bottles) { reply({ ok: true, data: bottles }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "GEN_CHAR_THROWN_FAILED" }); }
+          );
+          return;
+        }
         if (data.type === "STAR_ISLE_GEN_ECHO" && global.StarIsleSeaAI) {
           global.StarIsleSeaAI.generateCharEcho(data.charId, data.bottle, data.replyText, {
             replierName: data.replierName || ""
           }).then(
             function (echo) { reply({ ok: true, data: echo }); },
             function (err) { reply({ ok: false, error: (err && err.message) || "GEN_ECHO_FAILED" }); }
+          );
+          return;
+        }
+        // 邮局 Gorker 慢信 RPC 路由（委托给 Milvus/star_isle_post_ai.js）
+        if (data.type === "STAR_ISLE_POST_INBOX_WAVE" && global.StarIslePostAI) {
+          global.StarIslePostAI.generateAnonymousInboxWave({ count: data.count || 5 }).then(
+            function (letters) { reply({ ok: true, data: letters }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "POST_WAVE_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_POST_REPLY" && global.StarIslePostAI) {
+          global.StarIslePostAI.generateReplyLetter(data.charId || "", data.userLetter, data.threadHistory || [], {
+            keepAnonymous: Boolean(data.keepAnonymous),
+            aliasName: data.aliasName || "",
+            fromId: data.fromId || ""
+          }).then(
+            function (letter) { reply({ ok: true, data: letter }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "POST_REPLY_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_POST_CHAR_BOX" && global.StarIslePostAI) {
+          global.StarIslePostAI.generateCharMailboxBatch(data.viewerCharId || "", { count: data.count || 3 }).then(
+            function (letters) { reply({ ok: true, data: letters }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "POST_CHAR_BOX_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_POST_SAVE_BACKPACK" && global.StarIslePostAI) {
+          global.StarIslePostAI.saveLetterToBackpack(data.letter).then(
+            function (item) { reply({ ok: true, data: item }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "POST_BACKPACK_FAILED" }); }
+          );
+          return;
+        }
+        // 梦树 潜意识织梦与因果共鸣 RPC 路由（委托给 Milvus/star_isle_dream_ai.js）
+        if (data.type === "STAR_ISLE_DREAM_BLOOM" && global.StarIsleDreamAI) {
+          global.StarIsleDreamAI.bloomDreamWave({
+            count: data.count || 5,
+            userSeeds: data.userSeeds || []
+          }).then(
+            function (dreams) { reply({ ok: true, data: dreams }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_BLOOM_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_DREAM_INTERVENE" && global.StarIsleDreamAI) {
+          global.StarIsleDreamAI.interveneDream({
+            dream: data.dream,
+            interventionText: data.interventionText || "",
+            giftTag: data.giftTag || ""
+          }).then(
+            function (res) { reply({ ok: true, data: res }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_INTERVENE_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_DREAM_DIVE_STEP" && global.StarIsleDreamAI) {
+          global.StarIsleDreamAI.runDreamDiveStep({
+            dream: data.dream,
+            session: data.session || {},
+            playerAction: data.playerAction || "",
+            usedItem: data.usedItem || null,
+            useTotem: Boolean(data.useTotem)
+          }).then(
+            function (res) { reply({ ok: true, data: res }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_DIVE_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_DREAM_FUSE" && global.StarIsleDreamAI) {
+          global.StarIsleDreamAI.fuseTwoDreams({
+            dreamA: data.dreamA,
+            dreamB: data.dreamB,
+            ownerScopeId: data.ownerScopeId || "__milvus_user__"
+          }).then(
+            function (res) { reply({ ok: true, data: res }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_FUSE_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_DREAM_CHAR_TREE" && global.StarIsleDreamAI) {
+          global.StarIsleDreamAI.bloomCharPrivateTree({
+            charId: data.charId || "",
+            count: data.count || 4,
+            userSeedsPool: data.userSeedsPool || []
+          }).then(
+            function (dreams) { reply({ ok: true, data: dreams }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_CHAR_TREE_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_DREAM_SAVE_BACKPACK" && global.StarIsleDreamAI) {
+          global.StarIsleDreamAI.saveDreamToBackpack({
+            dream: data.dream,
+            intervention: data.intervention || null,
+            lootItem: data.lootItem || null
+          }).then(
+            function (item) { reply({ ok: true, data: item }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_BACKPACK_FAILED" }); }
           );
           return;
         }

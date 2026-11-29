@@ -18,7 +18,7 @@
       if (activeStageCount === 1 && global.HomeDollPetEngine && typeof global.HomeDollPetEngine.setExternalPause === "function") {
         global.HomeDollPetEngine.setExternalPause(true);
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   function releaseDesktopPetPause() {
@@ -27,7 +27,7 @@
       if (activeStageCount === 0 && global.HomeDollPetEngine && typeof global.HomeDollPetEngine.setExternalPause === "function") {
         global.HomeDollPetEngine.setExternalPause(false);
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   function clamp(v, lo, hi) {
@@ -196,7 +196,7 @@
             maxDpr: compactPip ? 1.5 : 2
           });
           if (!alive) {
-            try { adapter.destroy && adapter.destroy(); } catch (_) {}
+            try { adapter.destroy && adapter.destroy(); } catch (_) { }
             adapterRef.current = null;
             return;
           }
@@ -229,7 +229,7 @@
           if (typeof global.ResizeObserver === "function") {
             var ro = new global.ResizeObserver(handleResize);
             ro.observe(container);
-            cleanupResize = function () { try { ro.disconnect(); } catch (_) {} };
+            cleanupResize = function () { try { ro.disconnect(); } catch (_) { } };
           } else {
             global.addEventListener("resize", handleResize);
             cleanupResize = function () { global.removeEventListener("resize", handleResize); };
@@ -253,6 +253,12 @@
               if (typeof ad.applyCallFrame === "function") {
                 frame.framing = effectiveFraming;
                 ad.applyCallFrame(frame);
+                // Spine / 纯图片序列帧适配器自身不控制 3D 摄像机，仍需同步容器平移缩放定位
+                if ((ad.type === "spine" || ad.type === "frames") && mountRef.current) {
+                  var txS = Math.round(effectiveFraming.offsetX * 140);
+                  var tyS = Math.round(-effectiveFraming.offsetY * 140);
+                  mountRef.current.style.transform = "translate3d(" + txS + "px," + tyS + "px,0) scale(" + effectiveFraming.scale.toFixed(3) + ")";
+                }
               } else {
                 // 对 Live2D / Spine / 棉花娃娃 / 序列帧等非 VRM 适配器做通用动作映射与镜头平移缩放
                 var targetClip = "idle";
@@ -262,7 +268,7 @@
                 else if (frame.speaking) targetClip = "happy";
                 if (targetClip !== lastClipSentRef.current && typeof ad.setAnimation === "function") {
                   lastClipSentRef.current = targetClip;
-                  try { ad.setAnimation(targetClip); } catch (_) {}
+                  try { ad.setAnimation(targetClip); } catch (_) { }
                 }
                 if (mountRef.current) {
                   var bounceY = frame.speaking ? -Math.round((frame.lip.level || 0) * 6) : 0;
@@ -298,11 +304,11 @@
         }
         if (cleanupResize) cleanupResize();
         if (trackerRef.current) {
-          try { trackerRef.current.stop(); } catch (_) {}
+          try { trackerRef.current.stop(); } catch (_) { }
           trackerRef.current = null;
         }
         if (adapterRef.current) {
-          try { adapterRef.current.destroy && adapterRef.current.destroy(); } catch (_) {}
+          try { adapterRef.current.destroy && adapterRef.current.destroy(); } catch (_) { }
           adapterRef.current = null;
         }
         if (mountRef.current) {
@@ -339,7 +345,7 @@
         oy: framingRef.current.offsetY,
         moved: false
       };
-      try { e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+      try { e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); } catch (_) { }
     };
     var onPointerMove = function (e) {
       if (!dragRef.current) return;
@@ -430,227 +436,227 @@
 
       // 加载中 / 缺失 / 错误提示
       loadStatus === "loading" &&
+      h(
+        "div",
+        {
+          style: {
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            pointerEvents: "none"
+          }
+        },
         h(
           "div",
           {
             style: {
-              position: "absolute",
-              inset: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              pointerEvents: "none"
+              padding: "6px 12px",
+              borderRadius: "999px",
+              background: "rgba(15,23,42,0.75)",
+              border: "1px solid rgba(255,255,255,0.14)",
+              fontSize: "12px",
+              color: "#E2E8F0"
             }
           },
-          h(
-            "div",
-            {
-              style: {
-                padding: "6px 12px",
-                borderRadius: "999px",
-                background: "rgba(15,23,42,0.75)",
-                border: "1px solid rgba(255,255,255,0.14)",
-                fontSize: "12px",
-                color: "#E2E8F0"
-              }
-            },
-            "✨ 正在唤醒桌宠舞台…"
-          )
-        ),
+          "✨ 正在唤醒桌宠舞台…"
+        )
+      ),
 
       (loadStatus === "error" || loadStatus === "missing") &&
-        h(
-          "div",
-          {
-            style: {
-              position: "absolute",
-              inset: 0,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-              background: "rgba(15,23,42,0.48)"
-            }
-          },
-          h("div", { style: { fontSize: "12.5px", color: "#FCA5A5" } }, loadStatus === "missing" ? "绑定的桌宠已被移除" : ("模型加载失败：" + errMsg)),
-          typeof onOpenPicker === "function" &&
-            h(
-              "button",
-              {
-                type: "button",
-                className: "vce-pill-btn",
-                onClick: function (e) { e.stopPropagation(); onOpenPicker(); }
-              },
-              "🎭 重新绑定桌宠形象"
-            )
-        ),
-
-      // 左上角：模型类型 + 实时演出情绪气泡（迷你自拍画中画仅显示精简状态）
-      loadStatus === "ready" && !compactPip &&
-        h(
-          "div",
-          {
-            style: {
-              position: "absolute",
-              top: "10px",
-              left: "10px",
-              zIndex: 6,
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              pointerEvents: "none"
-            }
-          },
-          petMeta &&
-            h(
-              "span",
-              {
-                style: {
-                  padding: "2px 8px",
-                  borderRadius: "999px",
-                  background: "rgba(15,23,42,0.68)",
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  fontSize: "10.5px",
-                  color: "#CBD5E1",
-                  backdropFilter: "blur(6px)"
-                }
-              },
-              (faceTrackMode ? "👁️ 面捕·" : "🎭 ") + petMeta.badge
-            ),
-          faceTrackMode && faceTrackStatus &&
-            h(
-              "span",
-              {
-                style: {
-                  padding: "2px 8px",
-                  borderRadius: "999px",
-                  background: "rgba(16,185,129,0.72)",
-                  border: "1px solid rgba(110,231,183,0.45)",
-                  fontSize: "10.5px",
-                  color: "#ECFDF5",
-                  backdropFilter: "blur(6px)"
-                }
-              },
-              faceTrackStatus
-            ),
-          !faceTrackMode && liveEmotion &&
-            h(
-              "span",
-              {
-                style: {
-                  padding: "2px 8px",
-                  borderRadius: "999px",
-                  background: "rgba(37,99,235,0.72)",
-                  border: "1px solid rgba(147,197,253,0.4)",
-                  fontSize: "10.5px",
-                  color: "#F8FAFC",
-                  backdropFilter: "blur(6px)"
-                }
-              },
-              liveEmotion
-            )
-        ),
-
-      // 迷你自拍画中画：右上角提供超精简特写/全身一键切换按钮
-      loadStatus === "ready" && compactPip &&
+      h(
+        "div",
+        {
+          style: {
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            background: "rgba(15,23,42,0.48)"
+          }
+        },
+        h("div", { style: { fontSize: "12.5px", color: "#FCA5A5" } }, loadStatus === "missing" ? "绑定的桌宠已被移除" : ("模型加载失败：" + errMsg)),
+        typeof onOpenPicker === "function" &&
         h(
           "button",
           {
             type: "button",
             className: "vce-pill-btn",
-            title: "切换特写 / 全身",
-            onPointerDown: function (e) { e.stopPropagation(); },
-            onClick: function (e) { e.stopPropagation(); setCloseUpMode(function (v) { return !v; }); },
+            onClick: function (e) { e.stopPropagation(); onOpenPicker(); }
+          },
+          "🎭 重新绑定桌宠形象"
+        )
+      ),
+
+      // 左上角：模型类型 + 实时演出情绪气泡（迷你自拍画中画仅显示精简状态）
+      loadStatus === "ready" && !compactPip &&
+      h(
+        "div",
+        {
+          style: {
+            position: "absolute",
+            top: "10px",
+            left: "10px",
+            zIndex: 6,
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            pointerEvents: "none"
+          }
+        },
+        petMeta &&
+        h(
+          "span",
+          {
             style: {
-              position: "absolute",
-              top: "4px",
-              right: "4px",
-              zIndex: 7,
-              padding: "1px 5px",
-              fontSize: "9.5px",
-              background: closeUpMode ? "rgba(37,99,235,0.82)" : "rgba(15,23,42,0.72)",
-              color: "#F8FAFC"
+              padding: "2px 8px",
+              borderRadius: "999px",
+              background: "rgba(15,23,42,0.68)",
+              border: "1px solid rgba(255,255,255,0.16)",
+              fontSize: "10.5px",
+              color: "#CBD5E1",
+              backdropFilter: "blur(6px)"
             }
           },
-          closeUpMode ? "🧍" : "🔍"
+          (faceTrackMode ? "👁️ 面捕·" : "🎭 ") + petMeta.badge
         ),
+        faceTrackMode && faceTrackStatus &&
+        h(
+          "span",
+          {
+            style: {
+              padding: "2px 8px",
+              borderRadius: "999px",
+              background: "rgba(16,185,129,0.72)",
+              border: "1px solid rgba(110,231,183,0.45)",
+              fontSize: "10.5px",
+              color: "#ECFDF5",
+              backdropFilter: "blur(6px)"
+            }
+          },
+          faceTrackStatus
+        ),
+        !faceTrackMode && liveEmotion &&
+        h(
+          "span",
+          {
+            style: {
+              padding: "2px 8px",
+              borderRadius: "999px",
+              background: "rgba(37,99,235,0.72)",
+              border: "1px solid rgba(147,197,253,0.4)",
+              fontSize: "10.5px",
+              color: "#F8FAFC",
+              backdropFilter: "blur(6px)"
+            }
+          },
+          liveEmotion
+        )
+      ),
+
+      // 迷你自拍画中画：右上角提供超精简特写/全身一键切换按钮
+      loadStatus === "ready" && compactPip &&
+      h(
+        "button",
+        {
+          type: "button",
+          className: "vce-pill-btn",
+          title: "切换特写 / 全身",
+          onPointerDown: function (e) { e.stopPropagation(); },
+          onClick: function (e) { e.stopPropagation(); setCloseUpMode(function (v) { return !v; }); },
+          style: {
+            position: "absolute",
+            top: "4px",
+            right: "4px",
+            zIndex: 7,
+            padding: "1px 5px",
+            fontSize: "9.5px",
+            background: closeUpMode ? "rgba(37,99,235,0.82)" : "rgba(15,23,42,0.72)",
+            color: "#F8FAFC"
+          }
+        },
+        closeUpMode ? "🧍" : "🔍"
+      ),
 
       // 右上角：机位微调与换形象浮动工具条（迷你画中画隐藏以避免遮挡画面）
       loadStatus === "ready" && !compactPip &&
+      h(
+        "div",
+        {
+          onPointerDown: function (e) { e.stopPropagation(); },
+          style: {
+            position: "absolute",
+            top: "10px",
+            right: isSolo ? "122px" : "10px",
+            zIndex: 6,
+            display: "flex",
+            alignItems: "center",
+            gap: "4px",
+            opacity: showControls ? 1 : 0.25,
+            transition: "opacity 180ms ease"
+          }
+        },
         h(
-          "div",
+          "button",
           {
-            onPointerDown: function (e) { e.stopPropagation(); },
-            style: {
-              position: "absolute",
-              top: "10px",
-              right: isSolo ? "122px" : "10px",
-              zIndex: 6,
-              display: "flex",
-              alignItems: "center",
-              gap: "4px",
-              opacity: showControls ? 1 : 0.25,
-              transition: "opacity 180ms ease"
-            }
+            type: "button",
+            className: "vce-pill-btn",
+            title: "切换特写 / 全身机位",
+            style: { padding: "3px 7px", fontSize: "11px", ...(closeUpMode ? { borderColor: "#60A5FA", color: "#BFDBFE" } : {}) },
+            onClick: function (e) { e.stopPropagation(); setCloseUpMode(function (v) { return !v; }); }
           },
-          h(
-            "button",
-            {
-              type: "button",
-              className: "vce-pill-btn",
-              title: "切换特写 / 全身机位",
-              style: { padding: "3px 7px", fontSize: "11px", ...(closeUpMode ? { borderColor: "#60A5FA", color: "#BFDBFE" } : {}) },
-              onClick: function (e) { e.stopPropagation(); setCloseUpMode(function (v) { return !v; }); }
-            },
-            closeUpMode ? "🧍 全身" : "🔍 特写"
-          ),
-          h(
-            "button",
-            {
-              type: "button",
-              className: "vce-pill-btn",
-              title: "放大",
-              style: { padding: "3px 6px", fontSize: "11px" },
-              onClick: function (e) { e.stopPropagation(); adjustScale(0.24); }
-            },
-            "+"
-          ),
-          h(
-            "button",
-            {
-              type: "button",
-              className: "vce-pill-btn",
-              title: "缩小",
-              style: { padding: "3px 6px", fontSize: "11px" },
-              onClick: function (e) { e.stopPropagation(); adjustScale(-0.24); }
-            },
-            "−"
-          ),
-          h(
-            "button",
-            {
-              type: "button",
-              className: "vce-pill-btn",
-              title: "重置机位",
-              style: { padding: "3px 6px", fontSize: "11px" },
-              onClick: function (e) { e.stopPropagation(); resetFraming(); }
-            },
-            "↺"
-          ),
-          typeof onOpenPicker === "function" &&
-            h(
-              "button",
-              {
-                type: "button",
-                className: "vce-pill-btn",
-                title: "更换出镜桌宠或切回立绘",
-                style: { padding: "3px 7px", fontSize: "11px" },
-                onClick: function (e) { e.stopPropagation(); onOpenPicker(); }
-              },
-              "🎭"
-            )
+          closeUpMode ? "🧍 全身" : "🔍 特写"
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "vce-pill-btn",
+            title: "放大",
+            style: { padding: "3px 6px", fontSize: "11px" },
+            onClick: function (e) { e.stopPropagation(); adjustScale(0.24); }
+          },
+          "+"
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "vce-pill-btn",
+            title: "缩小",
+            style: { padding: "3px 6px", fontSize: "11px" },
+            onClick: function (e) { e.stopPropagation(); adjustScale(-0.24); }
+          },
+          "−"
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "vce-pill-btn",
+            title: "重置机位",
+            style: { padding: "3px 6px", fontSize: "11px" },
+            onClick: function (e) { e.stopPropagation(); resetFraming(); }
+          },
+          "↺"
+        ),
+        typeof onOpenPicker === "function" &&
+        h(
+          "button",
+          {
+            type: "button",
+            className: "vce-pill-btn",
+            title: "更换出镜桌宠或切回立绘",
+            style: { padding: "3px 7px", fontSize: "11px" },
+            onClick: function (e) { e.stopPropagation(); onOpenPicker(); }
+          },
+          "🎭"
         )
+      )
     );
   }
 
@@ -757,20 +763,20 @@
             "直接复用你在主屏桌面宠物里导入的所有模型（VRM/GLB 3D、Live2D、Spine、棉花娃娃、序列帧/敲击桌宠）。通话时 AI 发言将自动驱动表情、肢体动作与实时口型；拖拽画面可调机位。"
           ),
           props.currentPetId &&
-            h(
-              "button",
-              {
-                type: "button",
-                className: "vce-pill-btn",
-                style: { alignSelf: "flex-start", borderColor: "#F59E0B", color: "#FDE68A" },
-                onClick: function () { props.onSelectPet(""); }
-              },
-              "🖼️ 解除绑定，切回静态立绘 / 头像"
-            ),
+          h(
+            "button",
+            {
+              type: "button",
+              className: "vce-pill-btn",
+              style: { alignSelf: "flex-start", borderColor: "#F59E0B", color: "#FDE68A" },
+              onClick: function () { props.onSelectPet(""); }
+            },
+            "🖼️ 解除绑定，切回静态立绘 / 头像"
+          ),
           loading
             ? h("div", { style: { padding: "24px 0", textAlign: "center", color: "#94A3B8" } }, "正在读取桌宠模型库…")
             : pets.length === 0
-            ? h(
+              ? h(
                 "div",
                 {
                   style: {
@@ -784,7 +790,7 @@
                 },
                 "桌宠库里还没有模型哦～请先回到主屏「桌面宠物」设置中导入 .vrm / .glb / Live2D / Spine / 序列帧或棉花娃娃，即可在此一键绑定出镜。"
               )
-            : pets.map(function (p) {
+              : pets.map(function (p) {
                 var selected = p.id === props.currentPetId;
                 return h(
                   "button",

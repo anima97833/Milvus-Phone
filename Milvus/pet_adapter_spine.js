@@ -350,6 +350,8 @@
     var cssH = 198;
     var animNames = [];
     var idleAnimName = "";
+    var rigDriver = null;
+    var regionWarp = null;
 
     function pickIdleAnim(list) {
       if (!list || !list.length) return "";
@@ -424,6 +426,12 @@
         hostDiv.style.cssText = "width:100%;height:100%;pointer-events:none;overflow:hidden;";
         containerEl.appendChild(hostDiv);
 
+        var savedPenMap = (petRecord && petRecord.meta && petRecord.meta.spinePenMap) || null;
+        var savedRegionMap = (petRecord && petRecord.meta && petRecord.meta.spineRegionMap) || null;
+        var hasSavedWarp = Boolean(
+          (savedPenMap && global.SpineMeshWarp && global.SpineMeshWarp.hasAnyPath(savedPenMap)) ||
+          (savedRegionMap && global.SpineRegionWarp && global.SpineRegionWarp.hasAnyRegion(savedRegionMap))
+        );
         await new Promise(function (resolve, reject) {
           var playerCfg = {
             skeleton: filesInfo.skelPath, // Spine 4.2 / 4.3 标准字段
@@ -433,7 +441,7 @@
             alpha: true,
             backgroundColor: "#00000000",
             showControls: false,
-            preserveDrawingBuffer: false,
+            preserveDrawingBuffer: Boolean(hasSavedWarp || (opts && (opts.videoCallMode || opts.preserveDrawingBuffer))),
             premultipliedAlpha: true,
             success: function (pl) {
               try {
@@ -445,6 +453,35 @@
                 idleAnimName = pickIdleAnim(animNames);
                 if (idleAnimName && pl.setAnimation) {
                   pl.setAnimation(idleAnimName, true);
+                }
+                if (global.SpineRigDriver && typeof global.SpineRigDriver.createDriver === "function" && pl.skeleton) {
+                  rigDriver = global.SpineRigDriver.createDriver({
+                    skeleton: pl.skeleton,
+                    animationState: pl.animationState,
+                    animNames: animNames,
+                    rigMap: (petRecord && petRecord.meta && petRecord.meta.spineRigMap) || null
+                  });
+                }
+                var getSrcCanvas = function () {
+                  return (pl && pl.canvas) || (hostDiv ? hostDiv.querySelector("canvas:not([data-spine-warp-output])") : null);
+                };
+                if (global.SpineMeshWarp && typeof global.SpineMeshWarp.createMeshCompositor === "function" && hostDiv) {
+                  regionWarp = global.SpineMeshWarp.createMeshCompositor({
+                    hostDiv: hostDiv,
+                    width: cssW,
+                    height: cssH,
+                    penMap: savedPenMap,
+                    regionMap: savedRegionMap,
+                    getSourceCanvas: getSrcCanvas
+                  });
+                } else if (global.SpineRegionWarp && typeof global.SpineRegionWarp.createWarpCompositor === "function" && hostDiv) {
+                  regionWarp = global.SpineRegionWarp.createWarpCompositor({
+                    hostDiv: hostDiv,
+                    width: cssW,
+                    height: cssH,
+                    regionMap: savedRegionMap,
+                    getSourceCanvas: getSrcCanvas
+                  });
                 }
               } catch (_) {}
               resolve(pl);
@@ -478,6 +515,9 @@
         cssH = Math.max(60, Math.round(h || 198));
         if (player && typeof player.resize === "function") {
           try { player.resize(); } catch (_) {}
+        }
+        if (regionWarp && typeof regionWarp.resize === "function") {
+          try { regionWarp.resize(cssW, cssH); } catch (_) {}
         }
       },
       setAnimation: function (clipName) {
@@ -518,7 +558,64 @@
           else if (!paused && typeof player.play === "function") player.play();
         } catch (_) {}
       },
+      applyCallFrame: function (frame) {
+        var warpActive = Boolean(regionWarp && typeof regionWarp.getOutputCanvas === "function" && regionWarp.getOutputCanvas());
+        if (regionWarp && typeof regionWarp.setCallFrame === "function") {
+          regionWarp.setCallFrame(frame || null);
+        }
+        // 当用户启用了 PS 钢笔/区域形变时，停用自动猜骨的 rigDriver，防止猜错嘴骨把整个头拉变形
+        if (rigDriver && typeof rigDriver.setCallFrame === "function") {
+          rigDriver.setCallFrame(warpActive ? null : (frame || null));
+        }
+      },
+      reloadRigMap: function (nextMap) {
+        if (rigDriver && typeof rigDriver.setRigMap === "function") {
+          rigDriver.setRigMap(nextMap || null);
+        }
+      },
+      reloadRegionMap: function (nextRegionMap) {
+        if (regionWarp && typeof regionWarp.setRegionMap === "function") {
+          regionWarp.setRegionMap(nextRegionMap || null);
+        }
+        if (rigDriver && typeof rigDriver.setCallFrame === "function") {
+          rigDriver.setCallFrame(null);
+        }
+      },
+      reloadPenMap: function (nextPenMap) {
+        if (regionWarp && typeof regionWarp.setPenMap === "function") {
+          regionWarp.setPenMap(nextPenMap || null);
+        }
+        if (rigDriver && typeof rigDriver.setCallFrame === "function") {
+          rigDriver.setCallFrame(null);
+        }
+      },
+      setFreezePose: function (freeze) {
+        if (!player) return;
+        try {
+          if (freeze && typeof player.pause === "function") player.pause();
+          else if (!freeze && typeof player.play === "function") player.play();
+        } catch (_) {}
+      },
+      getSpineDebugHandle: function () {
+        return {
+          player: player,
+          skeleton: player ? player.skeleton : null,
+          animationState: player ? player.animationState : null,
+          canvas: (player && player.canvas) || (hostDiv ? hostDiv.querySelector("canvas:not([data-spine-warp-output])") : null),
+          animNames: animNames.slice(),
+          driver: rigDriver,
+          regionWarp: regionWarp
+        };
+      },
       destroy: function () {
+        if (regionWarp) {
+          try { regionWarp.dispose(); } catch (_) {}
+          regionWarp = null;
+        }
+        if (rigDriver) {
+          try { rigDriver.detach(); } catch (_) {}
+          rigDriver = null;
+        }
         try {
           if (player) {
             var gl = player.gl || (player.canvas && player.canvas.getContext && player.canvas.getContext("webgl2")) || (player.canvas && player.canvas.getContext && player.canvas.getContext("webgl"));

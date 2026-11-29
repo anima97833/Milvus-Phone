@@ -696,6 +696,10 @@
       if (rafId) { global.cancelAnimationFrame(rafId); rafId = 0; }
     }
 
+    var meshWarp = null;
+    var imgBackingCanvas = null;
+    var imgBackingCtx = null;
+
     return {
       type: "frames",
       mount: async function (containerEl, petRecord, opts) {
@@ -706,6 +710,38 @@
         dpr = Math.min(global.devicePixelRatio || 1, 2);
         containerEl.innerHTML = "";
 
+        function syncBackingCanvasFromImg() {
+          if (!imgEl || !imgEl.complete || !imgEl.naturalWidth || !imgEl.naturalHeight) return null;
+          if (!imgBackingCanvas) {
+            imgBackingCanvas = global.document.createElement("canvas");
+            imgBackingCtx = imgBackingCanvas.getContext("2d");
+          }
+          var bw = Math.max(48, Math.round(cssW * dpr));
+          var bh = Math.max(60, Math.round(cssH * dpr));
+          if (imgBackingCanvas.width !== bw || imgBackingCanvas.height !== bh) {
+            imgBackingCanvas.width = bw;
+            imgBackingCanvas.height = bh;
+          }
+          imgBackingCtx.clearRect(0, 0, bw, bh);
+          var sc = Math.min(bw / imgEl.naturalWidth, bh / imgEl.naturalHeight);
+          var dw = imgEl.naturalWidth * sc;
+          var dh = imgEl.naturalHeight * sc;
+          imgBackingCtx.drawImage(imgEl, (bw - dw) * 0.5, (bh - dh) * 0.5, dw, dh);
+          return imgBackingCanvas;
+        }
+
+        function attachMeshWarp(hostEl, getSrcFn) {
+          if (!global.SpineMeshWarp || typeof global.SpineMeshWarp.createMeshCompositor !== "function") return;
+          meshWarp = global.SpineMeshWarp.createMeshCompositor({
+            hostDiv: hostEl,
+            width: cssW,
+            height: cssH,
+            penMap: (petRecord && petRecord.meta && petRecord.meta.spinePenMap) || null,
+            regionMap: (petRecord && petRecord.meta && petRecord.meta.spineRegionMap) || null,
+            getSourceCanvas: getSrcFn
+          });
+        }
+
         if (filesInfo.isAnimatedImage && filesInfo.imageBlob) {
           isAnimImg = true;
           var u = URL.createObjectURL(filesInfo.imageBlob);
@@ -714,6 +750,14 @@
           imgEl.src = u;
           imgEl.style.cssText = "display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;will-change:transform;";
           containerEl.appendChild(imgEl);
+          attachMeshWarp(containerEl, function () {
+            var c = syncBackingCanvasFromImg();
+            if (c && imgEl) {
+              var active = Boolean(meshWarp && meshWarp.getOutputCanvas && meshWarp.getOutputCanvas());
+              imgEl.style.opacity = active ? "0.001" : "1";
+            }
+            return c;
+          });
           paused = false;
           startLoop();
           return;
@@ -860,6 +904,7 @@
         ctx = canvas.getContext("2d", { willReadFrequently: true });
         this.resize(cssW, cssH, dpr);
         drawCurrentFrame();
+        attachMeshWarp(containerEl, function () { return canvas; });
         paused = false;
         startLoop();
       },
@@ -871,6 +916,9 @@
           canvas.width = Math.round(cssW * dpr);
           canvas.height = Math.round(cssH * dpr);
           drawCurrentFrame();
+        }
+        if (meshWarp && typeof meshWarp.resize === "function") {
+          try { meshWarp.resize(cssW, cssH); } catch (_) {}
         }
       },
       setAnimation: function (clipName) {
@@ -1011,7 +1059,31 @@
         if (paused) stopLoop();
         else startLoop();
       },
+      applyCallFrame: function (frame) {
+        if (meshWarp && typeof meshWarp.setCallFrame === "function") {
+          meshWarp.setCallFrame(frame || null);
+        }
+      },
+      reloadPenMap: function (nextPenMap) {
+        if (meshWarp && typeof meshWarp.setPenMap === "function") {
+          meshWarp.setPenMap(nextPenMap || null);
+        }
+        if (imgEl && meshWarp && typeof meshWarp.getOutputCanvas === "function") {
+          imgEl.style.opacity = meshWarp.getOutputCanvas() ? "0.001" : "1";
+        }
+      },
+      setFreezePose: function (freeze) {
+        paused = Boolean(freeze);
+        if (paused) stopLoop();
+        else startLoop();
+      },
       destroy: function () {
+        if (meshWarp) {
+          try { meshWarp.dispose(); } catch (_) {}
+          meshWarp = null;
+        }
+        imgBackingCanvas = null;
+        imgBackingCtx = null;
         stopLoop();
         if (clickerResetTimer) { clearTimeout(clickerResetTimer); clickerResetTimer = null; }
         if (clickerDemoTimer) { clearInterval(clickerDemoTimer); clickerDemoTimer = null; }
