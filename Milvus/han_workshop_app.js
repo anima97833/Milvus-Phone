@@ -161,6 +161,33 @@
           h("path", { d: "M7.5 19.5c0-3 2-5 4.5-5s4.5 2 4.5 5" }),
           h("path", { d: "M8.2 15.6L5.5 17.5M15.8 15.6l2.7 1.9" })
         );
+      case "treasurebox":
+        return h("svg", common,
+          h("path", { d: "M4 9.5l1.6-3.2A1.8 1.8 0 0 1 7.2 5.3h9.6a1.8 1.8 0 0 1 1.6 1l1.6 3.2" }),
+          h("rect", { x: "3.5", y: "9.5", width: "17", height: "9.5", rx: "2" }),
+          h("path", { d: "M3.5 13h17" }),
+          h("rect", { x: "10.3", y: "11.5", width: "3.4", height: "3.2", rx: "0.7" })
+        );
+      case "umbrella":
+        return h("svg", common,
+          h("path", { d: "M12 3v1.5" }),
+          h("path", { d: "M3.5 13a8.5 8.5 0 0 1 17 0H3.5z" }),
+          h("path", { d: "M12 4.5v15a2 2 0 0 1-4 0" }),
+          h("path", { d: "M12 4.5L7.5 13M12 4.5l4.5 8.5" })
+        );
+      case "tassel":
+        return h("svg", common,
+          h("circle", { cx: "12", cy: "5.2", r: "2.2" }),
+          h("path", { d: "M12 7.4v4.2M9.5 9.8h5" }),
+          h("circle", { cx: "12", cy: "12.8", r: "1.4" }),
+          h("path", { d: "M10.4 14.2L8.4 20.5M12 14.2V21M13.6 14.2l2 6.3" })
+        );
+      case "scabbard":
+        return h("svg", common,
+          h("path", { d: "M9 3.5h6l-1 16.5a1 1 0 0 1-1 .9h-2a1 1 0 0 1-1-.9L9 3.5z" }),
+          h("path", { d: "M7.8 7h8.4M9.4 16.8h5.2" }),
+          h("circle", { cx: "12", cy: "11.8", r: "1.2" })
+        );
       case "plus":
         return h("svg", common,
           h("path", { d: "M12 6v12M6 12h12" })

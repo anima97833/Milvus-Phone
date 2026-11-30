@@ -1,0 +1,3654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>云霓百宝匣 · 古风盒匣手作与自由绘画工坊</title>
+<style>
+  :root {
+    --bg-page: #FAF6F1;
+    --paper-card: #FFFDF9;
+    --border-warm: #E5DDD5;
+    --wood-dark: #2E231E;
+    --wood-mid: #6B574C;
+    --wood-light: #9E8B7E;
+    --gold: #C89B4B;
+    --gold-soft: #F9F1E1;
+    --cinnabar: #C84B55;
+    --cinnabar-soft: #FCEEEF;
+    --turquoise: #3EB4A2;
+    --turquoise-soft: #E6F7F4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+    background: radial-gradient(circle at 50% 20%, #2B2633 0%, #15141C 100%);
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", -apple-system, BlinkMacSystemFont, "PingFang SC", serif;
+    color: var(--wood-dark);
+  }
+  #app {
+    display: flex; flex-direction: column; width: 100%; max-width: 540px; height: 100%;
+    margin: 0 auto; position: relative; background: var(--bg-page);
+    box-shadow: 0 0 54px rgba(0, 0, 0, 0.48);
+  }
+
+  /* 3.1 Top Header */
+  .top-header {
+    flex-shrink: 0; padding: 6px 10px 5px;
+    background: linear-gradient(180deg, #FFFDF9 0%, #F5EFE6 100%);
+    border-bottom: 1px solid var(--border-warm); z-index: 20;
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .brand-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .brand-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+  .icon-btn {
+    width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border-warm);
+    background: var(--paper-card); color: var(--wood-mid);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-family: inherit; font-size: 11.5px; font-weight: 700; transition: all 0.15s;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
+  .icon-btn.pill { width: auto; padding: 0 8px; border-radius: 13px; font-size: 10.5px; }
+  .icon-btn.primary { background: var(--cinnabar); color: #FFF; border-color: var(--cinnabar); }
+
+  /* 视图模式与盒面选择器栏 */
+  .sub-bar { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 4px; overflow-x: auto; scrollbar-width: none; }
+  .sub-bar::-webkit-scrollbar { display: none; }
+  .seg-group { display: flex; gap: 3px; background: rgba(229, 221, 213, 0.55); padding: 2px; border-radius: 10px; flex-shrink: 0; }
+  .seg-btn {
+    padding: 3px 8px; border-radius: 8px; border: none; background: transparent;
+    color: var(--wood-mid); font-size: 10.5px; font-weight: 800; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+  }
+  .seg-btn.active { background: var(--paper-card); color: var(--cinnabar); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  /* 3.2 10步导航 Stepper */
+  .stepper {
+    display: flex; gap: 2px; background: var(--paper-card);
+    border: 1px solid var(--border-warm); border-radius: 11px; padding: 2px;
+    font-size: 9.8px; font-weight: 700; color: var(--wood-light);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .stepper::-webkit-scrollbar { display: none; }
+  .step-item {
+    flex: 1 0 auto; min-width: 44px; text-align: center; cursor: pointer; padding: 3px 3px;
+    border-radius: 8px; transition: all 0.16s; white-space: nowrap;
+  }
+  .step-item.active { color: #FFF; background: linear-gradient(135deg, #C84B55 0%, #A3353E 100%); }
+  .step-item.done { color: var(--turquoise); background: var(--turquoise-soft); }
+
+  /* 3.3 中央 Stage */
+  .stage-wrap {
+    flex: 1 1 0; min-height: 0; position: relative;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  #boxCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+  .save-badge {
+    position: absolute; top: 8px; left: 8px; z-index: 12;
+    padding: 3px 8px; border-radius: 11px;
+    background: rgba(30, 26, 28, 0.62); backdrop-filter: blur(5px);
+    border: 1px solid rgba(200, 155, 75, 0.35); color: #F5EFE6;
+    font-size: 9.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; pointer-events: none;
+  }
+  .save-dot { width: 6px; height: 6px; border-radius: 50%; background: #5EE2B8; }
+
+  .stage-top-right {
+    position: absolute; top: 8px; right: 8px; z-index: 12;
+    display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .float-btn {
+    padding: 3px 8px; border-radius: 11px;
+    background: rgba(30, 26, 28, 0.66); backdrop-filter: blur(5px);
+    border: 1px solid rgba(200, 155, 75, 0.42); color: #FAF2E1;
+    font-size: 10px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .float-btn.active { background: var(--cinnabar); border-color: #FFF; color: #FFF; }
+
+  /* 表面快速切换胶囊条 (位于舞台底部偏上) */
+  .surface-bar {
+    position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 12;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none;
+  }
+  .surface-pills {
+    display: flex; gap: 3px; background: rgba(28, 24, 26, 0.72); backdrop-filter: blur(6px);
+    padding: 3px; border-radius: 12px; border: 1px solid rgba(200, 155, 75, 0.36);
+    pointer-events: auto; overflow-x: auto; max-width: 100%; scrollbar-width: none;
+  }
+  .surface-pills::-webkit-scrollbar { display: none; }
+  .surf-pill {
+    padding: 3px 7px; border-radius: 9px; border: none; background: transparent;
+    color: #E8DEC8; font-size: 10px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .surf-pill.active { background: var(--gold); color: #1E1612; font-weight: 800; }
+
+  /* 3.4 底部 Dock */
+  .bottom-dock {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #FFFDF9 0%, #F4ECE1 100%);
+    border-top: 1.5px solid rgba(200, 155, 75, 0.45);
+    border-radius: 18px 18px 0 0;
+    padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.2);
+    z-index: 20; display: flex; flex-direction: column; gap: 5px;
+  }
+  .dock-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .dock-title { font-size: 11.5px; font-weight: 800; color: var(--wood-dark); }
+  .dock-tabs { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .sub-tab {
+    padding: 2.5px 7px; border-radius: 10px; border: 1px solid var(--border-warm);
+    background: #FFFDF9; color: var(--wood-mid); font-size: 10px; font-weight: 700;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .sub-tab.active { background: var(--cinnabar); color: #FFF; border-color: var(--cinnabar); }
+
+  .options-scroll { display: flex; gap: 6px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; align-items: stretch; }
+  .options-scroll::-webkit-scrollbar { display: none; }
+  .thumb-card {
+    flex: 0 0 auto; min-width: 68px; padding: 5px 7px; border-radius: 12px;
+    background: var(--paper-card); border: 1.5px solid var(--border-warm);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; transition: all 0.14s;
+  }
+  .thumb-card:active { transform: scale(0.95); }
+  .thumb-card.active { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+  .thumb-label { font-size: 10.5px; font-weight: 800; color: var(--wood-dark); white-space: nowrap; }
+  .thumb-sub { font-size: 9px; color: var(--wood-light); white-space: nowrap; }
+
+  .color-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; }
+  .color-pill {
+    display: flex; align-items: center; gap: 4px; padding: 4px 5px; border-radius: 10px;
+    background: var(--paper-card); border: 1.5px solid var(--border-warm); cursor: pointer;
+  }
+  .color-pill.active { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+  .color-dot { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.2); }
+  .color-name { font-size: 9.8px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .sliders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 9px; width: 100%; }
+  .slider-item { display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: var(--wood-mid); }
+  .slider-item span.lbl { width: 46px; flex-shrink: 0; white-space: nowrap; }
+  .slider-item input[type="range"] { flex: 1; accent-color: var(--cinnabar); height: 4px; cursor: pointer; }
+  .slider-item span.val { width: 28px; text-align: right; font-size: 9px; color: var(--wood-light); }
+
+  /* 图层小列表芯片 */
+  .layer-chips { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 1px 0; }
+  .layer-chips::-webkit-scrollbar { display: none; }
+  .layer-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 9px;
+    background: #FFF; border: 1px solid var(--border-warm); font-size: 9.8px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .layer-chip.active { border-color: var(--cinnabar); background: var(--cinnabar-soft); color: var(--cinnabar); }
+
+  .dock-action-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .small-btn {
+    padding: 5px 9px; border-radius: 12px; border: 1px solid var(--border-warm);
+    background: var(--paper-card); color: var(--wood-mid); font-size: 10.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .next-btn {
+    margin-left: auto; padding: 5.5px 13px; border-radius: 14px; border: 1px solid #9E333C;
+    background: linear-gradient(135deg, #D45560 0%, #A83842 100%);
+    color: #FFF; font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+
+  /* 弹窗 */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(16, 15, 20, 0.66); backdrop-filter: blur(5px);
+    z-index: 50; display: none; align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal-overlay.show { display: flex; }
+  .card-modal {
+    width: 100%; max-width: 420px; background: var(--bg-page); border-radius: 18px;
+    border: 1.5px solid var(--gold); padding: 13px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    display: flex; flex-direction: column; gap: 8px; max-height: 92dvh; overflow-y: auto; align-items: center;
+  }
+  .card-input {
+    width: 100%; border: 1px solid var(--border-warm); background: #FFF;
+    border-radius: 9px; padding: 6px 9px; font-size: 12px; font-family: inherit;
+  }
+  .poster-img { width: 100%; max-width: 300px; border-radius: 11px; border: 1.5px solid var(--gold); }
+  .btn-large {
+    width: 100%; padding: 9px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #D45560 0%, #A83842 100%);
+    color: #FFF; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .btn-outline {
+    width: 100%; padding: 7.5px; border-radius: 12px; border: 1px solid var(--border-warm);
+    background: #FFF; color: var(--wood-dark); font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .history-list { width: 100%; display: flex; flex-direction: column; gap: 7px; max-height: 58dvh; overflow-y: auto; }
+  .history-card { display: flex; gap: 8px; align-items: center; background: #FFF; border: 1px solid var(--border-warm); border-radius: 11px; padding: 7px; }
+  .history-thumb { width: 52px; height: 66px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-warm); background: #EFE8DC; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- 3.1 Top Header -->
+  <header class="top-header">
+    <div class="header-row">
+      <div class="brand-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L21 7.5V16.5L12 21L3 16.5V7.5L12 3Z" stroke="#2E231E" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M12 12L21 7.5M12 12L3 7.5M12 12V21" stroke="#C84B55" stroke-width="1.6"/>
+        </svg>
+        <button class="icon-btn pill" id="hostBackBtn" style="display:none;margin-right:2px;">返回</button>
+        <span id="headerTitleText">云霓百宝匣 · 首饰盒</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn pill" id="coCreateOpenBtn" style="display:none;border-color:#C89B4B;color:#8E5C21;background:#FBF4E5;">共创</button>
+        <button class="icon-btn pill" id="hostHistoryBtn" style="display:none;">往期</button>
+        <button class="icon-btn" id="undoBtn" disabled title="撤销 (Ctrl+Z)">↶</button>
+        <button class="icon-btn" id="redoBtn" disabled title="重做 (Ctrl+Y)">↷</button>
+        <button class="icon-btn pill" id="openGalleryBtn">宝匣阁</button>
+        <button class="icon-btn" id="resetBoxBtn" title="新建/重置">↺</button>
+        <button class="icon-btn pill primary" id="quickFinishBtn">完成</button>
+      </div>
+    </div>
+
+    <!-- 三大视图切换 & 立体视角选择 -->
+    <div class="sub-bar">
+      <div class="seg-group" id="viewModeTabs">
+        <button type="button" class="seg-btn active" data-view="3d">成品立体视图</button>
+        <button type="button" class="seg-btn" data-view="open">展开内部视图</button>
+        <button type="button" class="seg-btn" data-view="flat">平面自由创作 ✎</button>
+      </div>
+      <div class="seg-group" id="angleModeTabs">
+        <button type="button" class="seg-btn active" data-angle="iso">斜上</button>
+        <button type="button" class="seg-btn" data-angle="front">正面</button>
+        <button type="button" class="seg-btn" data-angle="top">俯视</button>
+      </div>
+    </div>
+
+    <!-- 3.2 10步导航 Stepper -->
+    <div class="stepper" id="stepperBar"></div>
+  </header>
+
+  <!-- 3.3 中央画布 Stage -->
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="boxCanvas" width="720" height="900"></canvas>
+    <input type="file" id="hiddenFileInput" accept="image/png,image/jpeg,image/webp" style="display:none;">
+
+    <div class="save-badge">
+      <span class="save-dot" id="saveDot"></span>
+      <span id="saveText">IndexedDB 已就绪</span>
+    </div>
+
+    <div class="stage-top-right">
+      <button type="button" class="float-btn" id="zoomResetBtn">缩放: 100%</button>
+      <button type="button" class="float-btn" id="layerPanelBtn">图层 (0)</button>
+    </div>
+
+    <!-- 底部多表面快速切换条 -->
+    <div class="surface-bar">
+      <div class="surface-pills" id="surfacePillsBar"></div>
+    </div>
+
+    <!-- 左下角默认收起的防遮挡名士对话胶囊 -->
+    <div id="coCapsuleRoot" style="display:none;position:absolute;left:8px;bottom:42px;z-index:18;max-width:calc(100% - 16px);">
+      <button type="button" id="coCapsulePill" style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:16px;border:1px solid rgba(200,155,75,0.65);background:rgba(30,24,22,0.82);backdrop-filter:blur(6px);color:#FAF2E1;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,0.22);">
+        <span style="width:7px;height:7px;border-radius:50%;background:#E5B95C;display:inline-block;"></span>
+        <span id="coCapsulePillText">名士共创</span>
+      </button>
+      <div id="coCapsuleCard" style="display:none;margin-top:6px;width:296px;max-width:calc(100vw - 24px);padding:10px 12px;border-radius:14px;background:rgba(255,253,249,0.96);border:1px solid rgba(200,155,75,0.55);box-shadow:0 8px 24px rgba(24,18,14,0.24);color:#2E231E;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+          <strong id="coCardSpeaker" style="font-size:12px;color:#8E3B3E;">名士</strong>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="coCardProgress" style="font-size:10px;color:#8C776B;"></span>
+            <button type="button" id="coCardMinimizeBtn" style="border:none;background:transparent;color:#8C776B;font-size:11px;cursor:pointer;font-family:inherit;">收起</button>
+          </div>
+        </div>
+        <div id="coCardLine" style="font-size:12px;line-height:1.55;color:#3E322C;white-space:pre-wrap;word-break:break-word;"></div>
+        <div id="coCardActions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.4 底部动态 Dock -->
+  <div class="bottom-dock" id="bottomDock"></div>
+</div>
+
+<!-- 弹窗 1：图层管理器 Modal -->
+<div class="modal-overlay" id="layerModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:14.5px;" id="layerModalTitle">当前盒面图层管理</h3>
+      <button class="icon-btn" id="closeLayerModalBtn">×</button>
+    </div>
+    <div class="history-list" id="layerManagerList"></div>
+  </div>
+</div>
+
+<!-- 弹窗 2：Step 10 完成作品与高清 PNG 导出 -->
+<div class="modal-overlay" id="finishModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;">百宝礼成 · 典藏匣鉴赏卡</h3>
+      <button class="icon-btn" id="closeFinishModalBtn">×</button>
+    </div>
+    <!-- 双 Tab 切换：成品纪念卡 | TA 的制匣心意 -->
+    <div id="finishDualTabs" style="display:none;width:100%;gap:6px;background:#F2EAE0;padding:3px;border-radius:10px;">
+      <button type="button" id="finishTabCard" style="flex:1;padding:5px 8px;border:none;border-radius:8px;background:#FFFDF9;color:#C84B55;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;">成品纪念卡</button>
+      <button type="button" id="finishTabNotes" style="flex:1;padding:5px 8px;border:none;border-radius:8px;background:transparent;color:#6B574C;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;">TA 的制匣心意</button>
+    </div>
+    <div id="finishTabCardPane" style="width:100%;display:flex;flex-direction:column;gap:8px;align-items:center;">
+      <div style="display:flex;gap:6px;width:100%;">
+        <input type="text" class="card-input" id="finishTitleInput" maxlength="16" value="敦煌螺钿彩蝶宝匣">
+        <button type="button" class="small-btn" id="updateCardNameBtn" style="color:var(--cinnabar);border-color:var(--cinnabar);">更新题名</button>
+      </div>
+      <img id="posterImg" class="poster-img" alt="百宝匣成品预览">
+      <div id="finishMetaInfo" style="font-size:10.5px;color:var(--wood-mid);text-align:center;line-height:1.45;"></div>
+      <div id="coTasteCommentBox" style="display:none;width:100%;padding:9px 11px;border-radius:10px;background:#FBF5EA;border:1px solid rgba(200,155,75,0.4);font-size:12px;line-height:1.55;color:#3E322C;"></div>
+      <!-- 生态回流按钮：仅在东汉工坊宿主内展示 -->
+      <div id="hostEcoActions" style="display:none;width:100%;flex-direction:column;gap:6px;">
+        <div style="display:flex;gap:6px;width:100%;">
+          <button type="button" class="btn-outline" id="askCharTasteBtn" style="flex:1;border-color:#C89B4B;color:#8E5C21;">请名士鉴赏</button>
+          <button type="button" class="btn-outline" id="saveBackpackBtn" style="flex:1;border-color:#3EB4A2;color:#1F6E62;">存入行囊</button>
+        </div>
+        <div style="display:flex;gap:6px;width:100%;align-items:center;">
+          <select id="forwardCharSelect" style="flex:1;padding:6px 8px;border-radius:9px;border:1px solid var(--border-warm);background:#FFFDF9;font-size:11.5px;font-family:inherit;color:#2E231E;"></select>
+          <button type="button" class="btn-outline" id="forwardChatBtn" style="border-color:#C84B55;color:#C84B55;white-space:nowrap;">发给传讯好友</button>
+        </div>
+        <div id="hostEcoToast" style="display:none;font-size:11px;color:#2E7D64;text-align:center;"></div>
+      </div>
+      <button type="button" class="btn-large" id="downloadPosterBtn">导出高清 PNG 典藏图 (1440×1800) ↓</button>
+      <div style="display:flex;gap:6px;width:100%;">
+        <button type="button" class="btn-outline" id="duplicateBoxBtn" style="flex:1;">复制作品</button>
+        <button type="button" class="btn-outline" id="continueEditBoxBtn" style="flex:1;">继续编辑</button>
+        <button type="button" class="btn-outline" id="openGalleryFromFinishBtn" style="flex:1;">查看收藏</button>
+      </div>
+    </div>
+    <div id="finishTabNotesPane" style="display:none;width:100%;flex-direction:column;gap:8px;">
+      <div id="coStepNotesList" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="coFeedbackWrap" style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px dashed var(--border-warm);">
+        <div style="font-size:11px;font-weight:700;color:#6B574C;">写一句你的赏匣感想，听听 TA 怎么回你：</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="coFeedbackInput" class="card-input" placeholder="如：这只螺钿锁扣正合我心意..." style="flex:1;">
+          <button type="button" id="coFeedbackSendBtn" class="small-btn" style="color:#C84B55;border-color:#C84B55;">发送感想</button>
+        </div>
+        <div id="coFeedbackReplyBox" style="display:none;padding:8px 10px;border-radius:9px;background:#FBF5EA;border:1px solid rgba(200,155,75,0.4);font-size:12px;line-height:1.5;color:#3E322C;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 3：作品管理收藏阁 Modal -->
+<div class="modal-overlay" id="galleryModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;">云霓宝匣阁 · 本地持久化作品库</h3>
+      <button class="icon-btn" id="closeGalleryModalBtn">×</button>
+    </div>
+    <div class="history-list" id="galleryList"></div>
+  </div>
+</div>
+
+<!-- 弹窗 4：东汉工坊 · 名士共创模式选择 -->
+<div class="modal-overlay" id="coCreateModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;">东汉工坊 · 名士共创百宝匣</h3>
+      <button class="icon-btn" id="closeCoCreateModalBtn">×</button>
+    </div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+      <label style="font-size:11.5px;font-weight:700;color:#6B574C;">选择同行的传讯名士</label>
+      <select id="coCharSelect" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-warm);background:#FFFDF9;font-size:12.5px;font-family:inherit;color:#2E231E;"></select>
+      <label style="font-size:11.5px;font-weight:700;color:#6B574C;">给名士留一句心愿（可选，用于 TA 做我赏）</label>
+      <input type="text" id="coUserWishInput" class="card-input" placeholder="如：想要一只适合放耳坠的玄夜螺钿匣...">
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px;">
+        <button type="button" class="btn-outline" id="startModeABtn" style="width:100%;text-align:left;padding:10px 12px;">
+          <div style="font-size:12.5px;font-weight:800;color:#2E231E;">模式 A · 我做 · TA 鉴赏</div>
+          <div style="font-size:10.5px;color:#8C776B;margin-top:2px;">你自由雕琢盒匣，完成后请名士按人设走心品评</div>
+        </button>
+        <div style="display:flex;gap:6px;width:100%;">
+          <button type="button" class="btn-outline" id="startModeBUserBtn" style="flex:1;padding:9px 8px;">
+            <div style="font-size:12px;font-weight:800;color:#2E231E;">模式 B · 接力（我先手）</div>
+            <div style="font-size:10px;color:#8C776B;margin-top:2px;">你一步、TA 一步共创</div>
+          </button>
+          <button type="button" class="btn-outline" id="startModeBCharBtn" style="flex:1;padding:9px 8px;">
+            <div style="font-size:12px;font-weight:800;color:#2E231E;">模式 B · 接力（TA 先手）</div>
+            <div style="font-size:10px;color:#8C776B;margin-top:2px;">TA 起手定盒型再轮到你</div>
+          </button>
+        </div>
+        <button type="button" class="btn-large" id="startModeCBtn" style="width:100%;margin-top:2px;">模式 C · TA 做 · 我鉴赏（逐步骤手推看全过程）</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 5：东汉工坊 · 往期共创匣阁（独立历史 IDB） -->
+<div class="modal-overlay" id="hostHistoryModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;">往期共创匣阁</h3>
+      <button class="icon-btn" id="closeHostHistoryModalBtn">×</button>
+    </div>
+    <div class="history-list" id="hostHistoryList"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+   * 5. Box Type Config & 6. Surface Config (10大盒型、盒盖、动态表面配置)
+   * ============================================================================ */
+  const LOGIC_W = 720;
+  const LOGIC_H = 900;
+  const CX = 360, CY = 445;
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function hexToRgb(hex) {
+    const c = String(hex || '#2E231E').replace('#', '');
+    const f = c.length === 3 ? c.split('').map(x => x + x).join('') : c.padEnd(6, '0');
+    return [parseInt(f.slice(0, 2), 16) || 0, parseInt(f.slice(2, 4), 16) || 0, parseInt(f.slice(4, 6), 16) || 0];
+  }
+  function shadeHex(hex, ratio) {
+    const [r, g, b] = hexToRgb(hex);
+    const k = 1 + ratio;
+    return `rgb(${clamp(Math.round(r * k), 0, 255)},${clamp(Math.round(g * k), 0, 255)},${clamp(Math.round(b * k), 0, 255)})`;
+  }
+
+  const STEPS_CONFIG = [
+    { index: 0, id: 'boxType',   name: '盒型', title: 'Step 01 · 选择盒匣类型与比例' },
+    { index: 1, id: 'lid',       name: '盒盖', title: 'Step 02 · 设计盒盖形制与分色' },
+    { index: 2, id: 'material',  name: '材质', title: 'Step 03 · 遴选盒面程序化肌理' },
+    { index: 3, id: 'color',     name: '配色', title: 'Step 04 · 调配古风主色与螺钿金' },
+    { index: 4, id: 'border',    name: '边框', title: 'Step 05 · 为当前盒面镶嵌装饰边框' },
+    { index: 5, id: 'pattern',   name: '纹样', title: 'Step 06 · 添置彩蝶、飞燕与花草纹' },
+    { index: 6, id: 'freeArt',   name: '传图手绘', title: 'Step 07 · 上传图片与自由画笔创作' },
+    { index: 7, id: 'ornament',  name: '配件', title: 'Step 08 · 缀饰鎏金锁扣、角花与流苏' },
+    { index: 8, id: 'interior',  name: '内衬', title: 'Step 09 · 开启盒盖设计多格内衬' },
+    { index: 9, id: 'finish',    name: '完成', title: 'Step 10 · 鉴赏保存与高清导出' }
+  ];
+
+  // 10种盒匣类型配置（不同形状动态拥有不同表面集合）
+  const BOX_TYPES = [
+    { id: 'jewelry',    name: '首饰盒', shape: 'rectangle', w: 1.0,  h: 0.78, d: 0.75, lid: 'dome',   mat: 'nacre_black', sub: '精致螺钿妆奁' },
+    { id: 'dressing',   name: '梳妆盒', shape: 'rectangle', w: 1.18, h: 0.85, d: 0.82, lid: 'arch',   mat: 'mosaic_tile', sub: '虹彩水彩镜匣' },
+    { id: 'treasure',   name: '百宝盒', shape: 'octagon',   w: 1.08, h: 0.92, d: 1.0,  lid: 'double', mat: 'lacquer',     sub: '八角多层珍玩' },
+    { id: 'food',       name: '食盒',   shape: 'multi',     w: 1.05, h: 1.25, d: 0.85, lid: 'han',    mat: 'rosewood',    sub: '双层提梁食格' },
+    { id: 'medicine',   name: '药盒',   shape: 'square',    w: 0.92, h: 0.72, d: 0.92, lid: 'flat',   mat: 'bamboo',      sub: '百草九宫小匣' },
+    { id: 'incense',    name: '香盒',   shape: 'round',     w: 0.90, h: 0.56, d: 0.90, lid: 'petal',  mat: 'jade',        sub: '圆润花瓣香合' },
+    { id: 'wooden',     name: '木匣',   shape: 'rectangle', w: 1.12, h: 0.80, d: 0.72, lid: 'flat',   mat: 'ebony',       sub: '古朴乌木藏匣' },
+    { id: 'letter',     name: '信笺盒', shape: 'flat',      w: 1.26, h: 0.48, d: 0.68, lid: 'flat',   mat: 'paper',       sub: '修长书卷锦匣' },
+    { id: 'multilayer', name: '多层盒', shape: 'multi',     w: 1.02, h: 1.32, d: 0.88, lid: 'double', mat: 'brocade',     sub: '三叠锦绣宝匣' },
+    { id: 'custom',     name: '自定义盒', shape: 'oval',    w: 1.05, h: 0.82, d: 0.80, lid: 'arch',   mat: 'silk',        sub: '自由比例创作' }
+  ];
+
+  const LID_STYLES = [
+    { id: 'flat',   name: '平盖',     sub: '齐整端方' },
+    { id: 'arch',   name: '弧形盖',   sub: '温润盝顶' },
+    { id: 'dome',   name: '圆顶盖',   sub: '饱满穹顶' },
+    { id: 'double', name: '双层盖',   sub: '重檐叠阶' },
+    { id: 'petal',  name: '花瓣饰盖', sub: '海棠花口' },
+    { id: 'han',    name: '汉式坡盖', sub: '古制庑殿' }
+  ];
+
+  // 所有表面的基准逻辑分辨率
+  const SURFACE_META = {
+    lidTop:    { id: 'lidTop',    name: '盒盖顶面', width: 540, height: 380 },
+    lidFront:  { id: 'lidFront',  name: '盒盖前侧', width: 540, height: 120 },
+    bodyFront: { id: 'bodyFront', name: '盒体正面', width: 540, height: 260 },
+    bodyLeft:  { id: 'bodyLeft',  name: '盒体左侧', width: 360, height: 260 },
+    bodyRight: { id: 'bodyRight', name: '盒体右侧', width: 360, height: 260 },
+    interior:  { id: 'interior',  name: '盒体内部', width: 540, height: 380 }
+  };
+
+  function getActiveSurfaceIdsForShape(shape) {
+    if (shape === 'round' || shape === 'oval') {
+      return ['lidTop', 'lidFront', 'bodyFront', 'interior'];
+    }
+    return ['lidTop', 'lidFront', 'bodyFront', 'bodyLeft', 'bodyRight', 'interior'];
+  }
+
+  /* ============================================================================
+   * 7. Material, 8. Color, 9. Pattern & 10. Ornament Libraries (融合图1&图2)
+   * ============================================================================ */
+  const MATERIAL_LIBRARY = [
+    { id: 'nacre_black', name: '黑漆螺钿', sub: '图2玄夜幻彩' },
+    { id: 'mosaic_tile', name: '虹彩方砖', sub: '图1水彩马赛克' },
+    { id: 'lacquer',     name: '朱金大漆', sub: '光滑柔和反光' },
+    { id: 'rosewood',    name: '紫檀红木', sub: '深棕交错木纹' },
+    { id: 'ebony',       name: '千年乌木', sub: '深黑沉稳木纹' },
+    { id: 'bamboo',      name: '湘妃竹木', sub: '清雅竹节细纹' },
+    { id: 'brocade',     name: '云霞锦缎', sub: '细密菱格织锦' },
+    { id: 'silk',        name: '流光丝绸', sub: '柔和丝质光泽' },
+    { id: 'jade',        name: '羊脂白玉', sub: '温润云絮玉纹' },
+    { id: 'bronze',      name: '古朴青铜', sub: '暗金铜绿斑驳' },
+    { id: 'leather',     name: '哑光皮革', sub: '细腻柔雾肌理' },
+    { id: 'paper',       name: '宣纸素笺', sub: '草木纤维纸感' }
+  ];
+
+  const COLOR_PRESETS = [
+    { id: 'dunhuang_nacre', name: '敦煌螺钿(图2)', p: '#181820', s: '#3EB4A2', a: '#E5B95C', lid: '#1D1D28' },
+    { id: 'pastel_mosaic',  name: '水彩幻梦(图1)', p: '#F4DCE0', s: '#7EB8DA', a: '#E8889C', lid: '#FCECEF' },
+    { id: 'han_cinnabar',   name: '汉宫朱红',      p: '#7B2926', s: '#2A1E1B', a: '#D4A553', lid: '#8C302C' },
+    { id: 'bronze_ancient', name: '青铜古韵',      p: '#2E4F48', s: '#203631', a: '#C49B54', lid: '#365C54' },
+    { id: 'ink_jade',       name: '墨玉清雅',      p: '#2B3138', s: '#5A8F84', a: '#E0D6C3', lid: '#323942' },
+    { id: 'sandalwood',     name: '檀香木色',      p: '#5E3A28', s: '#3D2418', a: '#CFA358', lid: '#6B432F' }
+  ];
+
+  const COLOR_SWATCHES = [
+    { name: '玄夜黑', hex: '#181820' },
+    { name: '松石绿', hex: '#3EB4A2' },
+    { name: '螺钿粉', hex: '#F2A2B8' },
+    { name: '郁金粉', hex: '#F5C6CE' },
+    { name: '水彩蓝', hex: '#68A8D6' },
+    { name: '流萤黄', hex: '#F2E285' },
+    { name: '朱砂红', hex: '#A63432' },
+    { name: '檀木棕', hex: '#5E3A28' },
+    { name: '藏青蓝', hex: '#263854' },
+    { name: '秘色翠', hex: '#568E7E' },
+    { name: '泥金黄', hex: '#D9A952' },
+    { name: '月魄白', hex: '#F4EFE6' }
+  ];
+
+  const BORDER_STYLES = [
+    { id: 'none',       name: '无边框' },
+    { id: 'single',     name: '单线金边' },
+    { id: 'double',     name: '双线夹框' },
+    { id: 'fret',       name: '汉式回纹框' },
+    { id: 'cloud',      name: '卷云边框' },
+    { id: 'diamond',    name: '图2菱格连珠' },
+    { id: 'floral',     name: '图2翠叶缠枝' },
+    { id: 'metal_wrap', name: '鎏金包角边' }
+  ];
+
+  // 传统与参考图1/图2华丽纹样库
+  const PATTERN_CATALOG = [
+    { id: 'butterfly_strip', name: '彩蝶菱锦带', group: '图2螺钿', color: '#3EB4A2' },
+    { id: 'golden_swallow',  name: '流金双飞燕', group: '图2螺钿', color: '#E8C374' },
+    { id: 'eight_star',      name: '八芒曜星花', group: '图2螺钿', color: '#E5B95C' },
+    { id: 'dunhuang_lozenge',name: '连珠菱花格', group: '图2螺钿', color: '#F2A2B8' },
+    { id: 'turquoise_scroll',name: '翠羽金卷云', group: '图2螺钿', color: '#3EB4A2' },
+    { id: 'lotus_tendril',   name: '蓝莲翠叶蔓', group: '图2螺钿', color: '#5AC4A8' },
+    { id: 'watercolor_tulip',name: '水彩郁金香', group: '图1水彩', color: '#F294A4' },
+    { id: 'crystal_drop',    name: '碧玉水滴钻', group: '图1水彩', color: '#42B8B0' },
+    { id: 'clover_tile',     name: '四叶蓝花砖', group: '图1水彩', color: '#589EE0' },
+    { id: 'cloud_classic',   name: '汉宫祥云纹', group: '吉祥纹',  color: '#D9A952' },
+    { id: 'fret_round',      name: '团寿回纹章', group: '几何纹',  color: '#D9A952' },
+    { id: 'dragon_totem',    name: '盘金瑞龙纹', group: '汉风纹',  color: '#E5B95C' }
+  ];
+
+  // Step 08 装饰配件库（金属角花、对称如意锁扣、玉珠流苏等）
+  const ORNAMENT_CATALOG = [
+    { id: 'brass_clasp',   name: '如意云纹锁扣', pos: { x: 0.5, y: 0.54 }, color: '#E0B45A' },
+    { id: 'corner_gold',   name: '鎏金镂空角花', pos: { x: 0.25, y: 0.35 }, color: '#E0B45A' },
+    { id: 'jade_plaque',   name: '碧玉团花嵌片', pos: { x: 0.5, y: 0.32 }, color: '#5AC4A8' },
+    { id: 'ring_tassel',   name: '金环彩丝流苏', pos: { x: 0.76, y: 0.56 }, color: '#E87E90' },
+    { id: 'pearl_studs',   name: '四隅螺钿珠钉', pos: { x: 0.5, y: 0.42 }, color: '#F5EFE6' },
+    { id: 'butterfly_pin', name: '立体彩蝶金饰', pos: { x: 0.46, y: 0.28 }, color: '#3EB4A2' }
+  ];
+
+  const INTERIOR_LAYOUTS = [
+    { id: 'single',  name: '单格通舱', sub: '宽敞整纳' },
+    { id: 'double',  name: '双格对分', sub: '左右雅集' },
+    { id: 'triple',  name: '三格品字', sub: '主次分明' },
+    { id: 'grid6',   name: '六格百宝', sub: '珠玉分曹' },
+    { id: 'jewelry', name: '首饰戒枕', sub: '绒槽藏珍' },
+    { id: 'letter',  name: '书斋信笺', sub: '尺素斜格' }
+  ];
+
+  const INTERIOR_LININGS = [
+    { id: 'red_velvet',   name: '绛红绒布', color: '#7D2329' },
+    { id: 'navy_silk',    name: '深蓝绸布', color: '#1F314D' },
+    { id: 'cream_cloth',  name: '米白软布', color: '#EAE0D0' },
+    { id: 'Pine_green',   name: '墨绿锦衬', color: '#21423B' },
+    { id: 'lotus_pink',   name: '藕粉绫罗', color: '#D9A3B0' },
+    { id: 'plain_paper',  name: '素色宣纸', color: '#F3ECE0' }
+  ];
+
+  /* ============================================================================
+   * 11. CraftState Manager & EditorState (作品状态与编辑器状态严格分离)
+   * ============================================================================ */
+  function createEmptySurfaceMap() {
+    const map = {};
+    Object.keys(SURFACE_META).forEach(k => {
+      map[k] = {
+        border: { type: k === 'lidTop' ? 'diamond' : 'single', color: '#E5B95C', width: 3 },
+        layers: []
+      };
+    });
+    return map;
+  }
+
+  function createDefaultCraftState(boxTypeId = 'jewelry') {
+    const bt = BOX_TYPES.find(b => b.id === boxTypeId) || BOX_TYPES[0];
+    const isMosaic = bt.mat === 'mosaic_tile';
+    const surfaces = createEmptySurfaceMap();
+
+    // 在盒盖顶面预置华丽的参考图2彩蝶菱锦带 + 流金双飞燕，打开网页即见惊艳效果
+    surfaces.lidTop.layers.push(
+      {
+        id: 'lyr_init_1', type: 'pattern', name: '彩蝶菱锦带', visible: true, locked: false, opacity: 0.96,
+        patternId: isMosaic ? 'watercolor_tulip' : 'butterfly_strip',
+        color: isMosaic ? '#F294A4' : '#3EB4A2',
+        transform: { x: 0.34, y: 0.5, scaleX: 1.0, scaleY: 1.0, rotation: 0 }
+      },
+      {
+        id: 'lyr_init_2', type: 'pattern', name: '流金双飞燕', visible: true, locked: false, opacity: 0.95,
+        patternId: isMosaic ? 'crystal_drop' : 'golden_swallow',
+        color: isMosaic ? '#42B8B0' : '#E8C374',
+        transform: { x: 0.66, y: 0.48, scaleX: 1.0, scaleY: 1.0, rotation: 0 }
+      }
+    );
+    surfaces.bodyFront.layers.push({
+      id: 'lyr_init_3', type: 'pattern', name: '翠羽金卷云', visible: true, locked: false, opacity: 0.92,
+      patternId: 'turquoise_scroll', color: '#3EB4A2',
+      transform: { x: 0.5, y: 0.5, scaleX: 1.0, scaleY: 1.0, rotation: Math.PI * 0.5 }
+    });
+
+    return {
+      id: `box_${Date.now()}`,
+      name: isMosaic ? '虹彩水彩郁金香妆匣' : '敦煌螺钿彩蝶百宝匣',
+      boxType: bt.id,
+      shape: bt.shape,
+      lidStyle: bt.lid,
+      dimensions: { width: bt.w, height: bt.h, depth: bt.d, cornerRadius: 12 },
+      colors: isMosaic
+        ? { primary: '#F4DCE0', secondary: '#7EB8DA', accent: '#E8889C', lidColor: '#FCECEF', target: 'all' }
+        : { primary: '#181820', secondary: '#3EB4A2', accent: '#E5B95C', lidColor: '#1E1E2A', target: 'all' },
+      material: bt.mat,
+      surfaces,
+      interior: {
+        layout: 'grid6',
+        material: 'red_velvet',
+        inscription: '长乐珍藏'
+      },
+      ornaments: [
+        { id: 'orn_1', type: 'brass_clasp', color: '#E5B95C', x: 0.5, y: 0.54, scale: 1.0 }
+      ],
+      randomSeed: 202505,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+  }
+
+  let craftState = createDefaultCraftState('jewelry');
+
+  // 编辑器瞬态状态（不混入最终导出成品图）
+  const editorState = {
+    currentStep: 0,
+    completedSteps: [0],
+    viewMode: '3d',        // '3d' | 'open' | 'flat'
+    cameraAngle: 'iso',    // 'iso' | 'front' | 'top'
+    activeSurface: 'lidTop',
+    selectedLayerId: 'lyr_init_1',
+    selectedOrnamentId: 'orn_1',
+    activeTool: 'select',  // 'select' | 'brush' | 'pencil' | 'marker' | 'eraser' | 'line' | 'rect' | 'circle' | 'text' | 'eyedropper'
+    brushColor: '#3EB4A2',
+    brushSize: 5,
+    brushOpacity: 0.95,
+    brushDash: 'solid',    // 'solid' | 'dashed' | 'dotted'
+    zoom: 1.0,
+    panX: 0,
+    panY: 0
+  };
+
+  // 撤销与重做栈
+  const historyStack = { past: [], future: [], max: 30 };
+  function cloneCraft(s) { return JSON.parse(JSON.stringify(s)); }
+  function recordHistory() {
+    historyStack.past.push(cloneCraft(craftState));
+    if (historyStack.past.length > historyStack.max) historyStack.past.shift();
+    historyStack.future.length = 0;
+    syncHistoryBtns();
+  }
+  function undo() {
+    if (!historyStack.past.length) return;
+    historyStack.future.push(cloneCraft(craftState));
+    craftState = historyStack.past.pop();
+    markAllSurfacesDirty();
+    syncHistoryBtns();
+    syncAllUI();
+    scheduleAutoSave();
+  }
+  function redo() {
+    if (!historyStack.future.length) return;
+    historyStack.past.push(cloneCraft(craftState));
+    craftState = historyStack.future.pop();
+    markAllSurfacesDirty();
+    syncHistoryBtns();
+    syncAllUI();
+    scheduleAutoSave();
+  }
+  function syncHistoryBtns() {
+    document.getElementById('undoBtn').disabled = historyStack.past.length === 0;
+    document.getElementById('redoBtn').disabled = historyStack.future.length === 0;
+  }
+
+  /* ============================================================================
+   * 23. IndexedDB Manager & 24. Asset Manager (HanCraftBoxStudioDB -> crafts/assets/snapshots/settings)
+   * ============================================================================ */
+  const DB_NAME = 'HanCraftBoxStudioDB';
+  const DB_VER = 1;
+  const loadedImageCache = new Map(); // assetId -> HTMLImageElement
+
+  function openBoxDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('IndexedDB 不可用'));
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('crafts')) db.createObjectStore('crafts', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function setSaveStatus(text, ok = true) {
+    const tEl = document.getElementById('saveText');
+    const dEl = document.getElementById('saveDot');
+    if (tEl) tEl.textContent = text;
+    if (dEl) dEl.style.background = ok ? '#5EE2B8' : '#F28B74';
+  }
+
+  async function storeAssetBlobToDB(blob, width, height) {
+    const assetId = `asset_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
+    const rec = { id: assetId, blob, mimeType: blob.type || 'image/png', width, height, size: blob.size, createdAt: Date.now() };
+    const db = await openBoxDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('assets', 'readwrite');
+      tx.objectStore('assets').put(rec);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    return assetId;
+  }
+
+  async function ensureAssetImageLoaded(assetId) {
+    if (loadedImageCache.has(assetId)) return loadedImageCache.get(assetId);
+    try {
+      const db = await openBoxDB();
+      const rec = await new Promise((resolve) => {
+        const tx = db.transaction('assets', 'readonly');
+        const req = tx.objectStore('assets').get(assetId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+      if (!rec || !rec.blob) return null;
+      const url = URL.createObjectURL(rec.blob);
+      const img = await new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = url;
+      });
+      if (img) loadedImageCache.set(assetId, img);
+      return img;
+    } catch (_) { return null; }
+  }
+
+  async function hydrateAllCraftAssets(stateObj) {
+    const promises = [];
+    Object.values(stateObj.surfaces || {}).forEach(surf => {
+      (surf.layers || []).forEach(lyr => {
+        if (lyr.type === 'image' && lyr.assetId) {
+          promises.push(ensureAssetImageLoaded(lyr.assetId));
+        }
+      });
+    });
+    await Promise.all(promises);
+    markAllSurfacesDirty();
+    requestRender();
+  }
+
+  async function saveCraftToDB(snapshotBlob = null) {
+    craftState.updatedAt = Date.now();
+    const rec = {
+      id: craftState.id,
+      name: craftState.name,
+      boxType: craftState.boxType,
+      craftState: cloneCraft(craftState),
+      createdAt: craftState.createdAt,
+      updatedAt: craftState.updatedAt
+    };
+    try {
+      const db = await openBoxDB();
+      await new Promise((resolve, reject) => {
+        const stores = snapshotBlob ? ['crafts', 'settings', 'snapshots'] : ['crafts', 'settings'];
+        const tx = db.transaction(stores, 'readwrite');
+        tx.objectStore('crafts').put(rec);
+        tx.objectStore('settings').put({ key: 'last_session', lastCraftId: rec.id, updatedAt: Date.now() });
+        if (snapshotBlob) {
+          tx.objectStore('snapshots').put({ id: rec.id, craftId: rec.id, blob: snapshotBlob, createdAt: Date.now() });
+        }
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      setSaveStatus('作品与图层已自动保存', true);
+    } catch (_) {
+      setSaveStatus('暂存受限，已保留内存状态', false);
+    }
+  }
+
+  async function loadLastCraftFromDB() {
+    try {
+      const db = await openBoxDB();
+      const s = await new Promise(r => {
+        const req = db.transaction('settings', 'readonly').objectStore('settings').get('last_session');
+        req.onsuccess = () => r(req.result); req.onerror = () => r(null);
+      });
+      if (!s || !s.lastCraftId) return null;
+      return await new Promise(r => {
+        const req = db.transaction('crafts', 'readonly').objectStore('crafts').get(s.lastCraftId);
+        req.onsuccess = () => r(req.result); req.onerror = () => r(null);
+      });
+    } catch (_) { return null; }
+  }
+
+  let saveDebounceTimer = null;
+  function scheduleAutoSave() {
+    setSaveStatus('正在同步…', true);
+    if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = setTimeout(() => saveCraftToDB(), 480);
+  }
+
+  /* ============================================================================
+   * 13. Surface Renderer (多表面离屏渲染引擎：材质 + 边框 + 纹样 + 上传图片 + 独立绘画层)
+   * ============================================================================ */
+  const surfaceCanvases = {};
+  const surfaceDirty = {};
+
+  function markSurfaceDirty(surfId) { surfaceDirty[surfId] = true; requestRender(); }
+  function markAllSurfacesDirty() {
+    Object.keys(SURFACE_META).forEach(k => { surfaceDirty[k] = true; });
+    requestRender();
+  }
+
+  function mulberry32(seed) {
+    return function() {
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // 绘制单个表面的程序化材质底色（含参考图1水彩马赛克方砖 & 参考图2黑漆螺钿星芒）
+  function drawSurfaceMaterialBase(c, w, h, surfId) {
+    const isLid = surfId === 'lidTop' || surfId === 'lidFront';
+    const baseHex = isLid ? (craftState.colors.lidColor || craftState.colors.primary) : craftState.colors.primary;
+    const rand = mulberry32((craftState.randomSeed || 202505) + surfId.length * 131);
+
+    c.fillStyle = baseHex;
+    c.fillRect(0, 0, w, h);
+
+    const mat = craftState.material;
+    if (mat === 'mosaic_tile') {
+      // 参考图1：梦幻水彩马赛克方砖 + 柔白砖缝 + 随机手绘小花/星芒/蝴蝶结
+      const cols = 6, rows = Math.max(2, Math.round(h / (w / cols)));
+      const cellW = w / cols, cellH = h / rows;
+      const gap = 5;
+      c.fillStyle = '#F7F4EE';
+      c.fillRect(0, 0, w, h);
+
+      const pastelPool = ['#F5C6CE', '#C8B8DB', '#8BC4DA', '#9AD6C2', '#F7D8BA', '#E8A2B8', '#B6C9F0'];
+      for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+          const x = col * cellW + gap, y = r * cellH + gap;
+          const cw = cellW - gap * 2, ch = cellH - gap * 2;
+          const c1 = pastelPool[Math.floor(rand() * pastelPool.length)];
+          const c2 = pastelPool[Math.floor(rand() * pastelPool.length)];
+          const g = c.createLinearGradient(x, y, x + cw, y + ch);
+          g.addColorStop(0, c1); g.addColorStop(1, c2);
+          c.fillStyle = g;
+          c.beginPath(); c.roundRect(x, y, cw, ch, 6); c.fill();
+
+          // 砖内随机点缀参考图1的白色小蝴蝶结、四叶花、十字星芒
+          const pick = rand();
+          c.save();
+          c.translate(x + cw * 0.5, y + ch * 0.5);
+          if (pick < 0.16) {
+            c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.6;
+            c.beginPath(); c.moveTo(-10, 0); c.lineTo(10, 0); c.moveTo(0, -10); c.lineTo(0, 10); c.stroke();
+          } else if (pick < 0.28) {
+            c.fillStyle = 'rgba(255,255,255,0.85)';
+            c.beginPath(); c.moveTo(0, 0); c.lineTo(-9, -6); c.lineTo(-9, 6); c.closePath();
+            c.moveTo(0, 0); c.lineTo(9, -6); c.lineTo(9, 6); c.closePath(); c.fill();
+          }
+          c.restore();
+        }
+      }
+    } else if (mat === 'nacre_black') {
+      // 参考图2：玄黑大漆底 + 幻彩螺钿微粒与四角金色星芒
+      const g = c.createRadialGradient(w * 0.35, h * 0.3, 10, w * 0.5, h * 0.5, w * 0.8);
+      g.addColorStop(0, shadeHex(baseHex, 0.22));
+      g.addColorStop(1, baseHex);
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      const nacreCols = ['#3EB4A2', '#F2A2B8', '#E5B95C', '#7698E8'];
+      for (let i = 0; i < 38; i++) {
+        c.fillStyle = nacreCols[i % nacreCols.length];
+        c.globalAlpha = 0.18 + rand() * 0.35;
+        c.beginPath(); c.arc(rand() * w, rand() * h, 1 + rand() * 2.2, 0, Math.PI * 2); c.fill();
+      }
+      c.globalAlpha = 1;
+    } else if (mat === 'rosewood' || mat === 'ebony' || mat === 'bamboo') {
+      c.strokeStyle = mat === 'bamboo' ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.22)';
+      c.lineWidth = 1.6;
+      for (let y = 6; y < h; y += 11) {
+        c.beginPath();
+        c.moveTo(0, y);
+        c.bezierCurveTo(w * 0.33, y + (rand() - 0.5) * 14, w * 0.66, y + (rand() - 0.5) * 14, w, y);
+        c.stroke();
+      }
+    } else if (mat === 'brocade' || mat === 'silk') {
+      c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1.2;
+      for (let y = 0; y < h; y += 28) {
+        for (let x = 0; x < w; x += 28) {
+          c.beginPath();
+          c.moveTo(x + 14, y); c.lineTo(x + 28, y + 14); c.lineTo(x + 14, y + 28); c.lineTo(x, y + 14);
+          c.closePath(); c.stroke();
+        }
+      }
+    } else if (mat === 'jade') {
+      for (let i = 0; i < 12; i++) {
+        const rx = rand() * w, ry = rand() * h, rr = 25 + rand() * 55;
+        const jg = c.createRadialGradient(rx, ry, 2, rx, ry, rr);
+        jg.addColorStop(0, 'rgba(255,255,255,0.22)'); jg.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = jg; c.beginPath(); c.arc(rx, ry, rr, 0, Math.PI * 2); c.fill();
+      }
+    }
+  }
+
+  // 绘制表面独立边框图层
+  function drawSurfaceBorder(c, w, h, borderCfg) {
+    if (!borderCfg || borderCfg.type === 'none') return;
+    const bCol = borderCfg.color || craftState.colors.accent;
+    const bw = Number(borderCfg.width) || 3;
+    const pad = 12;
+
+    c.save();
+    c.strokeStyle = bCol; c.fillStyle = bCol; c.lineWidth = bw;
+
+    if (borderCfg.type === 'single') {
+      c.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+    } else if (borderCfg.type === 'double') {
+      c.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+      c.lineWidth = Math.max(1, bw * 0.6);
+      c.strokeRect(pad + 7, pad + 7, w - (pad + 7) * 2, h - (pad + 7) * 2);
+    } else if (borderCfg.type === 'fret') {
+      c.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+      c.lineWidth = 1.5;
+      for (let x = pad + 12; x < w - pad - 18; x += 22) {
+        c.strokeRect(x, pad + 4, 12, 8);
+        c.strokeRect(x, h - pad - 12, 12, 8);
+      }
+    } else if (borderCfg.type === 'diamond') {
+      // 参考图2右二：彩色菱格连珠边框
+      c.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+      for (let x = pad + 20; x < w - pad - 16; x += 28) {
+        [pad, h - pad].forEach(yy => {
+          c.fillStyle = '#F2A2B8';
+          c.beginPath(); c.moveTo(x, yy - 6); c.lineTo(x + 8, yy); c.lineTo(x, yy + 6); c.lineTo(x - 8, yy); c.closePath(); c.fill();
+          c.fillStyle = '#3EB4A2';
+          c.beginPath(); c.arc(x, yy, 2.5, 0, Math.PI * 2); c.fill();
+        });
+      }
+    } else if (borderCfg.type === 'cloud' || borderCfg.type === 'floral') {
+      c.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+      for (let x = pad + 24; x < w - pad - 20; x += 36) {
+        c.beginPath(); c.arc(x, pad + 6, 7, 0, Math.PI); c.stroke();
+        c.beginPath(); c.arc(x, h - pad - 6, 7, Math.PI, 0); c.stroke();
+      }
+    } else if (borderCfg.type === 'metal_wrap') {
+      c.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+      const cs = 26;
+      [[pad, pad, 1, 1], [w - pad, pad, -1, 1], [pad, h - pad, 1, -1], [w - pad, h - pad, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+        c.beginPath();
+        c.moveTo(cx, cy); c.lineTo(cx + dx * cs, cy); c.lineTo(cx, cy + dy * cs);
+        c.closePath(); c.fill();
+      });
+    }
+    c.restore();
+  }
+
+  // 绘制 12 种华丽矢量纹样（重点还原参考图2的彩蝶菱锦带、金飞燕、八芒星、翡翠卷云及参考图1的水彩郁金香）
+  function drawPatternGraphic(c, patId, col) {
+    c.save();
+    if (patId === 'butterfly_strip') {
+      // 参考图2左二：粉黄渐变描金锦带 + 多只彩蝶与菱形宝相花
+      const bg = c.createLinearGradient(0, -135, 0, 135);
+      bg.addColorStop(0, '#F5B8C8'); bg.addColorStop(0.5, '#FFFDF9'); bg.addColorStop(1, '#F5E663');
+      c.fillStyle = bg; c.strokeStyle = '#E5B95C'; c.lineWidth = 3;
+      c.beginPath(); c.roundRect(-34, -135, 68, 270, 18); c.fill(); c.stroke();
+      // 锦带内3只彩蝶
+      [-75, 0, 75].forEach((by, idx) => {
+        const wingCol = idx === 0 ? '#362D42' : (idx === 1 ? col : '#5B8EE6');
+        [-1, 1].forEach(dir => {
+          c.fillStyle = wingCol; c.strokeStyle = '#E5B95C'; c.lineWidth = 1.2;
+          c.beginPath();
+          c.moveTo(0, by); c.bezierCurveTo(dir * 26, by - 22, dir * 30, by + 4, 0, by + 4);
+          c.bezierCurveTo(dir * 22, by + 6, dir * 18, by + 22, 0, by + 8);
+          c.fill(); c.stroke();
+        });
+      });
+      // 菱形花心
+      [-38, 38].forEach(dy => {
+        c.fillStyle = '#E8889C';
+        c.beginPath(); c.moveTo(0, dy - 10); c.lineTo(10, dy); c.lineTo(0, dy + 10); c.lineTo(-10, dy); c.closePath(); c.fill();
+      });
+    } else if (patId === 'golden_swallow') {
+      // 参考图2中列：流金与翠羽双飞燕 + 珍珠虚线轨迹
+      c.strokeStyle = 'rgba(255,255,255,0.65)'; c.lineWidth = 1.6; c.setLineDash([2, 5]);
+      c.beginPath(); c.moveTo(0, -125); c.bezierCurveTo(45, -50, -45, 50, 0, 125); c.stroke();
+      c.setLineDash([]);
+      [[-8, -55, '#F7E7C4', '#D9A441', 1], [8, 55, '#E8F7F4', '#3EB4A2', -1]].forEach(([sx, sy, c1, c2, dir]) => {
+        c.save(); c.translate(sx, sy); c.scale(dir, 1);
+        c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(-22, 18); c.quadraticCurveTo(0, -8, 36, -42);
+        c.quadraticCurveTo(10, 4, 4, 18);
+        c.quadraticCurveTo(22, 12, 38, -10);
+        c.quadraticCurveTo(8, 22, -22, 18);
+        c.fill(); c.stroke();
+        c.fillStyle = '#D94E5A'; c.beginPath(); c.arc(-6, 8, 2.5, 0, Math.PI * 2); c.fill();
+        c.restore();
+      });
+    } else if (patId === 'eight_star') {
+      // 参考图2中心：八芒曜星宝相花
+      for (let i = 0; i < 8; i++) {
+        c.save(); c.rotate((i / 8) * Math.PI * 2);
+        c.fillStyle = i % 2 === 0 ? col : '#8CA8E8';
+        c.strokeStyle = '#FFF5D6'; c.lineWidth = 1.2;
+        c.beginPath(); c.ellipse(0, -34, 7, 28, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.restore();
+      }
+      c.fillStyle = '#3EB4A2'; c.beginPath(); c.arc(0, 0, 12, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#FFF9E6'; c.beginPath(); c.arc(0, 0, 5, 0, Math.PI * 2); c.fill();
+    } else if (patId === 'dunhuang_lozenge') {
+      // 参考图2右二：敦煌连珠四瓣菱格串
+      [-70, 0, 70].forEach(dy => {
+        c.fillStyle = col; c.strokeStyle = '#7698E8'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(0, dy - 30); c.lineTo(24, dy); c.lineTo(0, dy + 30); c.lineTo(-24, dy); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = '#23202A';
+        c.beginPath(); c.moveTo(0, dy - 16); c.lineTo(13, dy); c.lineTo(0, dy + 16); c.lineTo(-13, dy); c.closePath(); c.fill();
+        c.fillStyle = '#5AC4A8'; c.beginPath(); c.arc(0, dy, 5, 0, Math.PI * 2); c.fill();
+      });
+    } else if (patId === 'turquoise_scroll') {
+      // 参考图2最右：松石绿嵌金连绵唐草卷云
+      c.strokeStyle = col; c.lineWidth = 9; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0, -110); c.bezierCurveTo(48, -50, -48, 50, 0, 110); c.stroke();
+      c.strokeStyle = '#E5B95C'; c.lineWidth = 2.4; c.stroke();
+      [[-18, -55], [18, 0], [-16, 55]].forEach(([cx, cy]) => {
+        c.fillStyle = '#D9483B'; c.beginPath(); c.arc(cx, cy, 6.5, 0, Math.PI * 2); c.fill();
+      });
+    } else if (patId === 'lotus_tendril') {
+      // 参考图2最左：青金石蓝莲与翠叶金丝蔓
+      c.strokeStyle = '#E5B95C'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, -100); c.bezierCurveTo(-40, -40, 40, 40, 0, 100); c.stroke();
+      c.fillStyle = '#2B62C9'; c.strokeStyle = col; c.lineWidth = 2;
+      c.beginPath(); c.arc(-15, -45, 20, 0, Math.PI); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = col;
+      [[12, 10], [-14, 55]].forEach(([lx, ly]) => {
+        for (let i = -1; i <= 1; i++) {
+          c.beginPath(); c.ellipse(lx + i * 8, ly, 5, 14, i * 0.45, 0, Math.PI * 2); c.fill();
+        }
+      });
+    } else if (patId === 'watercolor_tulip') {
+      // 参考图1右下：温柔水彩郁金香花苞与粉绿长叶
+      c.strokeStyle = '#8CC29E'; c.lineWidth = 5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0, 15); c.quadraticCurveTo(-8, 60, -18, 105); c.stroke();
+      c.fillStyle = '#A8D8B9';
+      c.beginPath(); c.ellipse(-18, 65, 12, 38, -0.35, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(14, 70, 11, 34, 0.35, 0, Math.PI * 2); c.fill();
+      const tg = c.createRadialGradient(-8, -18, 4, 0, -10, 42);
+      tg.addColorStop(0, '#FFF5F2'); tg.addColorStop(0.6, col); tg.addColorStop(1, '#E68A98');
+      c.fillStyle = tg;
+      c.beginPath(); c.arc(0, -12, 32, 0, Math.PI);
+      c.bezierCurveTo(-32, -48, -8, -52, 0, -34);
+      c.bezierCurveTo(8, -52, 32, -48, 32, -12);
+      c.fill();
+    } else if (patId === 'crystal_drop') {
+      // 参考图1：切面碧玉水滴宝石
+      c.fillStyle = col; c.strokeStyle = '#FFF'; c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(0, -42); c.bezierCurveTo(28, 4, 24, 38, 0, 38);
+      c.bezierCurveTo(-24, 38, -28, 4, 0, -42);
+      c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.65)';
+      c.beginPath(); c.ellipse(-6, 10, 4, 12, -0.2, 0, Math.PI * 2); c.fill();
+    } else if (patId === 'clover_tile') {
+      // 参考图1：四叶蓝花纹
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI * 0.5;
+        c.fillStyle = col; c.strokeStyle = '#FFF'; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(Math.cos(a) * 16, Math.sin(a) * 16, 15, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+      c.fillStyle = '#F7D268'; c.beginPath(); c.arc(0, 0, 7, 0, Math.PI * 2); c.fill();
+    } else {
+      // 经典祥云 / 团寿回纹 / 瑞龙纹
+      c.strokeStyle = col; c.lineWidth = 3.5;
+      c.beginPath(); c.arc(0, 0, 34, 0, Math.PI * 2); c.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        c.beginPath(); c.arc(Math.cos(a) * 18, Math.sin(a) * 18, 10, 0, Math.PI * 1.5); c.stroke();
+      }
+    }
+    c.restore();
+  }
+
+  // 核心：将指定表面 (surfId) 的材质、边框、内部布局及所有用户图层渲染到其离屏 Canvas
+  function getRenderedSurfaceCanvas(surfId) {
+    const meta = SURFACE_META[surfId] || SURFACE_META.lidTop;
+    if (!surfaceCanvases[surfId]) {
+      const cvs = document.createElement('canvas');
+      cvs.width = meta.width; cvs.height = meta.height;
+      surfaceCanvases[surfId] = cvs;
+      surfaceDirty[surfId] = true;
+    }
+    const cvs = surfaceCanvases[surfId];
+    if (!surfaceDirty[surfId]) return cvs;
+    surfaceDirty[surfId] = false;
+
+    const c = cvs.getContext('2d');
+    const w = meta.width, h = meta.height;
+    c.clearRect(0, 0, w, h);
+
+    // 1. 渲染底材或内部绒布分格
+    if (surfId === 'interior') {
+      drawInteriorSurfaceBase(c, w, h);
+    } else {
+      drawSurfaceMaterialBase(c, w, h, surfId);
+      const surfData = craftState.surfaces[surfId];
+      if (surfData && surfData.border) {
+        drawSurfaceBorder(c, w, h, surfData.border);
+      }
+    }
+
+    // 2. 渲染该表面的所有独立图层（严格保护：橡皮擦只在独立 drawing 离屏层内合成，绝不擦破盒底色！）
+    const surfObj = craftState.surfaces[surfId];
+    const layers = (surfObj && Array.isArray(surfObj.layers)) ? surfObj.layers : [];
+
+    layers.forEach(lyr => {
+      if (lyr.visible === false) return;
+      c.save();
+      c.globalAlpha = clamp(lyr.opacity ?? 1, 0.05, 1);
+      const tf = lyr.transform || { x: 0.5, y: 0.5, scaleX: 1, scaleY: 1, rotation: 0 };
+
+      if (lyr.type === 'drawing') {
+        // 独立绘画离屏合成层，使得 eraser 仅擦除笔画而不伤害底层材质
+        const drawBuf = document.createElement('canvas');
+        drawBuf.width = w; drawBuf.height = h;
+        const dc = drawBuf.getContext('2d');
+        (lyr.strokes || []).forEach(st => renderSingleStroke(dc, st, w, h));
+        c.translate(tf.x * w, tf.y * h);
+        c.rotate(tf.rotation || 0);
+        c.scale(tf.scaleX || 1, tf.scaleY || 1);
+        c.drawImage(drawBuf, -w * 0.5, -h * 0.5);
+      } else {
+        c.translate(tf.x * w, tf.y * h);
+        c.rotate(tf.rotation || 0);
+        c.scale(tf.scaleX || 1, tf.scaleY || 1);
+
+        if (lyr.type === 'pattern') {
+          drawPatternGraphic(c, lyr.patternId, lyr.color || craftState.colors.accent);
+        } else if (lyr.type === 'image' && lyr.assetId) {
+          const img = loadedImageCache.get(lyr.assetId);
+          if (img) {
+            const fit = lyr.fitMode || 'contain';
+            const iw = img.naturalWidth || 200, ih = img.naturalHeight || 200;
+            const targetW = fit === 'cover' ? w : Math.min(w * 0.72, iw * (h * 0.72 / ih));
+            const targetH = fit === 'cover' ? h : targetW * (ih / iw);
+            // 支持用户裁剪框 cropRatio
+            const cr = lyr.crop || { x: 0, y: 0, w: 1, h: 1 };
+            c.drawImage(
+              img,
+              cr.x * iw, cr.y * ih, cr.w * iw, cr.h * ih,
+              -targetW * 0.5, -targetH * 0.5, targetW, targetH
+            );
+          }
+        } else if (lyr.type === 'text') {
+          c.fillStyle = lyr.color || '#FFF9E6';
+          c.font = `800 ${lyr.fontSize || 30}px "Songti SC", "STSong", "Noto Serif SC", serif`;
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(lyr.text || '长乐', 0, 0);
+        } else if (lyr.type === 'shape') {
+          c.strokeStyle = lyr.color || '#E5B95C';
+          c.fillStyle = lyr.fillColor || 'rgba(229, 185, 92, 0.2)';
+          c.lineWidth = lyr.lineWidth || 3;
+          if (lyr.shapeType === 'rect') {
+            c.beginPath(); c.roundRect(-55, -38, 110, 76, 8); c.fill(); c.stroke();
+          } else if (lyr.shapeType === 'circle') {
+            c.beginPath(); c.arc(0, 0, 46, 0, Math.PI * 2); c.fill(); c.stroke();
+          } else if (lyr.shapeType === 'line') {
+            c.beginPath(); c.moveTo(-65, 0); c.lineTo(65, 0); c.stroke();
+          }
+        }
+      }
+      c.restore();
+    });
+
+    return cvs;
+  }
+
+  function renderSingleStroke(dc, st, w, h) {
+    if (!st.points || !st.points.length) return;
+    dc.save();
+    if (st.tool === 'eraser') {
+      dc.globalCompositeOperation = 'destination-out';
+      dc.strokeStyle = 'rgba(0,0,0,1)';
+    } else {
+      dc.globalCompositeOperation = 'source-over';
+      dc.strokeStyle = st.color || '#3EB4A2';
+      dc.globalAlpha = st.tool === 'marker' ? (st.opacity || 0.9) * 0.48 : (st.opacity || 0.95);
+    }
+    dc.lineWidth = st.tool === 'pencil' ? Math.max(1.5, (st.size || 4) * 0.5) : (st.size || 5);
+    dc.lineCap = 'round'; dc.lineJoin = 'round';
+    if (st.dash === 'dashed') dc.setLineDash([10, 8]);
+    else if (st.dash === 'dotted') dc.setLineDash([2, 7]);
+
+    dc.beginPath();
+    dc.moveTo(st.points[0].x * w, st.points[0].y * h);
+    for (let i = 1; i < st.points.length; i++) {
+      dc.lineTo(st.points[i].x * w, st.points[i].y * h);
+    }
+    dc.stroke();
+    dc.restore();
+  }
+
+  function drawInteriorSurfaceBase(c, w, h) {
+    const lin = INTERIOR_LININGS.find(l => l.id === craftState.interior.material) || INTERIOR_LININGS[0];
+    c.fillStyle = lin.color;
+    c.fillRect(0, 0, w, h);
+
+    // 绒布内阴影边框
+    c.strokeStyle = shadeHex(lin.color, -0.35);
+    c.lineWidth = 14;
+    c.strokeRect(7, 7, w - 14, h - 14);
+    c.strokeStyle = '#D4A553'; c.lineWidth = 2;
+    c.strokeRect(16, 16, w - 32, h - 32);
+
+    // 隔板布局
+    const layout = craftState.interior.layout || 'grid6';
+    c.strokeStyle = '#C89B4B'; c.lineWidth = 7;
+    if (layout === 'double') {
+      c.beginPath(); c.moveTo(w * 0.5, 16); c.lineTo(w * 0.5, h - 16); c.stroke();
+    } else if (layout === 'triple') {
+      c.beginPath();
+      c.moveTo(w * 0.5, 16); c.lineTo(w * 0.5, h - 16);
+      c.moveTo(w * 0.5, h * 0.5); c.lineTo(w - 16, h * 0.5);
+      c.stroke();
+    } else if (layout === 'grid6') {
+      c.beginPath();
+      c.moveTo(w / 3, 16); c.lineTo(w / 3, h - 16);
+      c.moveTo((w * 2) / 3, 16); c.lineTo((w * 2) / 3, h - 16);
+      c.moveTo(16, h * 0.5); c.lineTo(w - 16, h * 0.5);
+      c.stroke();
+    } else if (layout === 'jewelry') {
+      c.beginPath(); c.moveTo(w * 0.45, 16); c.lineTo(w * 0.45, h - 16); c.stroke();
+      // 左侧戒指绒枕条
+      for (let y = 46; y < h - 40; y += 34) {
+        c.fillStyle = shadeHex(lin.color, 0.2);
+        c.beginPath(); c.roundRect(28, y, w * 0.45 - 48, 22, 11); c.fill();
+      }
+    }
+
+    // 内部铭文题字
+    if (craftState.interior.inscription) {
+      c.fillStyle = 'rgba(245, 220, 158, 0.85)';
+      c.font = '800 22px "Songti SC", serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(craftState.interior.inscription, w * 0.5, h - 38);
+    }
+  }
+
+  /* ============================================================================
+   * 12. Canvas Renderer (3D 等轴测立体盒匣投影 / 展开开盒视图 / 平面精细画板视图)
+   * ============================================================================ */
+  const canvas = document.getElementById('boxCanvas');
+  const ctx = canvas.getContext('2d');
+  let viewMetrics = { scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
+
+  function resizeCanvas() {
+    const wrap = document.getElementById('stageWrap');
+    const r = wrap.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    const scale = Math.min(r.width / LOGIC_W, r.height / LOGIC_H);
+    viewMetrics = {
+      scale,
+      offsetX: (r.width - LOGIC_W * scale) * 0.5,
+      offsetY: (r.height - LOGIC_H * scale) * 0.5,
+      dpr
+    };
+    requestRender();
+  }
+
+  // 将任意矩形表面贴图通过仿射变换映射并裁切绘制到四个顶点组成的平行四边形/等轴测面上
+  function drawTexturedQuad(c, imgCanvas, p0, p1, p2, p3, shadeAlpha = 0, clipShape = 'quad') {
+    const sw = imgCanvas.width, sh = imgCanvas.height;
+    c.save();
+    c.beginPath();
+    if (clipShape === 'round' || clipShape === 'oval') {
+      const cx = (p0.x + p2.x) * 0.5, cy = (p0.y + p2.y) * 0.5;
+      const rx = Math.hypot(p1.x - p0.x, p1.y - p0.y) * 0.52;
+      const ry = Math.hypot(p3.x - p0.x, p3.y - p0.y) * 0.52;
+      c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    } else if (clipShape === 'octagon') {
+      const lerpPt = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
+      const pts = [
+        lerpPt(p0, p1, 0.25), lerpPt(p0, p1, 0.75),
+        lerpPt(p1, p2, 0.25), lerpPt(p1, p2, 0.75),
+        lerpPt(p2, p3, 0.25), lerpPt(p2, p3, 0.75),
+        lerpPt(p3, p0, 0.25), lerpPt(p3, p0, 0.75)
+      ];
+      pts.forEach((pt, i) => { if (i === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y); });
+      c.closePath();
+    } else {
+      c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.lineTo(p2.x, p2.y); c.lineTo(p3.x, p3.y); c.closePath();
+    }
+    c.clip();
+
+    // 仿射矩阵: (0,0)->p0, (sw,0)->p1, (0,sh)->p3
+    c.transform(
+      (p1.x - p0.x) / sw, (p1.y - p0.y) / sw,
+      (p3.x - p0.x) / sh, (p3.y - p0.y) / sh,
+      p0.x, p0.y
+    );
+    c.drawImage(imgCanvas, 0, 0);
+
+    if (shadeAlpha !== 0) {
+      c.fillStyle = shadeAlpha > 0 ? `rgba(255,255,255,${shadeAlpha})` : `rgba(0,0,0,${-shadeAlpha})`;
+      c.fillRect(0, 0, sw, sh);
+    }
+    c.restore();
+
+    // 外轮廓金线勾边
+    c.save();
+    c.strokeStyle = 'rgba(200, 155, 75, 0.55)';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    if (clipShape === 'round' || clipShape === 'oval') {
+      const cx = (p0.x + p2.x) * 0.5, cy = (p0.y + p2.y) * 0.5;
+      const rx = Math.hypot(p1.x - p0.x, p1.y - p0.y) * 0.52;
+      const ry = Math.hypot(p3.x - p0.x, p3.y - p0.y) * 0.52;
+      c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    } else {
+      c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.lineTo(p2.x, p2.y); c.lineTo(p3.x, p3.y); c.closePath();
+    }
+    c.stroke();
+    c.restore();
+  }
+
+  // 绘制立体盒匣（支持斜上等轴测 / 正面 / 俯视 / 展开内部视图）
+  function render3DBoxScene(c, isExport = false) {
+    const dim = craftState.dimensions;
+    const W = 215 * clamp(dim.width || 1, 0.7, 1.35);
+    const D = 135 * clamp(dim.depth || 0.75, 0.5, 1.2);
+    const H = 148 * clamp(dim.height || 0.85, 0.45, 1.45);
+    const lidH = 42;
+    const shape = craftState.shape;
+    const angle = editorState.cameraAngle;
+    const isOpen = editorState.viewMode === 'open';
+
+    // 地面柔和投影
+    c.save();
+    c.fillStyle = 'rgba(25, 18, 14, 0.16)';
+    c.beginPath(); c.ellipse(CX, CY + H + 35, W * 0.95, D * 0.48, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+
+    if (angle === 'top') {
+      // 俯视视角：直接展示盒盖顶面（或开盒内部）的立体俯视投影
+      const surfId = isOpen ? 'interior' : 'lidTop';
+      const tex = getRenderedSurfaceCanvas(surfId);
+      const hw = W * 1.15, hh = D * 1.25;
+      drawTexturedQuad(c, tex,
+        { x: CX - hw, y: CY - hh }, { x: CX + hw, y: CY - hh },
+        { x: CX + hw, y: CY + hh }, { x: CX - hw, y: CY + hh },
+        0, shape
+      );
+      return;
+    }
+
+    if (angle === 'front') {
+      // 正面平视视角
+      const hw = W * 1.1;
+      const topY = CY - H * 0.7;
+      const midY = topY + lidH * 1.35;
+      const botY = midY + H * 1.15;
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('lidFront'),
+        { x: CX - hw, y: topY }, { x: CX + hw, y: topY },
+        { x: CX + hw, y: midY }, { x: CX - hw, y: midY }, 0.05
+      );
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('bodyFront'),
+        { x: CX - hw, y: midY }, { x: CX + hw, y: midY },
+        { x: CX + hw, y: botY }, { x: CX - hw, y: botY }, -0.05
+      );
+      drawOrnamentsOn3D(c, CX, midY, W * 2.2, H * 1.5);
+      return;
+    }
+
+    // 默认经典斜上方等轴测立体视图（Isometric 3D）
+    const baseCenterY = isOpen ? CY + 45 : CY - 25;
+    // 顶面菱形四顶点: T(后上), R(右), B(前下), L(左)
+    const T = { x: CX,     y: baseCenterY - D };
+    const R = { x: CX + W, y: baseCenterY };
+    const B = { x: CX,     y: baseCenterY + D };
+    const L = { x: CX - W, y: baseCenterY };
+
+    const shiftY = (pt, dy) => ({ x: pt.x, y: pt.y + dy });
+
+    if (isOpen) {
+      // 展开内部视图：下半部为打开的盒体与多格内衬，上半部为悬浮掀开的盒盖
+      const bodyBot = lidH + H;
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('bodyLeft'), L, B, shiftY(B, H), shiftY(L, H), -0.06);
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('bodyRight'), B, R, shiftY(R, H), shiftY(B, H), -0.18);
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('interior'), L, T, R, B, 0, shape);
+
+      // 悬浮在后上方的盒盖
+      const lidOffset = -185;
+      const LT = shiftY(T, lidOffset), LR = shiftY(R, lidOffset), LB = shiftY(B, lidOffset), LL = shiftY(L, lidOffset);
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('lidFront'), LL, LB, shiftY(LB, lidH), shiftY(LL, lidH), -0.05);
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('lidFront'), LB, LR, shiftY(LR, lidH), shiftY(LB, lidH), -0.15);
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('lidTop'), LL, LT, LR, LB, 0.06, shape);
+    } else {
+      // 闭合完整立体盒匣
+      // 1) 盒体左前侧 (bodyFront) 与右前侧 (bodyRight)
+      const bTopL = shiftY(L, lidH), bTopB = shiftY(B, lidH), bTopR = shiftY(R, lidH);
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('bodyFront'), bTopL, bTopB, shiftY(bTopB, H), shiftY(bTopL, H), -0.05);
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('bodyRight'), bTopB, bTopR, shiftY(bTopR, H), shiftY(bTopB, H), -0.18);
+
+      // 多层盒食盒的腰线分格金边
+      if (craftState.shape === 'multi') {
+        c.save();
+        c.strokeStyle = craftState.colors.accent; c.lineWidth = 3.5;
+        c.beginPath();
+        c.moveTo(bTopL.x, bTopL.y + H * 0.5);
+        c.lineTo(bTopB.x, bTopB.y + H * 0.5);
+        c.lineTo(bTopR.x, bTopR.y + H * 0.5);
+        c.stroke();
+        c.restore();
+      }
+
+      // 2) 盒盖前侧檐 (lidFront)
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('lidFront'), L, B, bTopB, bTopL, 0);
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('lidFront'), B, R, bTopR, bTopB, -0.12);
+
+      // 3) 盒盖顶面 (lidTop) + 不同盒盖样式的立体穹顶修饰
+      drawLidCrownDecoration(c, L, T, R, B);
+      drawTexturedQuad(c, getRenderedSurfaceCanvas('lidTop'), L, T, R, B, 0.05, shape);
+
+      // 4) 立体装饰配件 (锁扣、角花、流苏)
+      drawOrnamentsOn3D(c, B.x, B.y + lidH, W * 1.6, H * 1.4);
+    }
+  }
+
+  function drawLidCrownDecoration(c, L, T, R, B) {
+    const ls = craftState.lidStyle;
+    if (ls === 'dome' || ls === 'arch') {
+      c.save();
+      const g = c.createLinearGradient(L.x, T.y - 26, R.x, B.y);
+      g.addColorStop(0, shadeHex(craftState.colors.lidColor || craftState.colors.primary, 0.25));
+      g.addColorStop(1, craftState.colors.accent);
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(L.x, L.y);
+      c.quadraticCurveTo(CX, T.y - 38, R.x, R.y);
+      c.lineTo(T.x, T.y);
+      c.closePath();
+      c.fill();
+      c.restore();
+    } else if (ls === 'double' || ls === 'han') {
+      c.save();
+      c.strokeStyle = craftState.colors.accent; c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(L.x * 0.85 + CX * 0.15, L.y - 12);
+      c.lineTo(CX, T.y * 0.85 + CY * 0.15 - 12);
+      c.lineTo(R.x * 0.85 + CX * 0.15, R.y - 12);
+      c.stroke();
+      c.restore();
+    }
+  }
+
+  function drawOrnamentsOn3D(c, centerX, centerY, spanW, spanH) {
+    (craftState.ornaments || []).forEach(orn => {
+      const ox = centerX + (orn.x - 0.5) * spanW;
+      const oy = centerY + (orn.y - 0.5) * spanH;
+      const col = orn.color || craftState.colors.accent;
+      c.save();
+      c.translate(ox, oy);
+      c.scale(orn.scale || 1, orn.scale || 1);
+
+      if (orn.type === 'brass_clasp') {
+        // 汉式如意锁扣
+        c.fillStyle = col; c.strokeStyle = '#3D2817'; c.lineWidth = 1.6;
+        c.beginPath(); c.roundRect(-24, -16, 48, 32, 8); c.fill(); c.stroke();
+        c.fillStyle = '#FFF3D1';
+        c.beginPath(); c.arc(0, 2, 9, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#2B1D16'; c.fillRect(-2, 0, 4, 10);
+      } else if (orn.type === 'corner_gold') {
+        c.fillStyle = col; c.strokeStyle = '#FFF3D1'; c.lineWidth = 1.3;
+        c.beginPath(); c.moveTo(-18, -18); c.lineTo(18, -18); c.lineTo(-18, 18); c.closePath(); c.fill(); c.stroke();
+      } else if (orn.type === 'jade_plaque') {
+        c.fillStyle = col; c.strokeStyle = '#E5B95C'; c.lineWidth = 2.2;
+        c.beginPath(); c.arc(0, 0, 18, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.strokeStyle = '#FFF'; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.moveTo(0, -8); c.lineTo(0, 8); c.stroke();
+      } else if (orn.type === 'ring_tassel') {
+        c.strokeStyle = '#E5B95C'; c.lineWidth = 3.5;
+        c.beginPath(); c.arc(0, -14, 10, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = col; c.lineWidth = 2;
+        for (let i = -4; i <= 4; i++) {
+          c.beginPath(); c.moveTo(0, -4); c.quadraticCurveTo(i * 2.5, 22, i * 3.8, 48); c.stroke();
+        }
+      } else if (orn.type === 'butterfly_pin') {
+        [-1, 1].forEach(dir => {
+          c.fillStyle = col; c.strokeStyle = '#FFF5D6'; c.lineWidth = 1.2;
+          c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(dir * 22, -18, dir * 24, 10, 0, 8); c.fill(); c.stroke();
+        });
+      } else {
+        c.fillStyle = col;
+        [[-28, -18], [28, -18], [-28, 18], [28, 18]].forEach(([px, py]) => {
+          c.beginPath(); c.arc(px, py, 4.5, 0, Math.PI * 2); c.fill();
+        });
+      }
+      c.restore();
+    });
+  }
+
+  // 平面精细创作视图渲染（支持选中图层包围盒控制点、实时笔画预览、裁剪边界）
+  function getFlatSurfaceRect() {
+    const meta = SURFACE_META[editorState.activeSurface] || SURFACE_META.lidTop;
+    const x = (LOGIC_W - meta.width) * 0.5;
+    const y = (LOGIC_H - meta.height) * 0.5 - 20;
+    return { x, y, w: meta.width, h: meta.height, meta };
+  }
+
+  let activeDraftStroke = null;
+  let activeDraftShape = null;
+
+  function renderFlatEditorScene(c) {
+    const r = getFlatSurfaceRect();
+    const surfCanvas = getRenderedSurfaceCanvas(editorState.activeSurface);
+
+    c.save();
+    // 平面画板阴影与外框
+    c.fillStyle = 'rgba(20, 16, 14, 0.14)';
+    c.beginPath(); c.roundRect(r.x + 8, r.y + 10, r.w, r.h, 12); c.fill();
+
+    // 严格 Clip 盒面边界：确保上传图片和绘画绝不溢出当前盒面
+    c.save();
+    c.beginPath();
+    if ((craftState.shape === 'round' || craftState.shape === 'oval') && editorState.activeSurface === 'lidTop') {
+      c.ellipse(r.x + r.w * 0.5, r.y + r.h * 0.5, r.w * 0.48, r.h * 0.48, 0, 0, Math.PI * 2);
+    } else {
+      c.roundRect(r.x, r.y, r.w, r.h, 10);
+    }
+    c.clip();
+    c.drawImage(surfCanvas, r.x, r.y);
+
+    // 正在绘制中的实时笔画或几何图形预览
+    if (activeDraftStroke) {
+      c.save();
+      c.translate(r.x, r.y);
+      renderSingleStroke(c, activeDraftStroke, r.w, r.h);
+      c.restore();
+    }
+    if (activeDraftShape) {
+      c.save();
+      c.strokeStyle = editorState.brushColor;
+      c.lineWidth = editorState.brushSize;
+      const sx = r.x + activeDraftShape.x0 * r.w, sy = r.y + activeDraftShape.y0 * r.h;
+      const ex = r.x + activeDraftShape.x1 * r.w, ey = r.y + activeDraftShape.y1 * r.h;
+      c.beginPath();
+      if (activeDraftShape.tool === 'line') {
+        c.moveTo(sx, sy); c.lineTo(ex, ey);
+      } else if (activeDraftShape.tool === 'rect') {
+        c.rect(sx, sy, ex - sx, ey - sy);
+      } else if (activeDraftShape.tool === 'circle') {
+        c.arc(sx, sy, Math.hypot(ex - sx, ey - sy), 0, Math.PI * 2);
+      }
+      c.stroke();
+      c.restore();
+    }
+    c.restore();
+
+    // 画板金色参考外框与尺寸标注
+    c.strokeStyle = '#C89B4B'; c.lineWidth = 2;
+    c.strokeRect(r.x, r.y, r.w, r.h);
+    c.fillStyle = '#6B574C'; c.font = '700 13px "Songti SC", serif';
+    c.textAlign = 'left';
+    c.fillText(`当前平面创作区：${r.meta.name} (${r.w}×${r.h})`, r.x, r.y - 12);
+
+    // 绘制当前选中图层的绿色/朱砂包围盒（仅属于 EditorState，不进入成品图）
+    const surfObj = craftState.surfaces[editorState.activeSurface];
+    const selLyr = (surfObj && surfObj.layers || []).find(l => l.id === editorState.selectedLayerId);
+    if (selLyr && selLyr.visible !== false && editorState.activeTool === 'select') {
+      const tf = selLyr.transform || { x: 0.5, y: 0.5, scaleX: 1, scaleY: 1, rotation: 0 };
+      const lx = r.x + tf.x * r.w, ly = r.y + tf.y * r.h;
+      c.save();
+      c.translate(lx, ly);
+      c.rotate(tf.rotation || 0);
+      c.strokeStyle = '#C84B55'; c.lineWidth = 1.8; c.setLineDash([5, 4]);
+      const bw = 110 * Math.abs(tf.scaleX || 1), bh = 110 * Math.abs(tf.scaleY || 1);
+      c.strokeRect(-bw * 0.5, -bh * 0.5, bw, bh);
+      c.setLineDash([]);
+      // 四个角控制点
+      c.fillStyle = '#FFF';
+      [[-bw * 0.5, -bh * 0.5], [bw * 0.5, -bh * 0.5], [bw * 0.5, bh * 0.5], [-bw * 0.5, bh * 0.5]].forEach(([px, py]) => {
+        c.beginPath(); c.arc(px, py, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+      });
+      c.restore();
+    }
+    c.restore();
+  }
+
+  let rafId = null;
+  function requestRender() {
+    if (!rafId) rafId = requestAnimationFrame(renderMainStage);
+  }
+
+  function renderMainStage() {
+    rafId = null;
+    const dpr = viewMetrics.dpr || 1;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.setTransform(
+      viewMetrics.scale * dpr, 0,
+      0, viewMetrics.scale * dpr,
+      viewMetrics.offsetX * dpr, viewMetrics.offsetY * dpr
+    );
+
+    // 宣纸温柔手账背景
+    const bg = ctx.createLinearGradient(0, 0, 0, LOGIC_H);
+    bg.addColorStop(0, '#FAF6F1'); bg.addColorStop(1, '#EDE4D7');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, LOGIC_W, LOGIC_H);
+    ctx.strokeStyle = 'rgba(180, 155, 125, 0.25)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(22, 20, LOGIC_W - 44, LOGIC_H - 40);
+
+    // 应用用户画布缩放与平移
+    ctx.save();
+    ctx.translate(CX + editorState.panX, CY + editorState.panY);
+    ctx.scale(editorState.zoom, editorState.zoom);
+    ctx.translate(-CX, -CY);
+
+    if (editorState.viewMode === 'flat') {
+      renderFlatEditorScene(ctx);
+    } else {
+      render3DBoxScene(ctx, false);
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  /* ============================================================================
+   * 14. Editor Controller, 15. Drawing Manager & 16. Image Manager
+   * ============================================================================ */
+  function clientToStageLogic(e) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.clientX - rect.left - viewMetrics.offsetX) / viewMetrics.scale;
+    const cy = (e.clientY - rect.top - viewMetrics.offsetY) / viewMetrics.scale;
+    return {
+      x: (cx - CX - editorState.panX) / editorState.zoom + CX,
+      y: (cy - CY - editorState.panY) / editorState.zoom + CY
+    };
+  }
+
+  let pointerDragInfo = null;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = clientToStageLogic(e);
+
+    // 若在 3D 视图下：支持直接拖动盒面配件 (Step 08) 或点击切换盒面
+    if (editorState.viewMode !== 'flat') {
+      if (STEPS_CONFIG[editorState.currentStep].id === 'ornament' && craftState.ornaments.length) {
+        const orn = craftState.ornaments.find(o => o.id === editorState.selectedOrnamentId) || craftState.ornaments[0];
+        if (orn) {
+          recordHistory();
+          pointerDragInfo = { mode: 'ornament3d', orn, startX: pt.x, startY: pt.y, origX: orn.x, origY: orn.y };
+          canvas.setPointerCapture(e.pointerId);
+        }
+      }
+      return;
+    }
+
+    // 平面创作视图下的交互（移动图层 / 画笔 / 铅笔 / 马克笔 / 橡皮擦 / 直线 / 矩形 / 圆形 / 文字 / 取色器）
+    const r = getFlatSurfaceRect();
+    const nx = clamp((pt.x - r.x) / r.w, 0, 1);
+    const ny = clamp((pt.y - r.y) / r.h, 0, 1);
+    const insideSurface = pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h;
+    if (!insideSurface) return;
+
+    const tool = editorState.activeTool;
+    const surfObj = craftState.surfaces[editorState.activeSurface];
+
+    if (tool === 'eyedropper') {
+      const surfCvs = getRenderedSurfaceCanvas(editorState.activeSurface);
+      const px = clamp(Math.floor(nx * surfCvs.width), 0, surfCvs.width - 1);
+      const py = clamp(Math.floor(ny * surfCvs.height), 0, surfCvs.height - 1);
+      const data = surfCvs.getContext('2d').getImageData(px, py, 1, 1).data;
+      const hex = '#' + [data[0], data[1], data[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+      editorState.brushColor = hex;
+      editorState.activeTool = 'brush';
+      renderDock();
+      return;
+    }
+
+    if (tool === 'text') {
+      const str = prompt('请输入要在盒面题写的文字：', '长乐未央');
+      if (str && str.trim()) {
+        recordHistory();
+        const newLyr = {
+          id: `lyr_txt_${Date.now()}`, type: 'text', name: `题字:${str.trim().slice(0, 4)}`,
+          visible: true, locked: false, opacity: 1,
+          text: str.trim(), color: editorState.brushColor, fontSize: 32,
+          transform: { x: nx, y: ny, scaleX: 1, scaleY: 1, rotation: 0 }
+        };
+        surfObj.layers.push(newLyr);
+        editorState.selectedLayerId = newLyr.id;
+        editorState.activeTool = 'select';
+        markSurfaceDirty(editorState.activeSurface);
+        syncAllUI(); scheduleAutoSave();
+      }
+      return;
+    }
+
+    if (tool === 'brush' || tool === 'pencil' || tool === 'marker' || tool === 'eraser') {
+      recordHistory();
+      activeDraftStroke = {
+        tool,
+        color: editorState.brushColor,
+        size: editorState.brushSize,
+        opacity: editorState.brushOpacity,
+        dash: editorState.brushDash,
+        points: [{ x: nx, y: ny }]
+      };
+      pointerDragInfo = { mode: 'drawing', r };
+      canvas.setPointerCapture(e.pointerId);
+      requestRender();
+      return;
+    }
+
+    if (tool === 'line' || tool === 'rect' || tool === 'circle') {
+      recordHistory();
+      activeDraftShape = { tool, x0: nx, y0: ny, x1: nx, y1: ny };
+      pointerDragInfo = { mode: 'shape', r };
+      canvas.setPointerCapture(e.pointerId);
+      requestRender();
+      return;
+    }
+
+    // 默认 select 工具：从顶向下命中检测未锁定图层并拖动
+    const layers = surfObj.layers || [];
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const lyr = layers[i];
+      if (lyr.visible === false || lyr.locked) continue;
+      const tf = lyr.transform || { x: 0.5, y: 0.5, scaleX: 1, scaleY: 1, rotation: 0 };
+      if (Math.hypot((nx - tf.x) * r.w, (ny - tf.y) * r.h) < 95) {
+        recordHistory();
+        editorState.selectedLayerId = lyr.id;
+        pointerDragInfo = { mode: 'moveLayer', lyr, r, startNx: nx, startNy: ny, origX: tf.x, origY: tf.y };
+        canvas.setPointerCapture(e.pointerId);
+        renderDock(); requestRender();
+        return;
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointerDragInfo) return;
+    const pt = clientToStageLogic(e);
+
+    if (pointerDragInfo.mode === 'ornament3d') {
+      const dx = (pt.x - pointerDragInfo.startX) / 340;
+      const dy = (pt.y - pointerDragInfo.startY) / 240;
+      pointerDragInfo.orn.x = clamp(pointerDragInfo.origX + dx, 0.1, 0.9);
+      pointerDragInfo.orn.y = clamp(pointerDragInfo.origY + dy, 0.1, 0.9);
+      requestRender();
+      return;
+    }
+
+    const r = pointerDragInfo.r;
+    const nx = clamp((pt.x - r.x) / r.w, 0, 1);
+    const ny = clamp((pt.y - r.y) / r.h, 0, 1);
+
+    if (pointerDragInfo.mode === 'moveLayer') {
+      const tf = pointerDragInfo.lyr.transform;
+      tf.x = clamp(pointerDragInfo.origX + (nx - pointerDragInfo.startNx), 0.05, 0.95);
+      tf.y = clamp(pointerDragInfo.origY + (ny - pointerDragInfo.startNy), 0.05, 0.95);
+      markSurfaceDirty(editorState.activeSurface);
+    } else if (pointerDragInfo.mode === 'drawing' && activeDraftStroke) {
+      activeDraftStroke.points.push({ x: nx, y: ny });
+      requestRender();
+    } else if (pointerDragInfo.mode === 'shape' && activeDraftShape) {
+      activeDraftShape.x1 = nx; activeDraftShape.y1 = ny;
+      requestRender();
+    }
+  });
+
+  const finishPointerAction = () => {
+    if (!pointerDragInfo) return;
+    const surfObj = craftState.surfaces[editorState.activeSurface];
+
+    if (pointerDragInfo.mode === 'drawing' && activeDraftStroke) {
+      // 将笔画合并到当前表面的顶层绘画图层（如不存在则自动新建独立绘画层）
+      let drawLyr = (surfObj.layers || []).find(l => l.type === 'drawing' && !l.locked);
+      if (!drawLyr) {
+        drawLyr = {
+          id: `lyr_draw_${Date.now()}`, type: 'drawing', name: '手绘笔触层',
+          visible: true, locked: false, opacity: 1, strokes: [],
+          transform: { x: 0.5, y: 0.5, scaleX: 1, scaleY: 1, rotation: 0 }
+        };
+        surfObj.layers.push(drawLyr);
+      }
+      drawLyr.strokes.push(activeDraftStroke);
+      editorState.selectedLayerId = drawLyr.id;
+      activeDraftStroke = null;
+      markSurfaceDirty(editorState.activeSurface);
+      syncAllUI();
+    } else if (pointerDragInfo.mode === 'shape' && activeDraftShape) {
+      const cx = (activeDraftShape.x0 + activeDraftShape.x1) * 0.5;
+      const cy = (activeDraftShape.y0 + activeDraftShape.y1) * 0.5;
+      const newLyr = {
+        id: `lyr_shp_${Date.now()}`, type: 'shape', name: `几何:${activeDraftShape.tool}`,
+        visible: true, locked: false, opacity: 1,
+        shapeType: activeDraftShape.tool, color: editorState.brushColor, lineWidth: editorState.brushSize,
+        transform: { x: cx, y: cy, scaleX: 1, scaleY: 1, rotation: 0 }
+      };
+      surfObj.layers.push(newLyr);
+      editorState.selectedLayerId = newLyr.id;
+      activeDraftShape = null;
+      markSurfaceDirty(editorState.activeSurface);
+      syncAllUI();
+    }
+
+    pointerDragInfo = null;
+    scheduleAutoSave();
+  };
+  canvas.addEventListener('pointerup', finishPointerAction);
+  canvas.addEventListener('pointercancel', finishPointerAction);
+
+  // PC 滚轮缩放画布
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.08 : 0.92;
+    editorState.zoom = clamp(Number((editorState.zoom * factor).toFixed(2)), 0.65, 2.2);
+    document.getElementById('zoomResetBtn').textContent = `缩放: ${Math.round(editorState.zoom * 100)}%`;
+    requestRender();
+  }, { passive: false });
+
+  // 图片上传处理（支持点击上传 & 拖拽文件到画布，校验格式与 <=10MB 限制，并存入 IndexedDB assets）
+  async function handleUserImageFile(file) {
+    if (!file) return;
+    const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      alert('仅支持 PNG、JPG、JPEG、WEBP 格式的图片！');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      alert('单张图片大小不能超过 10MB！');
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => reject(new Error('图片解码失败'));
+        im.src = url;
+      });
+      const assetId = await storeAssetBlobToDB(file, img.naturalWidth, img.naturalHeight);
+      loadedImageCache.set(assetId, img);
+
+      recordHistory();
+      const surfObj = craftState.surfaces[editorState.activeSurface];
+      const newLyr = {
+        id: `lyr_img_${Date.now()}`,
+        type: 'image',
+        name: '自定义传图',
+        visible: true,
+        locked: false,
+        opacity: 1,
+        assetId,
+        fitMode: 'contain',
+        crop: { x: 0, y: 0, w: 1, h: 1 },
+        transform: { x: 0.5, y: 0.5, scaleX: 1, scaleY: 1, rotation: 0 }
+      };
+      surfObj.layers.push(newLyr);
+      editorState.selectedLayerId = newLyr.id;
+      editorState.activeTool = 'select';
+      markSurfaceDirty(editorState.activeSurface);
+      syncAllUI();
+      scheduleAutoSave();
+    } catch (err) {
+      alert('图片读取失败，请重试。');
+    }
+  }
+const fileInputEl = document.getElementById('hiddenFileInput');
+  fileInputEl.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) handleUserImageFile(f);
+    fileInputEl.value = '';
+  });
+
+  // 支持将图片直接拖入画布区域上传
+  const stageWrapEl = document.getElementById('stageWrap');
+  stageWrapEl.addEventListener('dragover', (e) => { e.preventDefault(); });
+  stageWrapEl.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) {
+      editorState.viewMode = 'flat';
+      handleUserImageFile(f);
+    }
+  });
+
+  /* ============================================================================
+   * 18. Layer Manager, 21. Step Controller & 22. Dock Renderer
+   * ============================================================================ */
+  function goToStep(idx) {
+    const target = clamp(idx, 0, STEPS_CONFIG.length - 1);
+    editorState.currentStep = target;
+    if (!editorState.completedSteps.includes(target)) editorState.completedSteps.push(target);
+
+    const stepId = STEPS_CONFIG[target].id;
+    // 智能视图联动：在传图手绘步自动切到平面创作视图；在内衬步自动切到展开内部视图
+    if (stepId === 'freeArt') {
+      editorState.viewMode = 'flat';
+    } else if (stepId === 'interior') {
+      editorState.viewMode = 'open';
+      editorState.activeSurface = 'interior';
+    } else if (stepId === 'boxType' || stepId === 'lid' || stepId === 'ornament') {
+      if (editorState.viewMode === 'flat') editorState.viewMode = '3d';
+    } else if (stepId === 'finish') {
+      editorState.viewMode = '3d';
+      openFinishModal();
+    }
+
+    syncAllUI();
+    scheduleAutoSave();
+  }
+
+  function renderTopBars() {
+    const bt = BOX_TYPES.find(b => b.id === craftState.boxType) || BOX_TYPES[0];
+    document.getElementById('headerTitleText').textContent = `云霓百宝匣 · ${craftState.name || bt.name}`;
+
+    // 视图模式与相机角度高亮
+    document.querySelectorAll('#viewModeTabs .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === editorState.viewMode);
+    });
+    const angleGroup = document.getElementById('angleModeTabs');
+    angleGroup.style.opacity = editorState.viewMode === 'flat' ? '0.35' : '1';
+    document.querySelectorAll('#angleModeTabs .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.angle === editorState.cameraAngle);
+    });
+
+    // 10步 Stepper
+    const bar = document.getElementById('stepperBar');
+    bar.innerHTML = '';
+    STEPS_CONFIG.forEach((st, idx) => {
+      const sp = document.createElement('span');
+      const isDone = editorState.completedSteps.includes(idx) && idx !== editorState.currentStep;
+      sp.className = `step-item ${idx === editorState.currentStep ? 'active' : ''} ${isDone ? 'done' : ''}`;
+      sp.textContent = `${isDone ? '✓' : (idx + 1) + '.'}${st.name}`;
+      sp.onclick = () => goToStep(idx);
+      bar.appendChild(sp);
+    });
+
+    // 动态盒面切换胶囊栏
+    const surfBar = document.getElementById('surfacePillsBar');
+    surfBar.innerHTML = '';
+    const activeSurfs = getActiveSurfaceIdsForShape(craftState.shape);
+    if (!activeSurfs.includes(editorState.activeSurface)) {
+      editorState.activeSurface = activeSurfs[0];
+    }
+    activeSurfs.forEach(sid => {
+      const meta = SURFACE_META[sid];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `surf-pill ${editorState.activeSurface === sid ? 'active' : ''}`;
+      const cnt = (craftState.surfaces[sid] && craftState.surfaces[sid].layers || []).length;
+      btn.textContent = `${meta.name}${cnt ? '(' + cnt + ')' : ''}`;
+      btn.onclick = () => {
+        editorState.activeSurface = sid;
+        if (sid === 'interior' && editorState.viewMode === '3d') editorState.viewMode = 'open';
+        const layers = craftState.surfaces[sid].layers || [];
+        editorState.selectedLayerId = layers.length ? layers[layers.length - 1].id : null;
+        syncAllUI();
+      };
+      surfBar.appendChild(btn);
+    });
+
+    const curLayers = (craftState.surfaces[editorState.activeSurface] && craftState.surfaces[editorState.activeSurface].layers) || [];
+    document.getElementById('layerPanelBtn').textContent = `图层 (${curLayers.length})`;
+  }
+
+  let activeColorDim = 'primary'; // 'primary' | 'secondary' | 'accent' | 'lidColor'
+
+  function renderDock() {
+    const dock = document.getElementById('bottomDock');
+    const curStep = STEPS_CONFIG[editorState.currentStep] || STEPS_CONFIG[0];
+    const sid = curStep.id;
+    const surfObj = craftState.surfaces[editorState.activeSurface];
+    const surfMeta = SURFACE_META[editorState.activeSurface];
+    dock.innerHTML = '';
+
+    // Step 01: 选择盒型与三维比例
+    if (sid === 'boxType') {
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>`;
+      dock.appendChild(head);
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      BOX_TYPES.forEach(bt => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${craftState.boxType === bt.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${bt.name}</div><div class="thumb-sub">${bt.sub}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          craftState.boxType = bt.id;
+          craftState.shape = bt.shape;
+          craftState.lidStyle = bt.lid;
+          craftState.material = bt.mat;
+          craftState.dimensions.width = bt.w;
+          craftState.dimensions.height = bt.h;
+          craftState.dimensions.depth = bt.d;
+          markAllSurfacesDirty();
+          syncAllUI(); scheduleAutoSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+
+      const d = craftState.dimensions;
+      const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+      sliders.innerHTML = `
+        <label class="slider-item"><span class="lbl">盒体宽度</span><input type="range" id="dimW" min="70" max="135" value="${Math.round(d.width * 100)}"><span class="val">${Math.round(d.width * 100)}%</span></label>
+        <label class="slider-item"><span class="lbl">盒体高度</span><input type="range" id="dimH" min="48" max="140" value="${Math.round(d.height * 100)}"><span class="val">${Math.round(d.height * 100)}%</span></label>
+      `;
+      dock.appendChild(sliders);
+      bindSlider(sliders.querySelector('#dimW'), v => { d.width = v / 100; }, '%');
+      bindSlider(sliders.querySelector('#dimH'), v => { d.height = v / 100; }, '%');
+    }
+
+    // Step 02: 设计盒盖
+    else if (sid === 'lid') {
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            盒盖主色 <input type="color" id="lidColorPick" value="${craftState.colors.lidColor || craftState.colors.primary}" style="width:14px;height:14px;border:none;background:none;">
+          </label>
+        </div>`;
+      dock.appendChild(head);
+      head.querySelector('#lidColorPick').onchange = (e) => {
+        recordHistory();
+        craftState.colors.lidColor = e.target.value;
+        markAllSurfacesDirty();
+        scheduleAutoSave();
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      LID_STYLES.forEach(ls => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${craftState.lidStyle === ls.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${ls.name}</div><div class="thumb-sub">${ls.sub}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          craftState.lidStyle = ls.id;
+          syncAllUI(); scheduleAutoSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+    }
+
+    // Step 03: 选择材质
+    else if (sid === 'material') {
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab" id="reseedMatBtn">变换肌理种子 ↻</button>
+        </div>`;
+      dock.appendChild(head);
+      head.querySelector('#reseedMatBtn').onclick = () => {
+        recordHistory();
+        craftState.randomSeed = Math.floor(Math.random() * 800000) + 100000;
+        markAllSurfacesDirty();
+        scheduleAutoSave();
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      MATERIAL_LIBRARY.forEach(m => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${craftState.material === m.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${m.name}</div><div class="thumb-sub">${m.sub}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          craftState.material = m.id;
+          markAllSurfacesDirty();
+          syncAllUI(); scheduleAutoSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+    }
+
+    // Step 04: 选择配色
+    else if (sid === 'color') {
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab ${activeColorDim === 'primary' ? 'active' : ''}" data-cd="primary">盒体主色</button>
+          <button type="button" class="sub-tab ${activeColorDim === 'lidColor' ? 'active' : ''}" data-cd="lidColor">盒盖色</button>
+          <button type="button" class="sub-tab ${activeColorDim === 'secondary' ? 'active' : ''}" data-cd="secondary">辅色</button>
+          <button type="button" class="sub-tab ${activeColorDim === 'accent' ? 'active' : ''}" data-cd="accent">点缀金</button>
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            HEX <input type="color" id="customHexPick" value="${craftState.colors[activeColorDim] || '#181820'}" style="width:14px;height:14px;border:none;background:none;">
+          </label>
+        </div>`;
+      dock.appendChild(head);
+      head.querySelectorAll('[data-cd]').forEach(btn => {
+        btn.onclick = () => { activeColorDim = btn.dataset.cd; renderDock(); };
+      });
+      head.querySelector('#customHexPick').onchange = (e) => {
+        recordHistory();
+        craftState.colors[activeColorDim] = e.target.value;
+        markAllSurfacesDirty();
+        syncAllUI(); scheduleAutoSave();
+      };
+
+      // 预设主题配色横条
+      const presetScroll = document.createElement('div'); presetScroll.className = 'options-scroll';
+      COLOR_PRESETS.forEach(cp => {
+        const pill = document.createElement('button'); pill.type = 'button'; pill.className = 'sub-tab';
+        pill.innerHTML = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${cp.p};margin-right:3px;"></span>${cp.name}`;
+        pill.onclick = () => {
+          recordHistory();
+          craftState.colors.primary = cp.p;
+          craftState.colors.secondary = cp.s;
+          craftState.colors.accent = cp.a;
+          craftState.colors.lidColor = cp.lid;
+          markAllSurfacesDirty();
+          syncAllUI(); scheduleAutoSave();
+        };
+        presetScroll.appendChild(pill);
+      });
+      dock.appendChild(presetScroll);
+
+      const grid = document.createElement('div'); grid.className = 'color-grid';
+      COLOR_SWATCHES.forEach(sw => {
+        const pill = document.createElement('button'); pill.type = 'button';
+        const curHex = (craftState.colors[activeColorDim] || '').toLowerCase();
+        pill.className = `color-pill ${curHex === sw.hex.toLowerCase() ? 'active' : ''}`;
+        pill.innerHTML = `<span class="color-dot" style="background:${sw.hex};"></span><span class="color-name">${sw.name}</span>`;
+        pill.onclick = () => {
+          recordHistory();
+          craftState.colors[activeColorDim] = sw.hex;
+          if (activeColorDim === 'primary') craftState.colors.lidColor = sw.hex;
+          markAllSurfacesDirty();
+          syncAllUI(); scheduleAutoSave();
+        };
+        grid.appendChild(pill);
+      });
+      dock.appendChild(grid);
+    }
+
+    // Step 05: 装饰边框（每个盒面可独立配置）
+    else if (sid === 'border') {
+      const bCfg = surfObj.border || { type: 'single', color: '#E5B95C', width: 3 };
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}（当前：${surfMeta.name}）</div>
+        <div class="dock-tabs">
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            框色 <input type="color" id="bdrColorPick" value="${bCfg.color || '#E5B95C'}" style="width:14px;height:14px;border:none;background:none;">
+          </label>
+          <button type="button" class="sub-tab" id="applyBorderAllBtn">应用至全部盒面</button>
+        </div>`;
+      dock.appendChild(head);
+      head.querySelector('#bdrColorPick').onchange = (e) => {
+        recordHistory(); bCfg.color = e.target.value; markSurfaceDirty(editorState.activeSurface); scheduleAutoSave();
+      };
+      head.querySelector('#applyBorderAllBtn').onclick = () => {
+        recordHistory();
+        Object.values(craftState.surfaces).forEach(s => { s.border = { ...bCfg }; });
+        markAllSurfacesDirty(); scheduleAutoSave();
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      BORDER_STYLES.forEach(bs => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${bCfg.type === bs.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${bs.name}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          surfObj.border = { ...bCfg, type: bs.id };
+          markSurfaceDirty(editorState.activeSurface);
+          syncAllUI(); scheduleAutoSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+    }
+
+    // Step 06: 添加传统纹样（添加为当前盒面的独立可拖拽/缩放/旋转图层）
+    else if (sid === 'pattern') {
+      const selLyr = (surfObj.layers || []).find(l => l.id === editorState.selectedLayerId);
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}（${surfMeta.name}）</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab ${editorState.viewMode === 'flat' ? 'active' : ''}" id="switchFlatForPatBtn">${editorState.viewMode === 'flat' ? '返回立体预览' : '平面拖拽排布 ✎'}</button>
+          ${selLyr ? `<label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">改色 <input type="color" id="lyrColorPick" value="${selLyr.color || '#3EB4A2'}" style="width:13px;height:13px;border:none;background:none;"></label>` : ''}
+          ${selLyr ? `<button type="button" class="sub-tab" id="delSelLyrBtn" style="color:var(--cinnabar);">删去选中</button>` : ''}
+        </div>`;
+      dock.appendChild(head);
+
+      head.querySelector('#switchFlatForPatBtn').onclick = () => {
+        editorState.viewMode = editorState.viewMode === 'flat' ? '3d' : 'flat';
+        editorState.activeTool = 'select';
+        syncAllUI();
+      };
+      if (selLyr) {
+        const cp = head.querySelector('#lyrColorPick');
+        if (cp) cp.onchange = (e) => {
+          recordHistory(); selLyr.color = e.target.value; markSurfaceDirty(editorState.activeSurface); scheduleAutoSave();
+        };
+        head.querySelector('#delSelLyrBtn').onclick = () => deleteSelectedLayer();
+      }
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      PATTERN_CATALOG.forEach(pt => {
+        const card = document.createElement('div');
+        card.className = 'thumb-card';
+        card.innerHTML = `<div class="thumb-label">${pt.name}</div><div class="thumb-sub">${pt.group}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          const cnt = surfObj.layers.length;
+          const newLyr = {
+            id: `lyr_pat_${Date.now()}`, type: 'pattern', name: pt.name,
+            visible: true, locked: false, opacity: 0.96,
+            patternId: pt.id, color: pt.color,
+            transform: { x: clamp(0.32 + (cnt % 3) * 0.18, 0.2, 0.8), y: 0.5, scaleX: 1.0, scaleY: 1.0, rotation: 0 }
+          };
+          surfObj.layers.push(newLyr);
+          editorState.selectedLayerId = newLyr.id;
+          markSurfaceDirty(editorState.activeSurface);
+          syncAllUI(); scheduleAutoSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+
+      if (selLyr && selLyr.transform) {
+        const sc = Math.round((selLyr.transform.scaleX || 1) * 100);
+        const rot = Math.round((selLyr.transform.rotation || 0) * 57.3);
+        const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+        sliders.innerHTML = `
+          <label class="slider-item"><span class="lbl">图层缩放</span><input type="range" id="lyrScaleR" min="40" max="180" value="${sc}"><span class="val">${sc}%</span></label>
+          <label class="slider-item"><span class="lbl">旋转角度</span><input type="range" id="lyrRotR" min="-180" max="180" value="${rot}"><span class="val">${rot}°</span></label>
+        `;
+        dock.appendChild(sliders);
+        bindSlider(sliders.querySelector('#lyrScaleR'), v => {
+          selLyr.transform.scaleX = v / 100; selLyr.transform.scaleY = v / 100;
+          markSurfaceDirty(editorState.activeSurface);
+        }, '%');
+        bindSlider(sliders.querySelector('#lyrRotR'), v => {
+          selLyr.transform.rotation = v / 57.3;
+          markSurfaceDirty(editorState.activeSurface);
+        }, '°');
+      }
+    }
+
+    // Step 07: 图片上传与自由绘画工作台 (核心子系统)
+    else if (sid === 'freeArt') {
+      const selLyr = (surfObj.layers || []).find(l => l.id === editorState.selectedLayerId);
+      const tools = [
+        { id: 'select', label: '移动/选层' },
+        { id: 'brush',  label: '画笔' },
+        { id: 'pencil', label: '细铅笔' },
+        { id: 'marker', label: '马克笔' },
+        { id: 'eraser', label: '橡皮擦' },
+        { id: 'line',   label: '直线' },
+        { id: 'rect',   label: '矩形' },
+        { id: 'circle', label: '圆形' },
+        { id: 'text',   label: '题字' },
+        { id: 'eyedropper', label: '取色器' }
+      ];
+
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">自由创作台 · ${surfMeta.name}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab active" id="uploadImgBtn">上传本地图片 ⬆</button>
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            笔色 <input type="color" id="brushColorPick" value="${editorState.brushColor}" style="width:13px;height:13px;border:none;background:none;">
+          </label>
+          <button type="button" class="sub-tab" id="toggleDashBtn">笔触:${editorState.brushDash === 'solid' ? '实线' : (editorState.brushDash === 'dashed' ? '虚线' : '点线')}</button>
+        </div>`;
+      dock.appendChild(head);
+
+      head.querySelector('#uploadImgBtn').onclick = () => fileInputEl.click();
+      head.querySelector('#brushColorPick').onchange = (e) => { editorState.brushColor = e.target.value; };
+      head.querySelector('#toggleDashBtn').onclick = () => {
+        const order = ['solid', 'dashed', 'dotted'];
+        editorState.brushDash = order[(order.indexOf(editorState.brushDash) + 1) % order.length];
+        renderDock();
+      };
+
+      // 绘画工具栏横向滚动
+      const toolScroll = document.createElement('div'); toolScroll.className = 'options-scroll';
+      tools.forEach(t => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = `sub-tab ${editorState.activeTool === t.id ? 'active' : ''}`;
+        b.textContent = t.label;
+        b.onclick = () => {
+          editorState.activeTool = t.id;
+          editorState.viewMode = 'flat';
+          syncAllUI();
+        };
+        toolScroll.appendChild(b);
+      });
+      dock.appendChild(toolScroll);
+
+      // 若当前选中了上传的图片图层，提供专属图片操作条（含 contain/cover/水平翻转/裁剪/复制/删除）
+      if (selLyr && selLyr.type === 'image' && editorState.activeTool === 'select') {
+        const imgOps = document.createElement('div'); imgOps.className = 'layer-chips';
+        imgOps.innerHTML = `
+          <button type="button" class="layer-chip" id="imgFitBtn">适配:${selLyr.fitMode === 'cover' ? '铺满Cover' : '完整Contain'}</button>
+          <button type="button" class="layer-chip" id="imgFlipXBtn">水平翻转</button>
+          <button type="button" class="layer-chip" id="imgFlipYBtn">垂直翻转</button>
+          <button type="button" class="layer-chip" id="imgCropBtn">居中裁剪</button>
+          <button type="button" class="layer-chip" id="imgDupBtn">复制图层</button>
+          <button type="button" class="layer-chip" id="imgDelBtn" style="color:var(--cinnabar);">删除图片</button>
+        `;
+        dock.appendChild(imgOps);
+        imgOps.querySelector('#imgFitBtn').onclick = () => {
+          recordHistory(); selLyr.fitMode = selLyr.fitMode === 'cover' ? 'contain' : 'cover';
+          markSurfaceDirty(editorState.activeSurface); renderDock(); scheduleAutoSave();
+        };
+        imgOps.querySelector('#imgFlipXBtn').onclick = () => {
+          recordHistory(); selLyr.transform.scaleX = -(selLyr.transform.scaleX || 1);
+          markSurfaceDirty(editorState.activeSurface); scheduleAutoSave();
+        };
+        imgOps.querySelector('#imgFlipYBtn').onclick = () => {
+          recordHistory(); selLyr.transform.scaleY = -(selLyr.transform.scaleY || 1);
+          markSurfaceDirty(editorState.activeSurface); scheduleAutoSave();
+        };
+        imgOps.querySelector('#imgCropBtn').onclick = () => {
+          recordHistory();
+          const isCropped = selLyr.crop && selLyr.crop.w < 0.9;
+          selLyr.crop = isCropped ? { x: 0, y: 0, w: 1, h: 1 } : { x: 0.15, y: 0.15, w: 0.7, h: 0.7 };
+          markSurfaceDirty(editorState.activeSurface); scheduleAutoSave();
+        };
+        imgOps.querySelector('#imgDupBtn').onclick = () => duplicateSelectedLayer();
+        imgOps.querySelector('#imgDelBtn').onclick = () => deleteSelectedLayer();
+      } else {
+        // 画笔粗细与不透明度滑块
+        const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+        sliders.innerHTML = `
+          <label class="slider-item"><span class="lbl">画笔粗细</span><input type="range" id="bSizeR" min="2" max="28" value="${editorState.brushSize}"><span class="val">${editorState.brushSize}px</span></label>
+          <label class="slider-item"><span class="lbl">不透明度</span><input type="range" id="bOpacR" min="20" max="100" value="${Math.round(editorState.brushOpacity * 100)}"><span class="val">${Math.round(editorState.brushOpacity * 100)}%</span></label>
+        `;
+        dock.appendChild(sliders);
+        bindSlider(sliders.querySelector('#bSizeR'), v => { editorState.brushSize = v; }, 'px');
+        bindSlider(sliders.querySelector('#bOpacR'), v => { editorState.brushOpacity = v / 100; }, '%');
+      }
+    }
+
+    // Step 08: 添加装饰配件
+    else if (sid === 'ornament') {
+      const selOrn = craftState.ornaments.find(o => o.id === editorState.selectedOrnamentId) || craftState.ornaments[0];
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}（可在3D盒面直接拖动位置）</div>
+        <div class="dock-tabs">
+          ${selOrn ? `<label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">配件色 <input type="color" id="ornColPick" value="${selOrn.color || '#E5B95C'}" style="width:13px;height:13px;border:none;background:none;"></label>` : ''}
+          <button type="button" class="sub-tab" id="delOrnBtn" style="color:var(--cinnabar);">移除配件</button>
+        </div>`;
+      dock.appendChild(head);
+      if (selOrn) {
+        head.querySelector('#ornColPick').onchange = (e) => {
+          recordHistory(); selOrn.color = e.target.value; requestRender(); scheduleAutoSave();
+        };
+      }
+      head.querySelector('#delOrnBtn').onclick = () => {
+        if (!craftState.ornaments.length) return;
+        recordHistory();
+        craftState.ornaments.pop();
+        requestRender(); renderDock(); scheduleAutoSave();
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      ORNAMENT_CATALOG.forEach(oc => {
+        const card = document.createElement('div');
+        card.className = 'thumb-card';
+        card.innerHTML = `<div class="thumb-label">${oc.name}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          const newOrn = {
+            id: `orn_${Date.now()}`, type: oc.id, color: oc.color,
+            x: oc.pos.x, y: oc.pos.y, scale: 1.0
+          };
+          craftState.ornaments.push(newOrn);
+          editorState.selectedOrnamentId = newOrn.id;
+          requestRender(); renderDock(); scheduleAutoSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+    }
+
+    // Step 09: 设计盒子内部
+    else if (sid === 'interior') {
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab" id="editInscriptBtn">内衬题字:「${craftState.interior.inscription || '无'}」✎</button>
+        </div>`;
+      dock.appendChild(head);
+      head.querySelector('#editInscriptBtn').onclick = () => {
+        const s = prompt('输入盒内绒衬烫金题字：', craftState.interior.inscription || '长乐珍藏');
+        if (s !== null) {
+          recordHistory();
+          craftState.interior.inscription = s.trim().slice(0, 8);
+          markSurfaceDirty('interior');
+          syncAllUI(); scheduleAutoSave();
+        }
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      INTERIOR_LAYOUTS.forEach(il => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${craftState.interior.layout === il.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${il.name}</div><div class="thumb-sub">${il.sub}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          craftState.interior.layout = il.id;
+          markSurfaceDirty('interior');
+          syncAllUI(); scheduleAutoSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+
+      const linRow = document.createElement('div'); linRow.className = 'layer-chips';
+      INTERIOR_LININGS.forEach(ln => {
+        const chip = document.createElement('button'); chip.type = 'button';
+        chip.className = `layer-chip ${craftState.interior.material === ln.id ? 'active' : ''}`;
+        chip.innerHTML = `<span class="color-dot" style="width:10px;height:10px;background:${ln.color};"></span>${ln.name}`;
+        chip.onclick = () => {
+          recordHistory();
+          craftState.interior.material = ln.id;
+          markSurfaceDirty('interior');
+          syncAllUI(); scheduleAutoSave();
+        };
+        linRow.appendChild(chip);
+      });
+      dock.appendChild(linRow);
+    }
+
+    // Step 10: 完成作品
+    else {
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab active" id="reopenFinishModalBtn">打开典藏卡与高清导出 ✦</button>
+        </div>`;
+      dock.appendChild(head);
+      head.querySelector('#reopenFinishModalBtn').onclick = () => openFinishModal();
+    }
+
+    // 底部通用上一步 / 下一步导航
+    const nav = document.createElement('div'); nav.className = 'dock-action-row';
+    if (editorState.currentStep > 0) {
+      const prev = document.createElement('button'); prev.type = 'button'; prev.className = 'small-btn';
+      prev.textContent = '‹ 上一步';
+      prev.onclick = () => goToStep(editorState.currentStep - 1);
+      nav.appendChild(prev);
+    }
+    const next = document.createElement('button'); next.type = 'button'; next.className = 'next-btn';
+    if (editorState.currentStep < STEPS_CONFIG.length - 1) {
+      const nSt = STEPS_CONFIG[editorState.currentStep + 1];
+      next.textContent = `下一步：${nSt.name} ›`;
+      next.onclick = () => goToStep(editorState.currentStep + 1);
+    } else {
+      next.textContent = '完成并导出 PNG ✦';
+      next.onclick = () => openFinishModal();
+    }
+    nav.appendChild(next);
+    dock.appendChild(nav);
+  }
+
+  function bindSlider(el, fn, unit = '') {
+    if (!el) return;
+    let rec = false;
+    el.addEventListener('pointerdown', () => { rec = false; });
+    el.addEventListener('input', (e) => {
+      if (!rec) { recordHistory(); rec = true; }
+      const v = Number(e.target.value);
+      fn(v);
+      const valSpan = el.parentElement.querySelector('.val');
+      if (valSpan) valSpan.textContent = `${v}${unit}`;
+      requestRender();
+    });
+    el.addEventListener('change', () => scheduleAutoSave());
+  }
+
+  function deleteSelectedLayer() {
+    const surfObj = craftState.surfaces[editorState.activeSurface];
+    const idx = (surfObj.layers || []).findIndex(l => l.id === editorState.selectedLayerId);
+    if (idx >= 0) {
+      recordHistory();
+      surfObj.layers.splice(idx, 1);
+      editorState.selectedLayerId = surfObj.layers.length ? surfObj.layers[surfObj.layers.length - 1].id : null;
+      markSurfaceDirty(editorState.activeSurface);
+      syncAllUI(); scheduleAutoSave();
+    }
+  }
+
+  function duplicateSelectedLayer() {
+    const surfObj = craftState.surfaces[editorState.activeSurface];
+    const orig = (surfObj.layers || []).find(l => l.id === editorState.selectedLayerId);
+    if (!orig) return;
+    recordHistory();
+    const copy = JSON.parse(JSON.stringify(orig));
+    copy.id = `lyr_dup_${Date.now()}`;
+    copy.name = `${orig.name}·副`;
+    copy.transform.x = clamp(copy.transform.x + 0.08, 0.1, 0.9);
+    copy.transform.y = clamp(copy.transform.y + 0.08, 0.1, 0.9);
+    surfObj.layers.push(copy);
+    editorState.selectedLayerId = copy.id;
+    markSurfaceDirty(editorState.activeSurface);
+    syncAllUI(); scheduleAutoSave();
+  }
+
+  // 图层管理弹窗渲染（支持显示/隐藏、锁定/解锁、上移/下移、置顶/置底、复制、删除）
+  function renderLayerManagerModal() {
+    const surfMeta = SURFACE_META[editorState.activeSurface];
+    document.getElementById('layerModalTitle').textContent = `图层管理 · ${surfMeta.name}`;
+    const listEl = document.getElementById('layerManagerList');
+    const layers = craftState.surfaces[editorState.activeSurface].layers || [];
+    if (!layers.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:22px;font-size:12px;color:var(--wood-light);">当前盒面暂无图层，可添加纹样、上传图片或自由手绘。</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    [...layers].reverse().forEach((lyr) => {
+      const row = document.createElement('div'); row.className = 'history-card';
+      row.style.justifyContent = 'space-between';
+      row.innerHTML = `
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <button type="button" class="small-btn vis-btn">${lyr.visible === false ? '隐藏' : '显示'}</button>
+          <button type="button" class="small-btn lock-btn">${lyr.locked ? '已锁' : '解锁'}</button>
+          <span style="font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lyr.name}</span>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button type="button" class="small-btn up-btn" title="上移一层">↑</button>
+          <button type="button" class="small-btn dn-btn" title="下移一层">↓</button>
+          <button type="button" class="small-btn dup-btn">复制</button>
+          <button type="button" class="small-btn del-btn" style="color:var(--cinnabar);">删</button>
+        </div>
+      `;
+      row.querySelector('.vis-btn').onclick = () => {
+        recordHistory(); lyr.visible = lyr.visible === false ? true : false;
+        markSurfaceDirty(editorState.activeSurface); renderLayerManagerModal(); scheduleAutoSave();
+      };
+      row.querySelector('.lock-btn').onclick = () => {
+        recordHistory(); lyr.locked = !lyr.locked;
+        renderLayerManagerModal(); scheduleAutoSave();
+      };
+      row.querySelector('.up-btn').onclick = () => {
+        const i = layers.indexOf(lyr);
+        if (i < layers.length - 1) {
+          recordHistory();
+          [layers[i], layers[i + 1]] = [layers[i + 1], layers[i]];
+          markSurfaceDirty(editorState.activeSurface); renderLayerManagerModal(); scheduleAutoSave();
+        }
+      };
+      row.querySelector('.dn-btn').onclick = () => {
+        const i = layers.indexOf(lyr);
+        if (i > 0) {
+          recordHistory();
+          [layers[i], layers[i - 1]] = [layers[i - 1], layers[i]];
+          markSurfaceDirty(editorState.activeSurface); renderLayerManagerModal(); scheduleAutoSave();
+        }
+      };
+      row.querySelector('.dup-btn').onclick = () => {
+        editorState.selectedLayerId = lyr.id;
+        duplicateSelectedLayer();
+        renderLayerManagerModal();
+      };
+      row.querySelector('.del-btn').onclick = () => {
+        editorState.selectedLayerId = lyr.id;
+        deleteSelectedLayer();
+        renderLayerManagerModal();
+      };
+      listEl.appendChild(row);
+    });
+  }
+
+  /* ============================================================================
+   * 25. Export Manager (1440×1800 高分辨率离屏导出 PNG + 作品集管理 + 引用计数清理)
+   * ============================================================================ */
+  async function openFinishModal() {
+    document.getElementById('finishTitleInput').value = craftState.name || '敦煌螺钿彩蝶宝匣';
+    await generateHighResBoxPoster();
+    document.getElementById('finishModal').classList.add('show');
+  }
+
+  async function generateHighResBoxPoster() {
+    craftState.name = document.getElementById('finishTitleInput').value.trim() || '云霓百宝匣';
+    await hydrateAllCraftAssets(craftState);
+
+    // 1440×1800 高清导出离屏 Canvas
+    const exp = document.createElement('canvas');
+    exp.width = 1440; exp.height = 1800;
+    const ec = exp.getContext('2d');
+    ec.scale(2, 2); // 映射至 720×900 逻辑坐标，2倍超采样高清渲染
+
+    // 1. 宣纸底板与双道描金框
+    ec.fillStyle = '#FAF6F1';
+    ec.fillRect(0, 0, 720, 900);
+    ec.strokeStyle = '#C89B4B'; ec.lineWidth = 3;
+    ec.strokeRect(18, 18, 684, 864);
+    ec.strokeStyle = 'rgba(200, 155, 75, 0.38)'; ec.lineWidth = 1.2;
+    ec.strokeRect(25, 25, 670, 850);
+
+    // 2. 绘制完整立体盒匣成品（隐藏任何编辑框与控制点）
+    ec.save();
+    ec.translate(0, -45);
+    const prevMode = editorState.viewMode;
+    const prevAngle = editorState.cameraAngle;
+    editorState.viewMode = '3d';
+    editorState.cameraAngle = 'iso';
+    render3DBoxScene(ec, true);
+    editorState.viewMode = prevMode;
+    editorState.cameraAngle = prevAngle;
+    ec.restore();
+
+    // 3. 右上角附一幅盒内多格内衬缩略小景
+    const intCanvas = getRenderedSurfaceCanvas('interior');
+    ec.save();
+    ec.beginPath(); ec.roundRect(535, 42, 140, 98, 8); ec.clip();
+    ec.drawImage(intCanvas, 0, 0, intCanvas.width, intCanvas.height, 535, 42, 140, 98);
+    ec.restore();
+    ec.strokeStyle = '#C89B4B'; ec.lineWidth = 1.5;
+    ec.beginPath(); ec.roundRect(535, 42, 140, 98, 8); ec.stroke();
+    ec.fillStyle = '#6B574C'; ec.font = '700 10px "Songti SC", serif';
+    ec.textAlign = 'center'; ec.fillText('内部多格内衬预览', 605, 153);
+
+    // 4. 底部典藏铭文与朱砂印章
+    ec.fillStyle = '#2E231E';
+    ec.font = '800 28px "Songti SC", "STSong", serif';
+    ec.textAlign = 'left';
+    ec.fillText(craftState.name, 44, 735);
+
+    ec.fillStyle = '#C84B55';
+    ec.beginPath(); ec.roundRect(622, 708, 52, 52, 7); ec.fill();
+    ec.fillStyle = '#FFF'; ec.font = '800 16px "Songti SC", serif'; ec.textAlign = 'center';
+    ec.fillText('百宝', 648, 730); ec.fillText('雅藏', 648, 750);
+
+    const bt = BOX_TYPES.find(b => b.id === craftState.boxType) || BOX_TYPES[0];
+    const mat = MATERIAL_LIBRARY.find(m => m.id === craftState.material) || MATERIAL_LIBRARY[0];
+    const lid = LID_STYLES.find(l => l.id === craftState.lidStyle) || LID_STYLES[0];
+    const lin = INTERIOR_LININGS.find(l => l.id === craftState.interior.material) || INTERIOR_LININGS[0];
+
+    ec.textAlign = 'left';
+    ec.fillStyle = '#6B574C'; ec.font = '700 15px "Songti SC", serif';
+    ec.fillText(`器型：${bt.name}（${lid.name}）   表面肌理：${mat.name}   内衬：${lin.name}`, 44, 770);
+
+    let totalLayers = 0;
+    Object.values(craftState.surfaces).forEach(s => { totalLayers += (s.layers || []).length; });
+    const d = new Date(craftState.updatedAt || Date.now());
+    const ts = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+    ec.fillStyle = '#8C776B'; ec.font = '600 13.5px "Songti SC", serif';
+    ec.fillText(`装饰图层：共 ${totalLayers} 层（含纹样/传图/手绘）   配件：${craftState.ornaments.length} 件`, 44, 798);
+    ec.fillText(`封存时间：${ts}   题铭：「${craftState.interior.inscription || '长乐'}」`, 44, 824);
+
+    const dataUrl = exp.toDataURL('image/png');
+    document.getElementById('posterImg').src = dataUrl;
+    document.getElementById('finishMetaInfo').textContent = `${bt.name} · ${mat.name} · 共 ${totalLayers} 个图层（更新时间：${ts}）`;
+
+    exp.toBlob((blob) => { saveCraftToDB(blob); }, 'image/png');
+  }
+
+  async function renderGalleryModal() {
+    const listEl = document.getElementById('galleryList');
+    try {
+      const db = await openBoxDB();
+      const crafts = await new Promise(r => {
+        const req = db.transaction('crafts', 'readonly').objectStore('crafts').getAll();
+        req.onsuccess = () => r(req.result || []); req.onerror = () => r([]);
+      });
+      const snaps = await new Promise(r => {
+        const req = db.transaction('snapshots', 'readonly').objectStore('snapshots').getAll();
+        req.onsuccess = () => r(req.result || []); req.onerror = () => r([]);
+      });
+      const snapMap = {};
+      snaps.forEach(s => { if (s.blob) snapMap[s.id] = URL.createObjectURL(s.blob); });
+
+      if (!crafts.length) {
+        listEl.innerHTML = '<div style="text-align:center;padding:24px;font-size:12px;color:var(--wood-light);">宝匣阁尚空，完成或自动保存的作品将在此陈列。</div>';
+        return;
+      }
+      listEl.innerHTML = '';
+      crafts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).forEach(item => {
+        const bt = BOX_TYPES.find(b => b.id === item.boxType) || BOX_TYPES[0];
+        const d = new Date(item.updatedAt || Date.now());
+        const ts = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const row = document.createElement('div'); row.className = 'history-card';
+        row.innerHTML = `
+          ${snapMap[item.id] ? `<img class="history-thumb" src="${snapMap[item.id]}" alt="${item.name}">` : `<div class="history-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#9E8B7E;">宝匣</div>`}
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:800;">${item.name || '未命名宝匣'}</div>
+            <div style="font-size:10px;color:var(--wood-mid);">${bt.name} · ${ts}</div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="small-btn load-btn">加载</button>
+            <button type="button" class="small-btn del-btn" style="color:var(--cinnabar);">删</button>
+          </div>
+        `;
+        row.querySelector('.load-btn').onclick = async () => {
+          if (item.craftState) {
+            recordHistory();
+            craftState = cloneCraft(item.craftState);
+            await hydrateAllCraftAssets(craftState);
+            syncAllUI();
+          }
+          document.getElementById('galleryModal').classList.remove('show');
+        };
+        row.querySelector('.del-btn').onclick = async () => {
+          if (!confirm(`确定删除作品《${item.name}》吗？`)) return;
+          const tx = db.transaction(['crafts', 'snapshots'], 'readwrite');
+          tx.objectStore('crafts').delete(item.id);
+          tx.objectStore('snapshots').delete(item.id);
+          tx.oncomplete = () => renderGalleryModal();
+        };
+        listEl.appendChild(row);
+      });
+    } catch (_) {}
+  }
+
+  /* ============================================================================
+   * 26. App Initialization (全局事件绑定、快捷键与自动恢复)
+   * ============================================================================ */
+  function syncAllUI() {
+    renderTopBars();
+    renderDock();
+    requestRender();
+  }
+
+  function bindGlobalEvents() {
+    document.getElementById('undoBtn').onclick = undo;
+    document.getElementById('redoBtn').onclick = redo;
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
+      }
+    });
+
+    // 三大视图切换 & 立体相机视角切换
+    document.querySelectorAll('#viewModeTabs .seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        editorState.viewMode = btn.dataset.view;
+        if (editorState.viewMode === 'open') editorState.activeSurface = 'interior';
+        syncAllUI();
+      };
+    });
+    document.querySelectorAll('#angleModeTabs .seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        editorState.cameraAngle = btn.dataset.angle;
+        if (editorState.viewMode === 'flat') editorState.viewMode = '3d';
+        syncAllUI();
+      };
+    });
+
+    document.getElementById('zoomResetBtn').onclick = () => {
+      editorState.zoom = 1.0; editorState.panX = 0; editorState.panY = 0;
+      document.getElementById('zoomResetBtn').textContent = '缩放: 100%';
+      requestRender();
+    };
+
+    document.getElementById('layerPanelBtn').onclick = () => {
+      renderLayerManagerModal();
+      document.getElementById('layerModal').classList.add('show');
+    };
+    document.getElementById('closeLayerModalBtn').onclick = () => document.getElementById('layerModal').classList.remove('show');
+
+    document.getElementById('openGalleryBtn').onclick = () => {
+      renderGalleryModal();
+      document.getElementById('galleryModal').classList.add('show');
+    };
+    document.getElementById('closeGalleryModalBtn').onclick = () => document.getElementById('galleryModal').classList.remove('show');
+
+    document.getElementById('resetBoxBtn').onclick = () => {
+      recordHistory();
+      craftState = createDefaultCraftState(craftState.boxType);
+      markAllSurfacesDirty();
+      syncAllUI(); scheduleAutoSave();
+    };
+
+    document.getElementById('quickFinishBtn').onclick = () => goToStep(9);
+    document.getElementById('closeFinishModalBtn').onclick = () => document.getElementById('finishModal').classList.remove('show');
+    document.getElementById('updateCardNameBtn').onclick = () => generateHighResBoxPoster();
+
+    document.getElementById('downloadPosterBtn').onclick = () => {
+      const a = document.createElement('a');
+      a.href = document.getElementById('posterImg').src;
+      a.download = `${craftState.name || '云霓百宝匣'}.png`;
+      a.click();
+    };
+
+    document.getElementById('duplicateBoxBtn').onclick = () => {
+      recordHistory();
+      craftState.id = `box_${Date.now()}`;
+      craftState.name = `${craftState.name}·副`;
+      document.getElementById('finishModal').classList.remove('show');
+      syncAllUI(); scheduleAutoSave();
+    };
+    document.getElementById('continueEditBoxBtn').onclick = () => {
+      document.getElementById('finishModal').classList.remove('show');
+      goToStep(6);
+    };
+    document.getElementById('openGalleryFromFinishBtn').onclick = () => {
+      document.getElementById('finishModal').classList.remove('show');
+      renderGalleryModal();
+      document.getElementById('galleryModal').classList.add('show');
+    };
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => resizeCanvas()).observe(document.getElementById('stageWrap'));
+    }
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('beforeunload', () => { saveCraftToDB(); });
+  }
+
+  async function initBoxStudio() {
+    bindGlobalEvents();
+    resizeCanvas();
+
+    const last = await loadLastCraftFromDB();
+    if (last && last.craftState) {
+      craftState = last.craftState;
+      await hydrateAllCraftAssets(craftState);
+      setSaveStatus('已恢复上次盒匣与图层', true);
+    }
+    markAllSurfacesDirty();
+    syncAllUI();
+  }
+
+  /* ============================================================================
+   * Co-Creation Bridge · 东汉工坊宿主双向通信、三模式共创、SVG手绘贴盒与生态回流
+   * ============================================================================ */
+  const isInHost = window.parent && window.parent !== window;
+  const pendingRpc = new Map();
+  let rpcSeq = 0;
+
+  const coState = {
+    characters: [],
+    userName: '殿下',
+    hasLLM: false,
+    mode: 'solo', // 'solo' | 'modeA' | 'modeB' | 'modeC'
+    charId: '',
+    charName: '',
+    relayStep: 0,
+    relayFirst: 'user',
+    relayHistory: [],
+    fullPlan: null,
+    fullStepCursor: 0,
+    stepNotes: [],
+    finalComment: '',
+    busy: false
+  };
+
+  function postRpc(type, payload, expectedRespType) {
+    return new Promise((resolve, reject) => {
+      if (!isInHost) return reject(new Error('未在东汉工坊宿主中运行'));
+      const reqId = 'box_rpc_' + (++rpcSeq) + '_' + Date.now();
+      const timer = setTimeout(() => {
+        pendingRpc.delete(reqId);
+        reject(new Error('宿主通信超时，请稍后重试'));
+      }, 50000);
+      pendingRpc.set(reqId, { resolve, reject, timer, expectedRespType });
+      window.parent.postMessage({ type, requestId: reqId, payload: payload || {} }, '*');
+    });
+  }
+
+  function showEcoToast(msg, isErr) {
+    const el = document.getElementById('hostEcoToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isErr ? '#C84B55' : '#2E7D64';
+    el.style.display = 'block';
+    setTimeout(() => { if (el.textContent === msg) el.style.display = 'none'; }, 2800);
+  }
+
+  function buildCraftSummaryText() {
+    const bt = BOX_TYPES.find(b => b.id === craftState.boxType) || BOX_TYPES[0];
+    const lid = LID_STYLES.find(l => l.id === craftState.lidStyle) || LID_STYLES[0];
+    const mat = MATERIAL_LIBRARY.find(m => m.id === craftState.material) || MATERIAL_LIBRARY[0];
+    const lay = INTERIOR_LAYOUTS.find(x => x.id === craftState.interior.layout) || INTERIOR_LAYOUTS[0];
+    const lin = INTERIOR_LININGS.find(x => x.id === craftState.interior.material) || INTERIOR_LININGS[0];
+    const lidB = BORDER_STYLES.find(b => b.id === (craftState.surfaces.lidTop && craftState.surfaces.lidTop.border && craftState.surfaces.lidTop.border.type)) || BORDER_STYLES[0];
+    const patNames = [];
+    Object.keys(craftState.surfaces || {}).forEach(k => {
+      ((craftState.surfaces[k] && craftState.surfaces[k].layers) || []).forEach(l => {
+        if (l && l.name) patNames.push(l.name);
+      });
+    });
+    const ornNames = (craftState.ornaments || []).map(o => {
+      const m = ORNAMENT_CATALOG.find(x => x.id === o.type);
+      return m ? m.name : o.type;
+    });
+    return [
+      `盒匣名：《${craftState.name || '云霓百宝匣'}》`,
+      `器型与盖形：${bt.name} · ${lid.name}`,
+      `材质与主色：${mat.name}（主色 ${craftState.colors.primary} / 点缀 ${craftState.colors.accent}）`,
+      `盖顶边框：${lidB.name}`,
+      `盒面纹样与手绘：${patNames.length ? patNames.join('、') : '素面'}`,
+      `立体配件：${ornNames.length ? ornNames.join('、') : '无'}`,
+      `盒内分格与衬布：${lay.name} · ${lin.name}，盒内题铭「${craftState.interior.inscription || '长乐'}」`
+    ].join('\n');
+  }
+
+  function getStageSnapshotDataUrl() {
+    try {
+      const c = document.getElementById('boxCanvas');
+      return c ? c.toDataURL('image/jpeg', 0.72) : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function loadSvgAsImage(svgText, fallbackText) {
+    return new Promise((resolve) => {
+      const makeFallback = () => {
+        const fc = document.createElement('canvas');
+        fc.width = 320; fc.height = 220;
+        const ctx = fc.getContext('2d');
+        ctx.strokeStyle = 'rgba(229,185,92,0.85)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(20, 20, 280, 180);
+        ctx.fillStyle = '#E5B95C';
+        ctx.font = '700 22px "Songti SC", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(fallbackText || '云霓手绘', 160, 118);
+        const im = new Image();
+        im.onload = () => resolve({ img: im, dataUrl: fc.toDataURL('image/png') });
+        im.src = fc.toDataURL('image/png');
+      };
+      if (!svgText) { makeFallback(); return; }
+      try {
+        const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const im = new Image();
+        im.onload = () => {
+          URL.revokeObjectURL(url);
+          if (im.naturalWidth > 0 && im.naturalHeight > 0) {
+            resolve({ img: im, blob });
+          } else {
+            makeFallback();
+          }
+        };
+        im.onerror = () => {
+          URL.revokeObjectURL(url);
+          const im2 = new Image();
+          im2.onload = () => (im2.naturalWidth > 0 ? resolve({ img: im2, blob }) : makeFallback());
+          im2.onerror = makeFallback;
+          im2.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+        };
+        im.src = url;
+      } catch (_) {
+        makeFallback();
+      }
+    });
+  }
+
+  async function applySketchSvgToLid(svgText, sketchNote) {
+    if (!svgText) return;
+    const loaded = await loadSvgAsImage(svgText, sketchNote || (coState.charName + '落笔'));
+    let assetId = 'ai_sketch_' + Date.now();
+    try {
+      const blob = loaded.blob || await (await fetch(loaded.dataUrl)).blob();
+      assetId = await storeAssetBlobToDB(blob, loaded.img.naturalWidth || 320, loaded.img.naturalHeight || 220);
+    } catch (_) {}
+    loadedImageCache.set(assetId, loaded.img);
+    craftState.surfaces.lidTop.layers.push({
+      id: 'lyr_ai_sketch_' + Date.now(),
+      type: 'image',
+      name: sketchNote ? ('手绘·' + sketchNote.slice(0, 8)) : (coState.charName + '手绘'),
+      visible: true,
+      locked: false,
+      opacity: 0.94,
+      assetId,
+      fitMode: 'contain',
+      crop: { x: 0, y: 0, w: 1, h: 1 },
+      transform: { x: 0.5, y: 0.5, scaleX: 0.72, scaleY: 0.72, rotation: 0 }
+    });
+    markSurfaceDirty('lidTop');
+  }
+
+  async function applyRelayOrPlanStep(stepIdx, data) {
+    if (!data) return;
+    const activeSurfs = getActiveSurfaceIdsForShape(craftState.shape);
+    if (stepIdx === 0) {
+      const bt = BOX_TYPES.find(b => b.id === data.boxType) || BOX_TYPES[0];
+      craftState.boxType = bt.id;
+      craftState.shape = bt.shape;
+      craftState.dimensions = { width: bt.w, height: bt.h, depth: bt.d, cornerRadius: 12 };
+      craftState.lidStyle = data.lidStyle || bt.lid;
+      editorState.viewMode = '3d';
+      editorState.currentStep = 1;
+    } else if (stepIdx === 1) {
+      if (data.material) craftState.material = data.material;
+      if (data.colors) {
+        craftState.colors = Object.assign({}, craftState.colors, data.colors);
+      }
+      editorState.currentStep = 3;
+    } else if (stepIdx === 2) {
+      const accent = craftState.colors.accent || '#E5B95C';
+      if (craftState.surfaces.lidTop) {
+        craftState.surfaces.lidTop.border = { type: data.lidBorder || 'diamond', color: accent, width: 3 };
+      }
+      if (craftState.surfaces.bodyFront) {
+        craftState.surfaces.bodyFront.border = { type: data.frontBorder || 'single', color: accent, width: 3 };
+      }
+      editorState.currentStep = 4;
+    } else if (stepIdx === 3) {
+      craftState.surfaces.lidTop.layers = [];
+      craftState.surfaces.bodyFront.layers = [];
+      (data.patterns || []).forEach((pt, idx) => {
+        const meta = PATTERN_CATALOG.find(p => p.id === pt.patternId) || PATTERN_CATALOG[0];
+        const targetSurf = activeSurfs.indexOf(pt.surface) >= 0 ? pt.surface : 'lidTop';
+        craftState.surfaces[targetSurf].layers.push({
+          id: 'lyr_ai_pat_' + Date.now() + '_' + idx,
+          type: 'pattern',
+          name: meta.name,
+          visible: true,
+          locked: false,
+          opacity: 0.95,
+          patternId: meta.id,
+          color: pt.color || meta.color,
+          transform: { x: pt.x || 0.5, y: pt.y || 0.5, scaleX: pt.scale || 1.0, scaleY: pt.scale || 1.0, rotation: 0 }
+        });
+      });
+      editorState.currentStep = 5;
+    } else if (stepIdx === 4) {
+      if (data.sketchSvg) {
+        await applySketchSvgToLid(data.sketchSvg, data.sketchNote);
+      }
+      editorState.currentStep = 6;
+    } else if (stepIdx === 5) {
+      craftState.ornaments = (data.ornaments || []).map((oid, idx) => {
+        const meta = ORNAMENT_CATALOG.find(o => o.id === oid) || ORNAMENT_CATALOG[0];
+        return {
+          id: 'orn_ai_' + Date.now() + '_' + idx,
+          type: meta.id,
+          color: meta.color,
+          x: meta.pos.x,
+          y: meta.pos.y,
+          scale: 1.0
+        };
+      });
+      editorState.currentStep = 7;
+    } else if (stepIdx === 6) {
+      if (data.interiorLayout) craftState.interior.layout = data.interiorLayout;
+      if (data.interiorLining) craftState.interior.material = data.interiorLining;
+      if (data.inscription) craftState.interior.inscription = data.inscription;
+      editorState.viewMode = 'open';
+      editorState.activeSurface = 'interior';
+      editorState.currentStep = 8;
+    } else if (stepIdx === 7) {
+      if (data.boxName) craftState.name = data.boxName;
+      editorState.viewMode = '3d';
+      editorState.cameraAngle = 'iso';
+      editorState.currentStep = 9;
+    }
+    markAllSurfacesDirty();
+    syncAllUI();
+    scheduleAutoSave();
+  }
+
+  function updateCoCapsuleUI(opts) {
+    const root = document.getElementById('coCapsuleRoot');
+    const pillText = document.getElementById('coCapsulePillText');
+    const card = document.getElementById('coCapsuleCard');
+    const speaker = document.getElementById('coCardSpeaker');
+    const progress = document.getElementById('coCardProgress');
+    const lineEl = document.getElementById('coCardLine');
+    const actionsEl = document.getElementById('coCardActions');
+    if (!root) return;
+
+    if (coState.mode === 'solo') {
+      root.style.display = 'none';
+      return;
+    }
+    root.style.display = 'block';
+    const o = opts || {};
+    if (o.pillText) pillText.textContent = o.pillText;
+    if (o.speaker) speaker.textContent = o.speaker;
+    if (o.progress !== undefined) progress.textContent = o.progress;
+    if (o.line !== undefined) lineEl.textContent = o.line;
+    if (o.expand === true) card.style.display = 'block';
+    if (o.expand === false) card.style.display = 'none';
+
+    if (Array.isArray(o.actions)) {
+      actionsEl.innerHTML = '';
+      o.actions.forEach(act => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = act.label;
+        b.disabled = Boolean(act.disabled);
+        b.style.cssText = act.primary
+          ? 'padding:5px 10px;border-radius:9px;border:none;background:#C84B55;color:#FFF;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;'
+          : 'padding:5px 10px;border-radius:9px;border:1px solid #D8C9B8;background:#FAF5EC;color:#5B4A40;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;';
+        b.onclick = act.onClick;
+        actionsEl.appendChild(b);
+      });
+    }
+  }
+
+  function renderFinishNotesTab() {
+    const dualTabs = document.getElementById('finishDualTabs');
+    const list = document.getElementById('coStepNotesList');
+    const tasteBox = document.getElementById('coTasteCommentBox');
+    if (!dualTabs || !list) return;
+
+    if (coState.mode !== 'solo' && (coState.stepNotes.length > 0 || coState.finalComment)) {
+      dualTabs.style.display = 'flex';
+      list.innerHTML = '';
+      coState.stepNotes.forEach(item => {
+        const div = document.createElement('div');
+        div.style.cssText = 'padding:7px 9px;border-radius:9px;background:#FBF7F0;border:1px solid #E8DFD3;font-size:11.5px;line-height:1.5;color:#3E322C;';
+        div.innerHTML = '<div style="font-size:10.5px;font-weight:800;color:#8E5C21;margin-bottom:2px;">' + item.title + '</div><div>' + item.text + '</div>';
+        list.appendChild(div);
+      });
+      if (coState.finalComment) {
+        tasteBox.style.display = 'block';
+        tasteBox.textContent = (coState.charName || '名士') + '：「' + coState.finalComment + '」';
+      }
+    } else {
+      dualTabs.style.display = 'none';
+      if (coState.finalComment) {
+        tasteBox.style.display = 'block';
+        tasteBox.textContent = (coState.charName || '名士') + '：「' + coState.finalComment + '」';
+      } else {
+        tasteBox.style.display = 'none';
+      }
+    }
+  }
+
+  async function finalizeCoCreationCard() {
+    goToStep(9);
+    setTimeout(() => {
+      renderFinishNotesTab();
+      const posterUrl = (document.getElementById('posterImg') && document.getElementById('posterImg').src) || '';
+      if (isInHost && posterUrl) {
+        postRpc('WORKSHOP_BOX_SAVE_HISTORY', {
+          boxName: craftState.name,
+          mode: coState.mode,
+          charId: coState.charId,
+          charName: coState.charName,
+          summaryText: buildCraftSummaryText(),
+          comment: coState.finalComment,
+          stepNotes: coState.stepNotes,
+          posterDataUrl: posterUrl
+        }, 'WORKSHOP_BOX_ACTION_RESULT').catch(() => {});
+      }
+    }, 120);
+  }
+
+  // 模式 C：手动推进下一步（严格由用户点击，绝不自动跳步）
+  async function advanceModeCStep(jumpToEnd) {
+    const plan = coState.fullPlan;
+    if (!plan) return;
+    const stepLabels = ['定盒型盖形', '选材质配色', '镶多面边框', '绘盒面纹样', '盒盖手绘落笔', '缀立体配件', '铺内衬题铭', '题名封匣'];
+    if (jumpToEnd) {
+      for (let i = coState.fullStepCursor; i < 8; i++) {
+        await applyRelayOrPlanStep(i, plan);
+        if (plan.stepLines[i]) coState.stepNotes.push({ title: `第 ${i + 1} 步 · ${stepLabels[i]}`, text: plan.stepLines[i] });
+      }
+      coState.fullStepCursor = 8;
+      coState.finalComment = plan.finalComment;
+      updateCoCapsuleUI({
+        pillText: `${coState.charName} · 已成匣`,
+        progress: '8/8',
+        line: plan.finalComment,
+        expand: false,
+        actions: [{ label: '打开成品纪念卡', primary: true, onClick: finalizeCoCreationCard }]
+      });
+      await finalizeCoCreationCard();
+      return;
+    }
+
+    const idx = coState.fullStepCursor;
+    if (idx >= 8) {
+      await finalizeCoCreationCard();
+      return;
+    }
+    await applyRelayOrPlanStep(idx, plan);
+    const noteText = plan.stepLines[idx] || (idx === 0 ? plan.introNote : '这一步已妥当。');
+    coState.stepNotes.push({ title: `第 ${idx + 1} 步 · ${stepLabels[idx]}`, text: noteText });
+    coState.fullStepCursor = idx + 1;
+
+    if (coState.fullStepCursor < 8) {
+      updateCoCapsuleUI({
+        pillText: `${coState.charName} · 第 ${coState.fullStepCursor}/8 步`,
+        speaker: coState.charName,
+        progress: `${coState.fullStepCursor}/8`,
+        line: noteText,
+        expand: true,
+        actions: [
+          { label: `看下一步 (${coState.fullStepCursor + 1}/8)`, primary: true, onClick: () => advanceModeCStep(false) },
+          { label: '直达成品', primary: false, onClick: () => advanceModeCStep(true) }
+        ]
+      });
+    } else {
+      coState.finalComment = plan.finalComment;
+      updateCoCapsuleUI({
+        pillText: `${coState.charName} · 百宝礼成`,
+        speaker: coState.charName,
+        progress: '8/8',
+        line: plan.finalComment,
+        expand: true,
+        actions: [{ label: '查看成品纪念卡', primary: true, onClick: finalizeCoCreationCard }]
+      });
+    }
+  }
+
+  // 模式 B：轮到名士执行当前接力回合
+  async function runModeBCharTurn() {
+    if (coState.busy) return;
+    coState.busy = true;
+    const stepIdx = coState.relayStep;
+    updateCoCapsuleUI({
+      pillText: `${coState.charName} 思索中...`,
+      speaker: coState.charName,
+      progress: `接力 ${stepIdx + 1}/8`,
+      line: `${coState.charName} 正在仔细挑料落手，请稍候...`,
+      expand: true,
+      actions: []
+    });
+    try {
+      const dec = await postRpc('WORKSHOP_BOX_STEP_RELAY_REQUEST', {
+        charId: coState.charId,
+        relayStep: stepIdx,
+        summaryText: buildCraftSummaryText(),
+        relayHistory: coState.relayHistory.join('\n'),
+        imageDataUrl: getStageSnapshotDataUrl()
+      }, 'WORKSHOP_BOX_STEP_RELAY_RESPONSE');
+
+      await applyRelayOrPlanStep(stepIdx, dec);
+      coState.relayHistory.push(`第${stepIdx + 1}步(${coState.charName})：${dec.line}`);
+      coState.stepNotes.push({ title: `第 ${stepIdx + 1} 回合 · ${coState.charName}`, text: dec.line });
+      coState.relayStep = stepIdx + 1;
+
+      if (coState.relayStep >= 8) {
+        coState.finalComment = dec.finalComment || dec.line;
+        updateCoCapsuleUI({
+          pillText: `${coState.charName} · 接力礼成`,
+          progress: '8/8',
+          line: coState.finalComment,
+          expand: true,
+          actions: [{ label: '查看成品纪念卡', primary: true, onClick: finalizeCoCreationCard }]
+        });
+      } else {
+        updateCoCapsuleUI({
+          pillText: `轮到你 · 第 ${coState.relayStep + 1}/8 步`,
+          progress: `接力 ${coState.relayStep}/8`,
+          line: `${dec.line}\n\n（现在轮到你在下方工具栏完成第 ${coState.relayStep + 1} 步，选好后点“我做好了，轮到 TA”）`,
+          expand: true,
+          actions: [
+            { label: '我做好了，轮到 TA', primary: true, onClick: onModeBUserDone },
+            { label: '直接封匣鉴赏', primary: false, onClick: finalizeCoCreationCard }
+          ]
+        });
+      }
+    } catch (err) {
+      updateCoCapsuleUI({
+        pillText: '接力出错，点击重试',
+        line: '未能连上名士：' + (err && err.message || err),
+        expand: true,
+        actions: [{ label: '重试本步', primary: true, onClick: runModeBCharTurn }]
+      });
+    } finally {
+      coState.busy = false;
+    }
+  }
+
+  function onModeBUserDone() {
+    const doneStep = coState.relayStep;
+    coState.relayHistory.push(`第${doneStep + 1}步(${coState.userName})：已完成当前盒面调整`);
+    coState.stepNotes.push({ title: `第 ${doneStep + 1} 回合 · ${coState.userName}`, text: '亲手调整了盒匣工艺' });
+    coState.relayStep = doneStep + 1;
+    if (coState.relayStep >= 8) {
+      finalizeCoCreationCard();
+    } else {
+      runModeBCharTurn();
+    }
+  }
+
+  function populateCharSelects() {
+    const list = coState.characters || [];
+    ['coCharSelect', 'forwardCharSelect'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      sel.innerHTML = '';
+      if (list.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '暂无传讯名士';
+        sel.appendChild(opt);
+        return;
+      }
+      list.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
+      });
+      if (coState.charId) sel.value = coState.charId;
+    });
+  }
+
+  function bindHostCoCreateBridge() {
+    window.addEventListener('message', (ev) => {
+      const data = ev && ev.data;
+      if (!data || typeof data !== 'object' || !data.type) return;
+      if (data.type === 'WORKSHOP_BOX_HOST_SYNC') {
+        const p = data.payload || {};
+        coState.characters = Array.isArray(p.characters) ? p.characters : [];
+        coState.userName = p.userName || '殿下';
+        coState.hasLLM = Boolean(p.hasLLM);
+        if (!coState.charId && coState.characters[0]) {
+          coState.charId = coState.characters[0].id;
+          coState.charName = coState.characters[0].name;
+        }
+        populateCharSelects();
+        return;
+      }
+      if (data.requestId && pendingRpc.has(data.requestId)) {
+        const entry = pendingRpc.get(data.requestId);
+        pendingRpc.delete(data.requestId);
+        clearTimeout(entry.timer);
+        if (data.error) entry.reject(new Error(data.error));
+        else entry.resolve(data.result);
+      }
+    });
+
+    if (!isInHost) return;
+
+    // 宿主内展示专属生态按钮
+    document.getElementById('hostBackBtn').style.display = 'inline-flex';
+    document.getElementById('coCreateOpenBtn').style.display = 'inline-flex';
+    document.getElementById('hostHistoryBtn').style.display = 'inline-flex';
+    document.getElementById('hostEcoActions').style.display = 'flex';
+
+    window.parent.postMessage({ type: 'WORKSHOP_BOX_REQUEST_SYNC' }, '*');
+
+    document.getElementById('hostBackBtn').onclick = () => {
+      window.parent.postMessage({ type: 'WORKSHOP_BOX_CLOSE' }, '*');
+    };
+
+    // 胶囊收起/展开（默认收起，绝不遮挡 3D 舞台）
+    document.getElementById('coCapsulePill').onclick = () => {
+      const card = document.getElementById('coCapsuleCard');
+      card.style.display = card.style.display === 'none' ? 'block' : 'none';
+    };
+    document.getElementById('coCardMinimizeBtn').onclick = () => {
+      document.getElementById('coCapsuleCard').style.display = 'none';
+    };
+
+    // 共创模式弹窗
+    document.getElementById('coCreateOpenBtn').onclick = () => {
+      populateCharSelects();
+      document.getElementById('coCreateModal').classList.add('show');
+    };
+    document.getElementById('closeCoCreateModalBtn').onclick = () => {
+      document.getElementById('coCreateModal').classList.remove('show');
+    };
+
+    const pickSelectedChar = () => {
+      const sel = document.getElementById('coCharSelect');
+      const cid = sel ? sel.value : '';
+      const found = coState.characters.find(c => String(c.id) === String(cid)) || coState.characters[0];
+      coState.charId = found ? found.id : cid;
+      coState.charName = found ? found.name : '名士';
+      const fwd = document.getElementById('forwardCharSelect');
+      if (fwd && coState.charId) fwd.value = coState.charId;
+    };
+
+    // 模式 A：我做 · TA 鉴赏
+    document.getElementById('startModeABtn').onclick = () => {
+      pickSelectedChar();
+      coState.mode = 'modeA';
+      coState.stepNotes = [];
+      coState.finalComment = '';
+      document.getElementById('coCreateModal').classList.remove('show');
+      updateCoCapsuleUI({
+        pillText: `${coState.charName} · 等待鉴赏`,
+        speaker: coState.charName,
+        progress: '模式 A',
+        line: `你且放手雕琢这只百宝匣，做好后点右上角「完成」，我再来细细品评。`,
+        expand: false,
+        actions: [{ label: '完成并请 TA 鉴赏', primary: true, onClick: () => { goToStep(9); setTimeout(() => document.getElementById('askCharTasteBtn').click(), 180); } }]
+      });
+    };
+
+    // 模式 B：你一步 · TA 一步接力
+    const startRelay = (firstWho) => {
+      pickSelectedChar();
+      coState.mode = 'modeB';
+      coState.relayFirst = firstWho;
+      coState.relayStep = 0;
+      coState.relayHistory = [];
+      coState.stepNotes = [];
+      coState.finalComment = '';
+      document.getElementById('coCreateModal').classList.remove('show');
+      if (firstWho === 'char') {
+        runModeBCharTurn();
+      } else {
+        updateCoCapsuleUI({
+          pillText: `接力 · 你先手 (1/8)`,
+          speaker: coState.charName,
+          progress: '接力 1/8',
+          line: `先由你选定盒型与盒盖罢，挑好后点下方按钮，下一步换我来配料。`,
+          expand: true,
+          actions: [{ label: '我做好了，轮到 TA', primary: true, onClick: onModeBUserDone }]
+        });
+      }
+    };
+    document.getElementById('startModeBUserBtn').onclick = () => startRelay('user');
+    document.getElementById('startModeBCharBtn').onclick = () => startRelay('char');
+
+    // 模式 C：TA 做 · 我鉴赏（一次生成全部 8 步，手动逐步推进）
+    document.getElementById('startModeCBtn').onclick = async () => {
+      pickSelectedChar();
+      const wish = (document.getElementById('coUserWishInput').value || '').trim();
+      document.getElementById('coCreateModal').classList.remove('show');
+      coState.mode = 'modeC';
+      coState.fullPlan = null;
+      coState.fullStepCursor = 0;
+      coState.stepNotes = [];
+      coState.finalComment = '';
+      updateCoCapsuleUI({
+        pillText: `${coState.charName} 构思中...`,
+        speaker: coState.charName,
+        progress: '构思中',
+        line: `${coState.charName} 正在为你挑选器型、大漆与纹样，请稍候片刻...`,
+        expand: true,
+        actions: []
+      });
+      try {
+        const plan = await postRpc('WORKSHOP_BOX_FULL_MAKE_REQUEST', {
+          charId: coState.charId,
+          userWish: wish
+        }, 'WORKSHOP_BOX_FULL_MAKE_RESPONSE');
+        coState.fullPlan = plan;
+        await advanceModeCStep(false);
+      } catch (err) {
+        updateCoCapsuleUI({
+          pillText: '构思失败，点此重试',
+          line: '名士构思失败：' + (err && err.message || err),
+          expand: true,
+          actions: [{ label: '重新打开共创', primary: true, onClick: () => document.getElementById('coCreateModal').classList.add('show') }]
+        });
+      }
+    };
+
+    // 双 Tab 切换
+    document.getElementById('finishTabCard').onclick = () => {
+      document.getElementById('finishTabCard').style.background = '#FFFDF9';
+      document.getElementById('finishTabCard').style.color = '#C84B55';
+      document.getElementById('finishTabNotes').style.background = 'transparent';
+      document.getElementById('finishTabNotes').style.color = '#6B574C';
+      document.getElementById('finishTabCardPane').style.display = 'flex';
+      document.getElementById('finishTabNotesPane').style.display = 'none';
+    };
+    document.getElementById('finishTabNotes').onclick = () => {
+      document.getElementById('finishTabNotes').style.background = '#FFFDF9';
+      document.getElementById('finishTabNotes').style.color = '#C84B55';
+      document.getElementById('finishTabCard').style.background = 'transparent';
+      document.getElementById('finishTabCard').style.color = '#6B574C';
+      document.getElementById('finishTabCardPane').style.display = 'none';
+      document.getElementById('finishTabNotesPane').style.display = 'flex';
+    };
+
+    // 请名士鉴赏（模式 A 或任意成品）
+    document.getElementById('askCharTasteBtn').onclick = async () => {
+      const btn = document.getElementById('askCharTasteBtn');
+      const sel = document.getElementById('forwardCharSelect');
+      const cid = coState.charId || (sel && sel.value) || '';
+      btn.disabled = true;
+      btn.textContent = '名士鉴赏中...';
+      try {
+        const res = await postRpc('WORKSHOP_BOX_TASTE_REQUEST', {
+          charId: cid,
+          summaryText: buildCraftSummaryText(),
+          imageDataUrl: getStageSnapshotDataUrl()
+        }, 'WORKSHOP_BOX_TASTE_RESPONSE');
+        coState.charName = res.charName || coState.charName || '名士';
+        coState.finalComment = res.comment || '';
+        renderFinishNotesTab();
+        showEcoToast(`${coState.charName} 已题写鉴赏评语`);
+      } catch (err) {
+        showEcoToast('鉴赏失败：' + (err && err.message || err), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '请名士鉴赏';
+      }
+    };
+
+    // 写赏匣感想 -> 名士二次回应
+    document.getElementById('coFeedbackSendBtn').onclick = async () => {
+      const inp = document.getElementById('coFeedbackInput');
+      const box = document.getElementById('coFeedbackReplyBox');
+      const fb = (inp.value || '').trim();
+      if (!fb) return;
+      const btn = document.getElementById('coFeedbackSendBtn');
+      btn.disabled = true;
+      btn.textContent = '回应中...';
+      try {
+        const res = await postRpc('WORKSHOP_BOX_FEEDBACK_REQUEST', {
+          charId: coState.charId,
+          boxName: craftState.name,
+          feedback: fb
+        }, 'WORKSHOP_BOX_FEEDBACK_RESPONSE');
+        box.style.display = 'block';
+        box.textContent = `${res.charName || coState.charName}：「${res.reply || ''}」`;
+        inp.value = '';
+      } catch (err) {
+        box.style.display = 'block';
+        box.textContent = '回应失败：' + (err && err.message || err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '发送感想';
+      }
+    };
+
+    // 存入行囊
+    document.getElementById('saveBackpackBtn').onclick = async () => {
+      const posterUrl = (document.getElementById('posterImg') && document.getElementById('posterImg').src) || '';
+      const res = await postRpc('WORKSHOP_BOX_SAVE_BACKPACK', {
+        boxName: craftState.name,
+        summaryText: buildCraftSummaryText(),
+        charName: coState.charName || '亲手造物',
+        posterDataUrl: posterUrl
+      }, 'WORKSHOP_BOX_ACTION_RESULT').catch(e => ({ ok: false, message: e.message }));
+      showEcoToast(res.message || (res.ok ? '已收入行囊' : '存入失败'), !res.ok);
+    };
+
+    // 转发给传讯好友
+    document.getElementById('forwardChatBtn').onclick = async () => {
+      const sel = document.getElementById('forwardCharSelect');
+      const targetId = sel ? sel.value : '';
+      const targetOpt = sel && sel.options[sel.selectedIndex];
+      const posterUrl = (document.getElementById('posterImg') && document.getElementById('posterImg').src) || '';
+      const res = await postRpc('WORKSHOP_BOX_SEND_CHAT', {
+        charId: targetId,
+        charName: targetOpt ? targetOpt.textContent : '',
+        boxName: craftState.name,
+        note: craftState.interior && craftState.interior.inscription ? ('题铭「' + craftState.interior.inscription + '」') : '',
+        posterDataUrl: posterUrl
+      }, 'WORKSHOP_BOX_ACTION_RESULT').catch(e => ({ ok: false, message: e.message }));
+      showEcoToast(res.message || (res.ok ? '已发给传讯好友' : '转发失败'), !res.ok);
+    };
+
+    // 往期共创匣阁（独立历史库）
+    async function renderHostHistoryList() {
+      const listEl = document.getElementById('hostHistoryList');
+      listEl.innerHTML = '<div style="text-align:center;padding:18px;font-size:12px;color:#8C776B;">正在翻阅往期匣阁...</div>';
+      const res = await postRpc('WORKSHOP_BOX_LIST_HISTORY', {}, 'WORKSHOP_BOX_ACTION_RESULT').catch(() => ({ ok: false, list: [] }));
+      const items = (res && res.list) || [];
+      if (items.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;padding:24px;font-size:12px;color:#8C776B;">往期共创匣阁尚空，完成共创后将自动珍藏于此。</div>';
+        return;
+      }
+      listEl.innerHTML = '';
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.style.cssText = 'display:flex;gap:10px;padding:9px;border-radius:11px;background:#FFFDF9;border:1px solid #E5DDD5;align-items:center;';
+        card.innerHTML =
+          '<img src="' + (item.image || '') + '" style="width:54px;height:66px;object-fit:cover;border-radius:7px;border:1px solid #E5DDD5;flex-shrink:0;">' +
+          '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:12.5px;font-weight:800;color:#2E231E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (item.name || '云霓百宝匣') + '</div>' +
+          '<div style="font-size:10.5px;color:#8E5C21;margin-top:2px;">' + (item.charName ? ('共创名士：' + item.charName) : '自由造物') + '</div>' +
+          (item.comment ? '<div style="font-size:10.5px;color:#6B574C;margin-top:3px;line-height:1.4;">「' + item.comment.slice(0, 60) + '」</div>' : '') +
+          '</div>';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = '删除';
+        delBtn.style.cssText = 'padding:4px 8px;border-radius:8px;border:1px solid #E5C5C5;background:#FFF5F5;color:#B84242;font-size:10.5px;cursor:pointer;font-family:inherit;flex-shrink:0;';
+        delBtn.onclick = async () => {
+          await postRpc('WORKSHOP_BOX_DELETE_HISTORY', { id: item.id }, 'WORKSHOP_BOX_ACTION_RESULT').catch(() => {});
+          renderHostHistoryList();
+        };
+        card.appendChild(delBtn);
+        listEl.appendChild(card);
+      });
+    }
+
+    document.getElementById('hostHistoryBtn').onclick = () => {
+      document.getElementById('hostHistoryModal').classList.add('show');
+      renderHostHistoryList();
+    };
+    document.getElementById('closeHostHistoryModalBtn').onclick = () => {
+      document.getElementById('hostHistoryModal').classList.remove('show');
+    };
+  }
+
+  bindHostCoCreateBridge();
+  initBoxStudio();
+})();
+</script>
+</body>
+</html>

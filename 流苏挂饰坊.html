@@ -1,0 +1,4245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>云汉流苏 · 东汉古风佩饰手作工坊</title>
+  <style>
+    :root {
+      --bg-ink: #19212B;
+      --bg-slate: #24303F;
+      --paper-warm: #FAF6EE;
+      --paper-card: #FFFDF9;
+      --lacquer-dark: #2C2623;
+      --lacquer-mid: #685A52;
+      --lacquer-light: #9E8F85;
+      --cinnabar: #D45B66;
+      --cinnabar-soft: #FCEEEF;
+      --gold: #CFA358;
+      --gold-bright: #EAD096;
+      --celadon: #5A9E94;
+      --celadon-soft: #E8F5F2;
+      --wisteria: #8A74B8;
+      --wisteria-soft: #F1ECF9;
+      --border-warm: #E4D9C8;
+      --border-gold: rgba(207, 163, 88, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 18%, #2C394B 0%, #161C24 100%);
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", -apple-system, BlinkMacSystemFont, "PingFang SC", serif;
+      color: var(--lacquer-dark);
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      margin: 0 auto;
+      position: relative;
+      background: #1B232E;
+      box-shadow: 0 0 52px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 顶部漆金宣纸栏 */
+    .top-header {
+      flex-shrink: 0;
+      padding: 7px 11px 6px;
+      background: linear-gradient(180deg, rgba(252, 249, 242, 0.98) 0%, rgba(246, 239, 227, 0.96) 100%);
+      border-bottom: 1px solid var(--border-warm);
+      box-shadow: 0 2px 12px rgba(24, 18, 14, 0.12);
+      z-index: 20;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--lacquer-dark);
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-title span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      border: 1px solid var(--border-warm);
+      background: var(--paper-card);
+      color: var(--lacquer-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+      font-size: 12px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.36;
+      pointer-events: none;
+    }
+
+    .icon-btn.text-pill {
+      width: auto;
+      padding: 0 9px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* 三大佩饰类型切换 + 撤销重做工具条 */
+    .craft-switcher-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .type-tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(228, 217, 200, 0.45);
+      padding: 2px;
+      border-radius: 12px;
+    }
+
+    .type-tab-btn {
+      padding: 3px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--lacquer-mid);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .type-tab-btn.active {
+      background: var(--paper-card);
+      color: var(--cinnabar);
+      box-shadow: 0 2px 6px rgba(44, 38, 35, 0.1);
+    }
+
+    .history-tools {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .mini-tool-btn {
+      padding: 2px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border-warm);
+      background: var(--paper-card);
+      color: var(--lacquer-mid);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .mini-tool-btn:disabled {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    .mini-tool-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 动态步骤进度条 (支持 8~9 步自适应) */
+    .stepper {
+      display: flex;
+      gap: 2px;
+      background: rgba(255, 253, 249, 0.9);
+      border: 1px solid var(--border-warm);
+      border-radius: 13px;
+      padding: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--lacquer-light);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .stepper::-webkit-scrollbar {
+      display: none;
+    }
+
+    .step-item {
+      flex: 1 0 auto;
+      min-width: 40px;
+      text-align: center;
+      cursor: pointer;
+      padding: 3px 3px;
+      border-radius: 9px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .step-item.active {
+      color: #FFF;
+      background: linear-gradient(135deg, #D45B66 0%, #B34450 100%);
+      box-shadow: 0 2px 6px rgba(212, 91, 102, 0.28);
+    }
+
+    .step-item.done {
+      color: var(--celadon);
+      background: var(--celadon-soft);
+    }
+
+    .step-item.locked {
+      opacity: 0.55;
+    }
+
+    /* 中央 Canvas 舞台区 */
+    .stage-wrap {
+      flex: 1 1 0;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #craftCanvas {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* 舞台顶部浮动景致与辅助开关 */
+    .stage-top-tools {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 12;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .scene-pill {
+      padding: 4px 10px;
+      border-radius: 14px;
+      background: rgba(28, 35, 45, 0.62);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(234, 208, 150, 0.42);
+      color: #FAF2E1;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+
+    .scene-pill.light-mode {
+      background: rgba(255, 252, 246, 0.82);
+      color: var(--lacquer-dark);
+      border-color: rgba(180, 150, 110, 0.45);
+    }
+
+    .scene-pill:active {
+      transform: scale(0.94);
+    }
+
+    /* 左上角草稿保存状态胶囊 */
+    .draft-status-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 12;
+      padding: 3px 9px;
+      border-radius: 12px;
+      background: rgba(28, 35, 45, 0.55);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(234, 208, 150, 0.3);
+      color: #EFE6D5;
+      font-size: 10px;
+      font-weight: 700;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .draft-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7AD6B8;
+    }
+
+    /* 左下角灵韵参数浮窗 */
+    .craft-hud {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 12;
+      background: rgba(25, 32, 42, 0.66);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(234, 208, 150, 0.34);
+      border-radius: 12px;
+      padding: 6px 9px;
+      color: #F7EFE0;
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 112px;
+      pointer-events: none;
+    }
+
+    .craft-hud.light-mode {
+      background: rgba(255, 252, 245, 0.84);
+      color: var(--lacquer-dark);
+      border-color: rgba(185, 155, 115, 0.42);
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hud-lbl {
+      opacity: 0.78;
+      font-weight: 700;
+    }
+
+    .hud-val {
+      font-weight: 800;
+      color: #F2C97D;
+    }
+
+    .craft-hud.light-mode .hud-val {
+      color: var(--cinnabar);
+    }
+
+    /* 右下角工艺提示胶囊 */
+    .stage-hint-pill {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 12;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(25, 32, 42, 0.66);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(234, 208, 150, 0.32);
+      color: #F7EFE0;
+      font-size: 10.5px;
+      font-weight: 700;
+      pointer-events: none;
+      max-width: 58%;
+      text-align: right;
+      line-height: 1.35;
+    }
+
+    .stage-hint-pill.light-mode {
+      background: rgba(255, 252, 245, 0.86);
+      color: var(--lacquer-dark);
+      border-color: rgba(185, 155, 115, 0.42);
+    }
+
+    /* 底部宣纸控制面板 */
+    .bottom-dock {
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #FDFBF5 0%, #F4ECE0 100%);
+      border-top: 1.5px solid var(--border-gold);
+      border-radius: 20px 20px 0 0;
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.25);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-instruction {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--lacquer-dark);
+      letter-spacing: 0.3px;
+    }
+
+    .dock-sub-tabs {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab {
+      padding: 3px 9px;
+      border-radius: 12px;
+      border: 1px solid var(--border-warm);
+      background: #FFFDF9;
+      color: var(--lacquer-mid);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s;
+      white-space: nowrap;
+    }
+
+    .sub-tab.active {
+      background: var(--cinnabar);
+      color: #FFF;
+      border-color: var(--cinnabar);
+    }
+
+    /* 水平滚动选项卡片 */
+    .options-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 1px;
+      scrollbar-width: none;
+      align-items: stretch;
+    }
+
+    .options-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .thumb-card {
+      flex: 0 0 auto;
+      min-width: 72px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .thumb-card:active {
+      transform: scale(0.95);
+    }
+
+    .thumb-card.active {
+      border-color: var(--cinnabar);
+      background: var(--cinnabar-soft);
+      box-shadow: 0 3px 10px rgba(212, 91, 102, 0.15);
+    }
+
+    .thumb-card canvas {
+      display: block;
+    }
+
+    .thumb-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--lacquer-dark);
+      white-space: nowrap;
+    }
+
+    .thumb-sub {
+      font-size: 9.5px;
+      color: var(--lacquer-light);
+      white-space: nowrap;
+    }
+
+    /* 配色网格与自定义取色器 */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .color-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 6px;
+      border-radius: 12px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--border-warm);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .color-pill.active {
+      border-color: var(--cinnabar);
+      background: var(--cinnabar-soft);
+    }
+
+    .color-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(44, 38, 35, 0.18);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.5);
+    }
+
+    .color-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--lacquer-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 滑块控制行 */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+      width: 100%;
+      padding: 2px 0;
+    }
+
+    .slider-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--lacquer-mid);
+    }
+
+    .slider-item span.lbl {
+      width: 52px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .slider-item input[type="range"] {
+      flex: 1;
+      accent-color: var(--cinnabar);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    .slider-item span.val {
+      width: 32px;
+      text-align: right;
+      font-size: 10px;
+      color: var(--lacquer-light);
+    }
+
+    /* 底部按钮行 */
+    .dock-action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+    }
+
+    .small-pill-btn {
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 1.2px solid var(--border-warm);
+      background: var(--paper-card);
+      color: var(--lacquer-mid);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .small-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .small-pill-btn.active {
+      border-color: var(--celadon);
+      background: var(--celadon-soft);
+      color: #2B6960;
+    }
+
+    .primary-next-btn {
+      margin-left: auto;
+      padding: 7px 15px;
+      border-radius: 16px;
+      border: 1.5px solid #B34450;
+      background: linear-gradient(135deg, #DE6772 0%, #B8434F 100%);
+      color: #FFF9F5;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(184, 67, 79, 0.25);
+    }
+
+    .primary-next-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 弹窗通用样式 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 22, 28, 0.62);
+      backdrop-filter: blur(5px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .card-modal {
+      width: 100%;
+      max-width: 410px;
+      background: var(--paper-warm);
+      border-radius: 22px;
+      border: 1.5px solid var(--border-gold);
+      padding: 15px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      align-items: center;
+    }
+
+    .card-input,
+    .card-textarea {
+      width: 100%;
+      border: 1px solid var(--border-warm);
+      background: #FFFDF9;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--lacquer-dark);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .card-textarea {
+      resize: none;
+      height: 54px;
+    }
+
+    .sig-pad-wrap {
+      width: 100%;
+      border: 1px dashed var(--lacquer-light);
+      border-radius: 10px;
+      background: #FFFDF9;
+      position: relative;
+      height: 70px;
+      overflow: hidden;
+    }
+
+    #sigCanvas {
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      display: block;
+    }
+
+    .sig-hint {
+      position: absolute;
+      top: 5px;
+      left: 8px;
+      font-size: 10px;
+      color: var(--lacquer-light);
+      pointer-events: none;
+    }
+
+    .sig-clear {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--paper-warm);
+      border: 1px solid var(--border-warm);
+      color: var(--lacquer-mid);
+      cursor: pointer;
+    }
+
+    .poster-img {
+      width: 100%;
+      max-width: 310px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-gold);
+      box-shadow: 0 10px 26px rgba(24, 18, 14, 0.18);
+    }
+
+    .btn-cinnabar-large {
+      width: 100%;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px solid #A83C48;
+      background: linear-gradient(135deg, #DE6772 0%, #B8434F 100%);
+      color: #FFF9F5;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-outline-large {
+      width: 100%;
+      padding: 9px;
+      border-radius: 14px;
+      border: 1.2px solid var(--border-warm);
+      background: #FFFDF9;
+      color: var(--lacquer-dark);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* 择坊迎宾弹窗卡片 */
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin: 4px 0;
+    }
+
+    .welcome-type-card {
+      background: #FFFDF9;
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+
+    .welcome-type-card:hover,
+    .welcome-type-card.active {
+      border-color: var(--cinnabar);
+      background: var(--cinnabar-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(212, 91, 102, 0.16);
+    }
+
+    /* 作品集列表 */
+    .history-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 60dvh;
+      overflow-y: auto;
+    }
+
+    .history-card {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      background: #FFFDF9;
+      border: 1.2px solid var(--border-warm);
+      border-radius: 13px;
+      padding: 8px;
+    }
+
+    .history-thumb {
+      width: 54px;
+      height: 74px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-warm);
+      flex-shrink: 0;
+      background: #F4EFE6;
+    }
+
+    .history-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--lacquer-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-desc {
+      font-size: 10.5px;
+      color: var(--lacquer-mid);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .history-time {
+      font-size: 9.5px;
+      color: var(--lacquer-light);
+    }
+
+    .history-ops {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    @media (max-height: 750px) {
+      .top-header {
+        padding: 5px 10px 4px;
+      }
+
+      .header-row {
+        margin-bottom: 3px;
+      }
+
+      .craft-switcher-bar {
+        margin-bottom: 4px;
+      }
+
+      .bottom-dock {
+        padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+        gap: 5px;
+      }
+
+      .thumb-card {
+        min-width: 64px;
+        padding: 4px 6px;
+      }
+
+      .color-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .color-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="app">
+    <!-- A. 顶部 Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand-title">
+          <button class="icon-btn text-pill" id="hostBackBtn" style="display:none;margin-right:2px;">返回</button>
+          <button class="icon-btn" id="openWelcomeBtn" title="切换佩饰类型"
+            style="width:26px;height:26px;font-weight:800;">❖</button>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="5" r="2.5" stroke="#D45B66" stroke-width="1.8" />
+            <path d="M12 7.5V13M9 10.5H15M10 13L8 21M12 13V22M14 13L16 21" stroke="#2C2623" stroke-width="1.7"
+              stroke-linecap="round" />
+          </svg>
+          <span id="headerTitleText">云汉流苏 · 剑穗手作坊</span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn text-pill" id="coCreateOpenBtn"
+            style="display:none;border-color:#CFA358;color:#8E5C21;background:#FBF4E5;">共创</button>
+          <button class="icon-btn text-pill" id="hostHistoryBtn" style="display:none;">往期</button>
+          <button class="icon-btn text-pill" id="openGalleryBtn">作品集</button>
+          <button class="icon-btn" id="toggleAnimBtn" title="灵动微风开关">✦</button>
+          <button class="icon-btn" id="soundToggleBtn" title="音效开关">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </button>
+          <button class="icon-btn" id="resetCraftBtn" title="重新制作">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 三类佩饰快速切换 + 撤销/重做 -->
+      <div class="craft-switcher-bar">
+        <div class="type-tabs" id="craftTypeTabs">
+          <button type="button" class="type-tab-btn active" data-type="sword">剑穗 · 流光</button>
+          <button type="button" class="type-tab-btn" data-type="bow">弓穗 · 灵蝶</button>
+          <button type="button" class="type-tab-btn" data-type="spear">矛穗 · 垂云</button>
+        </div>
+        <div class="history-tools">
+          <button type="button" class="mini-tool-btn" id="undoBtn" disabled title="撤销上一步 (Ctrl+Z)">↶ 撤销</button>
+          <button type="button" class="mini-tool-btn" id="redoBtn" disabled title="重做 (Ctrl+Y)">↷ 重做</button>
+        </div>
+      </div>
+
+      <!-- 动态步骤条 -->
+      <div class="stepper" id="stepperBar"></div>
+    </header>
+
+    <!-- B. 中央实时 Canvas 舞台 -->
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="craftCanvas" width="720" height="900"></canvas>
+
+      <!-- 左上角草稿自动保存提示 -->
+      <div class="draft-status-pill" id="draftStatusPill">
+        <span class="draft-dot" id="draftDot"></span>
+        <span id="draftStatusText">草稿实时保存中</span>
+      </div>
+
+      <!-- 右上角空灵景致切换 -->
+      <div class="stage-top-tools">
+        <button type="button" class="scene-pill" id="guideToggleBtn">辅助线：开</button>
+        <button type="button" class="scene-pill" id="sceneThemeBtn">景致：水彩桃源</button>
+      </div>
+
+      <!-- 左下角作品实时参数浮窗 -->
+      <div class="craft-hud" id="craftHud">
+        <div class="hud-row"><span class="hud-lbl">形制</span><span class="hud-val" id="hudTypeVal">剑穗·流云式</span></div>
+        <div class="hud-row"><span class="hud-lbl">绳材</span><span class="hud-val" id="hudCordVal">冰蚕幻彩丝</span></div>
+        <div class="hud-row"><span class="hud-lbl">结艺</span><span class="hud-val" id="hudKnotVal">双环如意结</span></div>
+        <div class="hud-row"><span class="hud-lbl">珠饰</span><span class="hud-val" id="hudBeadVal">3 枚灵饰</span></div>
+      </div>
+
+      <!-- 右下角当前步骤操作引导 -->
+      <div class="stage-hint-pill" id="stageHintPill">轻点底部卡片，实时定制您的专属古风佩饰</div>
+
+      <!-- 左下角避让 craftHud 的默认收起防遮挡名士对话胶囊 -->
+      <div id="coCapsuleRoot"
+        style="display:none;position:absolute;left:10px;bottom:108px;z-index:18;max-width:calc(100% - 20px);">
+        <button type="button" id="coCapsulePill"
+          style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:16px;border:1px solid rgba(207,163,88,0.65);background:rgba(30,24,22,0.82);backdrop-filter:blur(6px);color:#FAF2E1;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,0.22);">
+          <span style="width:7px;height:7px;border-radius:50%;background:#E2C074;display:inline-block;"></span>
+          <span id="coCapsulePillText">名士共创</span>
+        </button>
+        <div id="coCapsuleCard"
+          style="display:none;margin-top:6px;width:296px;max-width:calc(100vw - 24px);padding:10px 12px;border-radius:14px;background:rgba(255,253,249,0.96);border:1px solid rgba(207,163,88,0.55);box-shadow:0 8px 24px rgba(24,18,14,0.24);color:#2C2623;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+            <strong id="coCardSpeaker" style="font-size:12px;color:#A83C48;">名士</strong>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="coCardProgress" style="font-size:10px;color:#8C776B;"></span>
+              <button type="button" id="coCardMinimizeBtn"
+                style="border:none;background:transparent;color:#8C776B;font-size:11px;cursor:pointer;font-family:inherit;">收起</button>
+            </div>
+          </div>
+          <div id="coCardLine"
+            style="font-size:12px;line-height:1.55;color:#3E322C;white-space:pre-wrap;word-break:break-word;"></div>
+          <div id="coCardActions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C. 底部动态控制面板 -->
+    <div class="bottom-dock" id="bottomDock"></div>
+  </div>
+
+  <!-- 弹窗 1：择坊首页（剑穗 / 弓穗 / 矛穗选择与草稿恢复） -->
+  <div class="modal-overlay" id="welcomeModal">
+    <div class="card-modal">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:15.5px;color:var(--lacquer-dark);">云汉流苏 · 择一佩饰入坊</h3>
+        <button class="icon-btn" id="closeWelcomeModalBtn">×</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--lacquer-mid);line-height:1.5;width:100%;">
+        本工坊提供非功能性古风道具与汉服佩饰的虚拟绳结、花灯玉珠及流苏手作体验。每一步操作皆在中央画布实时生效。
+      </p>
+      <div class="welcome-grid" id="welcomeTypeGrid"></div>
+      <div id="draftResumeBanner"
+        style="display:none;width:100%;background:var(--celadon-soft);border:1px solid var(--celadon);border-radius:12px;padding:8px 10px;font-size:11.5px;color:#275E56;justify-content:space-between;align-items:center;">
+        <span id="draftResumeText">检测到上次未完成的制作草稿</span>
+        <button type="button" class="mini-tool-btn" id="resumeDraftBtn"
+          style="border-color:var(--celadon);color:#275E56;">继续制作</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：巧手成章 · 封存作品与毛笔落款 -->
+  <div class="modal-overlay" id="sealModal">
+    <div class="card-modal">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:15px;color:var(--lacquer-dark);">巧手成章 · 封存佩饰笺</h3>
+        <button class="icon-btn" id="closeSealModalBtn">×</button>
+      </div>
+      <input type="text" class="card-input" id="craftTitleInput" maxlength="14" placeholder="为这件佩饰题名" value="桃源灵蝶穗">
+      <textarea class="card-textarea" id="craftDescInput" maxlength="68"
+        placeholder="题写一句佩饰寄语...">彩线穿花灯，灵蝶栖玉绳。愿佩此流苏，步步生清风。</textarea>
+      <div class="sig-pad-wrap">
+        <span class="sig-hint">在此挥毫落款（随笔速呈现毛笔粗细）</span>
+        <button class="sig-clear" id="clearSigBtn">重书</button>
+        <canvas id="sigCanvas" width="340" height="70"></canvas>
+      </div>
+      <button type="button" class="btn-cinnabar-large" id="generateCardBtn">生成高清收藏卡并存入作品集</button>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：高清收藏卡预览与导出 -->
+  <div class="modal-overlay" id="posterModal">
+    <div class="card-modal">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:15px;color:var(--lacquer-dark);">佩饰典藏笺 · 高清预览</h3>
+        <button class="icon-btn" id="closePosterModalBtn">×</button>
+      </div>
+      <!-- 双 Tab 切换：佩饰典藏笺 | TA 的编结心意 -->
+      <div id="finishDualTabs"
+        style="display:none;width:100%;gap:6px;background:#F2EAE0;padding:3px;border-radius:10px;">
+        <button type="button" id="finishTabCard"
+          style="flex:1;padding:5px 8px;border:none;border-radius:8px;background:#FFFDF9;color:#D45B66;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;">佩饰典藏笺</button>
+        <button type="button" id="finishTabNotes"
+          style="flex:1;padding:5px 8px;border:none;border-radius:8px;background:transparent;color:#6B574C;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;">TA
+          的编结心意</button>
+      </div>
+      <div id="finishTabCardPane" style="width:100%;display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <img id="posterImage" class="poster-img" alt="佩饰典藏卡">
+        <div style="font-size:12px;font-weight:800;color:var(--lacquer-mid);text-align:center;" id="posterSummaryLine">
+          已自动存入本地 IndexedDB 作品集</div>
+        <div id="coTasteCommentBox"
+          style="display:none;width:100%;padding:9px 11px;border-radius:10px;background:#FBF5EA;border:1px solid rgba(207,163,88,0.4);font-size:12px;line-height:1.55;color:#3E322C;">
+        </div>
+        <!-- 生态回流按钮：仅在东汉工坊宿主内展示 -->
+        <div id="hostEcoActions" style="display:none;width:100%;flex-direction:column;gap:6px;">
+          <div style="display:flex;gap:6px;width:100%;">
+            <button type="button" class="btn-outline-large" id="askCharTasteBtn"
+              style="flex:1;border-color:#CFA358;color:#8E5C21;">请名士鉴赏</button>
+            <button type="button" class="btn-outline-large" id="saveBackpackBtn"
+              style="flex:1;border-color:#5A9E92;color:#276B5F;">存入行囊</button>
+          </div>
+          <div style="display:flex;gap:6px;width:100%;align-items:center;">
+            <select id="forwardCharSelect"
+              style="flex:1;padding:6px 8px;border-radius:9px;border:1px solid var(--border-warm);background:#FFFDF9;font-size:11.5px;font-family:inherit;color:#2C2623;"></select>
+            <button type="button" class="btn-outline-large" id="forwardChatBtn"
+              style="width:auto;padding:7px 12px;border-color:#D45B66;color:#C4434F;white-space:nowrap;">发给传讯好友</button>
+          </div>
+          <div id="hostEcoToast" style="display:none;font-size:11px;color:#2E7D64;text-align:center;"></div>
+        </div>
+        <button type="button" class="btn-cinnabar-large" id="downloadPosterBtn">保存高清典藏卡 (PNG) ↓</button>
+        <div style="display:flex;gap:8px;width:100%;">
+          <button type="button" class="btn-outline-large" id="continueEditBtn" style="flex:1;">继续微调</button>
+          <button type="button" class="btn-outline-large" id="duplicateCraftBtn" style="flex:1;">复制并改色</button>
+          <button type="button" class="btn-outline-large" id="newCraftFromPosterBtn" style="flex:1;">新制一件</button>
+        </div>
+      </div>
+      <div id="finishTabNotesPane" style="display:none;width:100%;flex-direction:column;gap:8px;">
+        <div id="coStepNotesList" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+        </div>
+        <div id="coFeedbackWrap"
+          style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px dashed var(--border-warm);">
+          <div style="font-size:11px;font-weight:700;color:#6B574C;">写一句你的赏佩感想，听听 TA 怎么回你：</div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="coFeedbackInput" class="card-input" placeholder="如：这枚流苏的花灯与玉珠正合我意..."
+              style="flex:1;">
+            <button type="button" id="coFeedbackSendBtn" class="small-pill-btn"
+              style="color:#D45B66;border-color:#D45B66;">发送感想</button>
+          </div>
+          <div id="coFeedbackReplyBox"
+            style="display:none;padding:8px 10px;border-radius:9px;background:#FBF5EA;border:1px solid rgba(207,163,88,0.4);font-size:12px;line-height:1.5;color:#3E322C;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 4：IndexedDB 作品集画廊 -->
+  <div class="modal-overlay" id="galleryModal">
+    <div class="card-modal">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:15px;color:var(--lacquer-dark);">云汉博古架 · 历次作品集</h3>
+        <button class="icon-btn" id="closeGalleryModalBtn">×</button>
+      </div>
+      <div class="history-list" id="galleryList"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗 5：东汉工坊 · 名士共创流苏佩饰 -->
+  <div class="modal-overlay" id="coCreateModal">
+    <div class="card-modal">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:15px;color:var(--lacquer-dark);">东汉工坊 · 名士共创流苏</h3>
+        <button class="icon-btn" id="closeCoCreateModalBtn">×</button>
+      </div>
+      <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+        <label style="font-size:11.5px;font-weight:700;color:#6B574C;">选择同行的传讯名士</label>
+        <select id="coCharSelect"
+          style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-warm);background:#FFFDF9;font-size:12.5px;font-family:inherit;color:#2C2623;"></select>
+        <label style="font-size:11.5px;font-weight:700;color:#6B574C;">给名士留一句心愿（可选，用于 TA 做我赏）</label>
+        <input type="text" id="coUserWishInput" class="card-input" placeholder="如：想要一枚星夜玄阁的鎏金剑穗...">
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px;">
+          <button type="button" class="btn-outline-large" id="startModeABtn"
+            style="width:100%;text-align:left;padding:10px 12px;">
+            <div style="font-size:12.5px;font-weight:800;color:#2C2623;">模式 A · 我做 · TA 鉴赏</div>
+            <div style="font-size:10.5px;color:#8C776B;margin-top:2px;">你自由编结穿珠，封存后请名士按人设走心品评</div>
+          </button>
+          <div style="display:flex;gap:6px;width:100%;">
+            <button type="button" class="btn-outline-large" id="startModeBUserBtn" style="flex:1;padding:9px 8px;">
+              <div style="font-size:12px;font-weight:800;color:#2C2623;">模式 B · 接力（我先手）</div>
+              <div style="font-size:10px;color:#8C776B;margin-top:2px;">你一步、TA 一步共创</div>
+            </button>
+            <button type="button" class="btn-outline-large" id="startModeBCharBtn" style="flex:1;padding:9px 8px;">
+              <div style="font-size:12px;font-weight:800;color:#2C2623;">模式 B · 接力（TA 先手）</div>
+              <div style="font-size:10px;color:#8C776B;margin-top:2px;">TA 起手择式再轮到你</div>
+            </button>
+          </div>
+          <button type="button" class="btn-cinnabar-large" id="startModeCBtn" style="width:100%;margin-top:2px;">模式 C ·
+            TA 做 · 我鉴赏（逐步骤手推看全过程）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 6：东汉工坊 · 往期共创流苏阁 -->
+  <div class="modal-overlay" id="hostHistoryModal">
+    <div class="card-modal">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:15px;color:var(--lacquer-dark);">往期共创流苏阁</h3>
+        <button class="icon-btn" id="closeHostHistoryModalBtn">×</button>
+      </div>
+      <div class="history-list" id="hostHistoryList"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================================================
+       * 1. CONFIG & SOUND ENGINE (全局常量、工具函数、空灵古琴/玉石声学引擎)
+       * ============================================================================ */
+      const CANVAS_WIDTH = 720;
+      const CANVAS_HEIGHT = 900;
+      const CX = 360;
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      function hexToRgb(hex) {
+        const clean = String(hex || '#D45B66').replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean.padEnd(6, '0');
+        return [
+          parseInt(full.slice(0, 2), 16) || 0,
+          parseInt(full.slice(2, 4), 16) || 0,
+          parseInt(full.slice(4, 6), 16) || 0
+        ];
+      }
+
+      function shadeColor(hex, percent) {
+        const [r, g, b] = hexToRgb(hex);
+        const f = 1 + percent;
+        return `rgb(${clamp(Math.round(r * f), 0, 255)},${clamp(Math.round(g * f), 0, 255)},${clamp(Math.round(b * f), 0, 255)})`;
+      }
+
+      class CraftSoundEngine {
+        constructor() { this.ctx = null; this.enabled = true; }
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        }
+        playJadeClink(freq = 1480, vol = 0.07) {
+          if (!this.enabled) return;
+          this.init(); if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.96, now + 0.16);
+          g.gain.setValueAtTime(vol, now);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.22);
+        }
+        playSilkWeave(step = 0) {
+          if (!this.enabled) return;
+          this.init(); if (!this.ctx) return;
+          const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+          const f = notes[step % notes.length];
+          this.playJadeClink(f, 0.065);
+        }
+        playSealChime() {
+          if (!this.enabled) return;
+          [587.33, 783.99, 987.77, 1174.66].forEach((f, i) => {
+            setTimeout(() => this.playJadeClink(f, 0.055), i * 80);
+          });
+        }
+      }
+      const sfx = new CraftSoundEngine();
+
+      // 三大空灵/水彩/星夜场景主题（呼应三张参考图的氛围）
+      const SCENE_THEMES = [
+        {
+          id: 'watercolor_blossom',
+          name: '水彩桃源',
+          isLight: true,
+          bgTop: '#FBF7F0',
+          bgMid: '#F5EFE4',
+          bgBot: '#EDE3D2',
+          auraColor: 'rgba(228, 134, 156, 0.28)',
+          starColor: '#D97B93',
+          frameStroke: 'rgba(180, 145, 115, 0.22)',
+          mountWood: '#7D5B4C',
+          mountGold: '#CFA358'
+        },
+        {
+          id: 'starry_mystic',
+          name: '星夜玄阁',
+          isLight: false,
+          bgTop: '#161D29',
+          bgMid: '#212B3A',
+          bgBot: '#181E28',
+          auraColor: 'rgba(244, 218, 146, 0.35)',
+          starColor: '#F6E3A6',
+          frameStroke: 'rgba(232, 200, 134, 0.18)',
+          mountWood: '#3A2C27',
+          mountGold: '#E4BD72'
+        },
+        {
+          id: 'bamboo_jade',
+          name: '竹露晴窗',
+          isLight: true,
+          bgTop: '#F3F7F2',
+          bgMid: '#E8F0E6',
+          bgBot: '#DAE6D8',
+          auraColor: 'rgba(98, 158, 116, 0.32)',
+          starColor: '#5B9A6E',
+          frameStroke: 'rgba(96, 142, 108, 0.22)',
+          mountWood: '#526B5C',
+          mountGold: '#B89E5A'
+        }
+      ];
+
+      /* ============================================================================
+       * 2. CRAFT_CATALOG (剑穗、弓穗、矛穗差异化流程与款式配置)
+       * ============================================================================ */
+      const CRAFT_TYPES = {
+        sword: {
+          id: 'sword',
+          name: '剑穗',
+          fullName: '流光剑穗',
+          subtitle: '剑柄灵饰 · 结珠双叠',
+          mountLabel: '玉剑首环',
+          steps: [
+            { id: 'style', name: '择式', title: '第一步 · 择定剑穗形制' },
+            { id: 'color', name: '定色', title: '第二步 · 调配主辅灵色' },
+            { id: 'material', name: '备材', title: '第三步 · 遴选丝绳与光韵' },
+            { id: 'knot', name: '编结', title: '第四步 · 穿引装饰绳结' },
+            { id: 'beads', name: '珠饰', title: '第五步 · 缀饰花灯与玉珠' },
+            { id: 'tassel', name: '流苏', title: '第六步 · 梳理流苏与渐变' },
+            { id: 'arrange', name: '整饰', title: '第七步 · 调整比例与星芒' },
+            { id: 'seal', name: '封存', title: '第八步 · 题名落款封存' }
+          ],
+          styles: [
+            { id: 'cloud_lantern', name: '花灯灵蝶式', sub: '空灵少女感', doubleTassel: false, auraRing: true },
+            { id: 'jade_clover', name: '翠玉四叶式', sub: '清雅平安佩', doubleTassel: false, auraRing: true },
+            { id: 'starlight_wave', name: '星河波流式', sub: '夜光流萤尾', doubleTassel: true, auraRing: false }
+          ]
+        },
+        bow: {
+          id: 'bow',
+          name: '弓穗',
+          fullName: '灵蝶弓穗',
+          subtitle: '弓梢轻饰 · 环结彩穗',
+          mountLabel: '雕花弓弭',
+          steps: [
+            { id: 'style', name: '择式', title: '第一步 · 择定弓穗轻巧形制' },
+            { id: 'color', name: '定色', title: '第二步 · 调配渐变彩线' },
+            { id: 'material', name: '备材', title: '第三步 · 遴选轻盈丝材' },
+            { id: 'loop', name: '绳环', title: '第四步 · 编挽弓梢装饰挂环' },
+            { id: 'knot', name: '编结', title: '第五步 · 穿引灵蝶结纹' },
+            { id: 'tassel', name: '流苏', title: '第六步 · 裁剪灵动短穗' },
+            { id: 'arrange', name: '整饰', title: '第七步 · 点缀珠坠与花影' },
+            { id: 'seal', name: '封存', title: '第八步 · 题名落款封存' }
+          ],
+          styles: [
+            { id: 'butterfly_ribbon', name: '双蝶飘带式', sub: '轻盈双飘带', doubleTassel: false, auraRing: true },
+            { id: 'moon_chime', name: '月华风铃式', sub: '花灯垂短穗', doubleTassel: true, auraRing: true },
+            { id: 'bamboo_whisper', name: '竹风轻环式', sub: '素雅单环穗', doubleTassel: false, auraRing: false }
+          ]
+        },
+        spear: {
+          id: 'spear',
+          name: '矛穗',
+          fullName: '垂云矛穗',
+          subtitle: '长杆仪饰 · 多股流苏',
+          mountLabel: '鎏金矛鐏环',
+          steps: [
+            { id: 'style', name: '择式', title: '第一步 · 择定矛穗垂坠形制' },
+            { id: 'color', name: '定色', title: '第二步 · 调配主辅色彩' },
+            { id: 'material', name: '备材', title: '第三步 · 遴选多股丝线' },
+            { id: 'knot', name: '编结', title: '第四步 · 结扎上部束缨结' },
+            { id: 'strands', name: '分股', title: '第五步 · 设置多股垂绳结构' },
+            { id: 'beads', name: '珠饰', title: '第六步 · 串缀中部玉珠铜铃' },
+            { id: 'tassel', name: '流苏', title: '第七步 · 铺陈多束丰盈流苏' },
+            { id: 'arrange', name: '整饰', title: '第八步 · 微调张度与灵气' },
+            { id: 'seal', name: '封存', title: '第九步 · 题名落款封存' }
+          ],
+          styles: [
+            { id: 'triple_cloud', name: '三股垂云式', sub: '三束层叠流苏', doubleTassel: true, auraRing: true },
+            { id: 'phoenix_plume', name: '凤羽流霞式', sub: '渐变华彩长穗', doubleTassel: true, auraRing: true },
+            { id: 'star_cascade', name: '星瀑悬珠式', sub: '多珠分股垂坠', doubleTassel: false, auraRing: false }
+          ]
+        }
+      };
+
+      /* ============================================================================
+       * 3. MATERIAL_CATALOG (清新古风配色、绳材、6种结型、水彩花灯/蝴蝶/四叶玉珠目录)
+       * ============================================================================ */
+      const COLOR_PALETTE = [
+        { id: 'peach_pink', name: '桃夭粉', hex: '#E67E96' },
+        { id: 'wisteria_purple', name: '紫藤萝', hex: '#8A74B8' },
+        { id: 'sky_cerulean', name: '晴空碧', hex: '#5D99C6' },
+        { id: 'bamboo_green', name: '竹露青', hex: '#5E9E6E' },
+        { id: 'moon_gold', name: '流萤金', hex: '#E2C074' },
+        { id: 'cinnabar_red', name: '朱砂红', hex: '#C84B4B' },
+        { id: 'celadon_jade', name: '秘色瓷', hex: '#68A69A' },
+        { id: 'apricot_warm', name: '杏子黄', hex: '#E8A856' },
+        { id: 'lotus_lilac', name: '藕荷紫', hex: '#C78EB8' },
+        { id: 'moon_white', name: '月魄白', hex: '#EFECE6' },
+        { id: 'amber_brown', name: '琥珀棕', hex: '#9E6240' },
+        { id: 'ink_night', name: '玄夜黑', hex: '#343A46' }
+      ];
+
+      const CORD_CATALOG = [
+        { id: 'silk_glow', name: '冰蚕流光丝', category: '丝线', thickness: 4.5, texture: 'glow', gloss: 0.9, sub: '夜光微芒' },
+        { id: 'watercolor_cotton', name: '水彩柔棉线', category: '棉绳', thickness: 4.2, texture: 'soft', gloss: 0.45, sub: '清透温润' },
+        { id: 'braid_gold', name: '金缕双股绳', category: '编织绳', thickness: 5.2, texture: 'gold_wrap', gloss: 0.78, sub: '金丝缠绕' },
+        { id: 'three_ply_silk', name: '三股云锦绳', category: '丝线', thickness: 5.6, texture: 'twisted', gloss: 0.72, sub: '纹理分明' },
+        { id: 'rainbow_thread', name: '五彩幻梦线', category: '装饰线', thickness: 4.4, texture: 'rainbow', gloss: 0.82, sub: '彩蝶渐变' },
+        { id: 'antique_hemp', name: '古法青麻绳', category: '仿古绳', thickness: 5.0, texture: 'matte', gloss: 0.25, sub: '质朴古拙' }
+      ];
+
+      const KNOT_CATALOG = [
+        { id: 'double_loop', name: '双环如意结', sub: '四耳灵动', maxStages: 4 },
+        { id: 'butterfly_knot', name: '彩蝶恋花结', sub: '蝶翼翩跹', maxStages: 4 },
+        { id: 'blossom_knot', name: '五瓣桃花结', sub: '花团锦簇', maxStages: 4 },
+        { id: 'cross_pan', name: '吉祥盘长结', sub: '十字回环', maxStages: 4 },
+        { id: 'flat_knot', name: '古韵平结纹', sub: '齐整端庄', maxStages: 4 },
+        { id: 'spiral_knot', name: '流云螺旋结', sub: '交缠婉转', maxStages: 4 }
+      ];
+
+      // 珠饰与灵件目录（完全由 Canvas 2D 矢量手绘，融合参考图中的花灯、蝴蝶、四叶草玉佩、星月等）
+      const BEAD_CATALOG = [
+        { id: 'floral_lantern', name: '玲珑花灯珠', sub: '参考图2花灯', radius: 22, defaultColor: '#E67E96' },
+        { id: 'butterfly_charm', name: '幻彩灵蝶饰', sub: '参考图2彩蝶', radius: 24, defaultColor: '#5D99C6' },
+        { id: 'clover_jade', name: '四叶翠玉佩', sub: '参考图3玉花', radius: 21, defaultColor: '#6EB87A' },
+        { id: 'jade_round', name: '冰种圆玉珠', sub: '温润凝脂', radius: 11, defaultColor: '#76B59C' },
+        { id: 'plum_flower', name: '五瓣小梅花', sub: '粉瓣花结', radius: 15, defaultColor: '#E67E96' },
+        { id: 'gold_ring', name: '鎏金转运环', sub: '镂空金圈', radius: 14, defaultColor: '#E2C074' },
+        { id: 'star_pearl', name: '星芒琉璃珠', sub: '内含星点', radius: 13, defaultColor: '#8A74B8' },
+        { id: 'mini_tassel_drop', name: '小巧副流苏', sub: '侧垂小穗', radius: 18, defaultColor: '#D45B66' }
+      ];
+
+      /* ============================================================================
+       * 4. CRAFT_STATE (统一核心数据模型 & 撤销/重做历史管理)
+       * ============================================================================ */
+      function createDefaultState(craftType = 'sword') {
+        const presetMap = {
+          sword: {
+            scene: 'watercolor_blossom',
+            styleId: 'cloud_lantern',
+            colors: { primary: '#E67E96', secondary: '#8A74B8', accent: '#E2C074' },
+            cordId: 'silk_glow',
+            knotId: 'butterfly_knot',
+            decorations: [
+              { uid: 'd1', id: 'plum_flower', yRatio: 0.16, xOffset: 0, scale: 0.95, rot: 0, colorMode: 'linked' },
+              { uid: 'd2', id: 'floral_lantern', yRatio: 0.34, xOffset: 0, scale: 1.08, rot: 0, colorMode: 'linked' },
+              { uid: 'd3', id: 'butterfly_charm', yRatio: 0.54, xOffset: 0, scale: 1.05, rot: -0.06, colorMode: 'linked' },
+              { uid: 'd4', id: 'plum_flower', yRatio: 0.68, xOffset: 0, scale: 0.85, rot: 0.1, colorMode: 'linked' }
+            ],
+            tassel: { count: 28, length: 215, spread: 42, thickness: 2.2, curve: 0.22, color: '#E67E96', colorMode: 'linked', rainbowTip: true, waveStyle: false }
+          },
+          bow: {
+            scene: 'bamboo_jade',
+            styleId: 'butterfly_ribbon',
+            colors: { primary: '#5E9E6E', secondary: '#A5D6A7', accent: '#E2C074' },
+            cordId: 'watercolor_cotton',
+            knotId: 'double_loop',
+            decorations: [
+              { uid: 'b1', id: 'jade_round', yRatio: 0.14, xOffset: 0, scale: 0.9, rot: 0, colorMode: 'linked' },
+              { uid: 'b2', id: 'clover_jade', yRatio: 0.31, xOffset: 0, scale: 1.12, rot: 0, colorMode: 'linked' },
+              { uid: 'b3', id: 'jade_round', yRatio: 0.47, xOffset: 0, scale: 0.88, rot: 0, colorMode: 'linked' },
+              { uid: 'b4', id: 'jade_round', yRatio: 0.56, xOffset: 0, scale: 0.88, rot: 0, colorMode: 'linked' }
+            ],
+            tassel: { count: 16, length: 175, spread: 32, thickness: 2.4, curve: 0.26, color: '#5E9E6E', colorMode: 'linked', rainbowTip: false, waveStyle: false }
+          },
+          spear: {
+            scene: 'starry_mystic',
+            styleId: 'triple_cloud',
+            colors: { primary: '#E2C074', secondary: '#5D99C6', accent: '#EFECE6' },
+            cordId: 'braid_gold',
+            knotId: 'cross_pan',
+            decorations: [
+              { uid: 's1', id: 'gold_ring', yRatio: 0.18, xOffset: 0, scale: 1.0, rot: 0, colorMode: 'linked' },
+              { uid: 's2', id: 'floral_lantern', yRatio: 0.38, xOffset: 0, scale: 1.05, rot: 0, colorMode: 'linked' },
+              { uid: 's3', id: 'star_pearl', yRatio: 0.58, xOffset: 0, scale: 1.0, rot: 0, colorMode: 'linked' }
+            ],
+            tassel: { count: 34, length: 235, spread: 50, thickness: 2.3, curve: 0.3, color: '#E2C074', colorMode: 'linked', rainbowTip: false, waveStyle: true }
+          }
+        };
+
+        const p = presetMap[craftType] || presetMap.sword;
+        return {
+          version: 1,
+          id: `craft_${Date.now()}`,
+          craftType,
+          step: 0,
+          scene: p.scene,
+          showGuides: true,
+          enableAnim: true,
+          colors: { ...p.colors },
+          materials: {
+            cordId: p.cordId,
+            beadId: 'floral_lantern',
+            sparkleLevel: 0.8
+          },
+          structure: {
+            styleId: p.styleId,
+            knotId: p.knotId,
+            knotProgress: 4, // 1..4 分段编结进度
+            knotScale: 1.0,
+            // 弓穗专属绳环参数
+            loopLength: 82,
+            loopSpread: 26,
+            loopBowTie: true,
+            // 矛穗专属分股参数
+            strandCount: craftType === 'spear' ? 3 : 1,
+            strandSpread: 44,
+            cordLength: 270
+          },
+          tassel: { ...p.tassel },
+          decorations: p.decorations.map(d => ({ ...d })),
+          selectedDecoUid: p.decorations[1] ? p.decorations[1].uid : null,
+          completedSteps: [0],
+          card: {
+            title: craftType === 'sword' ? '桃源灵蝶穗' : (craftType === 'bow' ? '竹露四叶佩' : '星河夜光穗'),
+            description: '彩线穿花灯，灵蝶栖玉绳。愿佩此流苏，步步生清风。',
+            signature: ''
+          },
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+      }
+
+      let state = createDefaultState('sword');
+      const undoStack = [];
+      const redoStack = [];
+      const MAX_HISTORY = 30;
+
+      function clonePureState(s) {
+        return JSON.parse(JSON.stringify(s));
+      }
+
+      function pushHistory() {
+        undoStack.push(clonePureState(state));
+        if (undoStack.length > MAX_HISTORY) undoStack.shift();
+        redoStack.length = 0;
+        updateUndoRedoButtons();
+      }
+
+      function undo() {
+        if (!undoStack.length) return;
+        redoStack.push(clonePureState(state));
+        state = undoStack.pop();
+        updateUndoRedoButtons();
+        syncAllUI();
+        scheduleDraftSave();
+        sfx.playJadeClink(1180, 0.05);
+      }
+
+      function redo() {
+        if (!redoStack.length) return;
+        undoStack.push(clonePureState(state));
+        state = redoStack.pop();
+        updateUndoRedoButtons();
+        syncAllUI();
+        scheduleDraftSave();
+        sfx.playJadeClink(1420, 0.05);
+      }
+
+      function updateUndoRedoButtons() {
+        document.getElementById('undoBtn').disabled = undoStack.length === 0;
+        document.getElementById('redoBtn').disabled = redoStack.length === 0;
+      }
+
+      /* ============================================================================
+       * 5. DATABASE (IndexedDB: HanCraftWorkshopDB -> crafts / drafts / settings)
+       * ============================================================================ */
+      const DB_NAME = 'HanCraftWorkshopDB';
+      const DB_VERSION = 1;
+
+      function openCraftDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error('IndexedDB 不可用'));
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('crafts')) db.createObjectStore('crafts', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('drafts')) db.createObjectStore('drafts', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveDraftToDB() {
+        state.updatedAt = Date.now();
+        const record = {
+          id: 'current_draft',
+          type: state.craftType,
+          title: state.card.title || '未命名佩饰',
+          state: clonePureState(state),
+          updatedAt: state.updatedAt
+        };
+        try {
+          const db = await openCraftDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction('drafts', 'readwrite');
+            tx.objectStore('drafts').put(record);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+          setDraftStatus('草稿已自动保存', true);
+        } catch (_) {
+          try {
+            localStorage.setItem('hancraft_draft_backup', JSON.stringify(record));
+            setDraftStatus('已备份至本地缓存', true);
+          } catch (__) {
+            setDraftStatus('暂存受限', false);
+          }
+        }
+      }
+
+      async function loadDraftFromDB() {
+        try {
+          const db = await openCraftDB();
+          const rec = await new Promise((resolve, reject) => {
+            const tx = db.transaction('drafts', 'readonly');
+            const req = tx.objectStore('drafts').get('current_draft');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          if (rec && rec.state) return rec;
+        } catch (_) { }
+        try {
+          const raw = localStorage.getItem('hancraft_draft_backup');
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      }
+
+      async function saveFinishedCraftToDB(snapshotDataUrl) {
+        const rec = {
+          id: `craft_${Date.now()}`,
+          type: state.craftType,
+          title: state.card.title || '云汉流苏',
+          state: clonePureState(state),
+          snapshot: snapshotDataUrl,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          completed: true
+        };
+        try {
+          const db = await openCraftDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction('crafts', 'readwrite');
+            tx.objectStore('crafts').put(rec);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {
+          try {
+            const list = JSON.parse(localStorage.getItem('hancraft_works_backup') || '[]');
+            list.unshift(rec);
+            localStorage.setItem('hancraft_works_backup', JSON.stringify(list.slice(0, 12)));
+          } catch (__) { }
+        }
+        return rec;
+      }
+
+      async function listFinishedCraftsFromDB() {
+        try {
+          const db = await openCraftDB();
+          const list = await new Promise((resolve, reject) => {
+            const tx = db.transaction('crafts', 'readonly');
+            const req = tx.objectStore('crafts').getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+          return list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        } catch (_) {
+          try { return JSON.parse(localStorage.getItem('hancraft_works_backup') || '[]'); } catch (__) { return []; }
+        }
+      }
+
+      async function deleteCraftFromDB(id) {
+        try {
+          const db = await openCraftDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction('crafts', 'readwrite');
+            tx.objectStore('crafts').delete(id);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {
+          try {
+            const list = JSON.parse(localStorage.getItem('hancraft_works_backup') || '[]').filter(x => x.id !== id);
+            localStorage.setItem('hancraft_works_backup', JSON.stringify(list));
+          } catch (__) { }
+        }
+      }
+
+      let draftSaveTimer = null;
+      function scheduleDraftSave() {
+        setDraftStatus('正在记录更改…', true);
+        if (draftSaveTimer) clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(() => { saveDraftToDB(); }, 480);
+      }
+
+      function setDraftStatus(text, ok = true) {
+        const txtEl = document.getElementById('draftStatusText');
+        const dotEl = document.getElementById('draftDot');
+        if (txtEl) txtEl.textContent = text;
+        if (dotEl) dotEl.style.background = ok ? '#7AD6B8' : '#E89A74';
+      }
+
+      /* ============================================================================
+       * 6. CANVAS_ENGINE (DPR 自适应、统一虚拟坐标系 720×900 与坐标转换)
+       * ============================================================================ */
+      const canvas = document.getElementById('craftCanvas');
+      const ctx = canvas.getContext('2d');
+      let viewMetrics = { scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
+
+      function resizeCanvas() {
+        const wrap = document.getElementById('stageWrap');
+        const rect = wrap.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+
+        const scale = Math.min(rect.width / CANVAS_WIDTH, rect.height / CANVAS_HEIGHT);
+        const offsetX = (rect.width - CANVAS_WIDTH * scale) * 0.5;
+        const offsetY = (rect.height - CANVAS_HEIGHT * scale) * 0.5;
+        viewMetrics = { scale, offsetX, offsetY, dpr };
+        requestRender();
+      }
+
+      function canvasCoordsFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cssX = e.clientX - rect.left;
+        const cssY = e.clientY - rect.top;
+        return {
+          x: (cssX - viewMetrics.offsetX) / viewMetrics.scale,
+          y: (cssY - viewMetrics.offsetY) / viewMetrics.scale
+        };
+      }
+
+      // 计算当前佩饰各结构的纵向锚点坐标
+      function getStructureLayout() {
+        const topAnchorY = 126; // 顶部悬挂点
+        const loopLen = state.craftType === 'bow' ? state.structure.loopLength : 58;
+        const knotCenterY = topAnchorY + loopLen + 36;
+        const cordStartY = knotCenterY + 42 * state.structure.knotScale;
+        const cordEndY = cordStartY + state.structure.cordLength;
+        const tasselTopY = cordEndY;
+        const tasselBotY = tasselTopY + state.tassel.length;
+        return { topAnchorY, loopLen, knotCenterY, cordStartY, cordEndY, tasselTopY, tasselBotY };
+      }
+
+      /* ============================================================================
+       * 7. 分层绘制函数 Layer 01 ~ Layer 09
+       * ============================================================================ */
+      // Layer 01: 背景、水彩纸纹、参考图3的空灵双半圆气韵环与十字星芒
+      function drawBackground(c, t) {
+        const theme = SCENE_THEMES.find(x => x.id === state.scene) || SCENE_THEMES[0];
+        const g = c.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+        g.addColorStop(0, theme.bgTop);
+        g.addColorStop(0.55, theme.bgMid);
+        g.addColorStop(1, theme.bgBot);
+        c.fillStyle = g;
+        c.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        // 柔和宣纸水彩晕染底光
+        const rad = c.createRadialGradient(CX, 430, 30, CX, 430, 370);
+        rad.addColorStop(0, theme.auraColor);
+        rad.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = rad;
+        c.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        // 细微宣纸纹理线
+        c.save();
+        c.strokeStyle = theme.isLight ? 'rgba(150, 130, 105, 0.055)' : 'rgba(255, 255, 255, 0.03)';
+        c.lineWidth = 1;
+        for (let y = 24; y < CANVAS_HEIGHT; y += 28) {
+          c.beginPath(); c.moveTo(0, y); c.lineTo(CANVAS_WIDTH, y); c.stroke();
+        }
+        // 古典细框
+        c.strokeStyle = theme.frameStroke;
+        c.lineWidth = 1.5;
+        c.strokeRect(28, 24, CANVAS_WIDTH - 56, CANVAS_HEIGHT - 48);
+        c.restore();
+
+        // 参考图3：空灵交错半圆气韵轨迹 & 四角流转云涡
+        const curStyle = (CRAFT_TYPES[state.craftType].styles.find(s => s.id === state.structure.styleId) || {});
+        if (curStyle.auraRing !== false) {
+          c.save();
+          const rot = state.enableAnim ? Math.sin(t * 0.0007) * 0.06 : 0;
+          c.translate(CX, 440);
+          c.rotate(rot);
+          c.strokeStyle = theme.starColor;
+          c.globalAlpha = theme.isLight ? 0.35 : 0.42;
+          c.lineWidth = 1.8;
+          // 右上至右下灵气弧（参考图3）
+          c.beginPath();
+          c.arc(16, -35, 175, -Math.PI * 0.58, Math.PI * 0.38);
+          c.stroke();
+          // 左下至左上灵气弧
+          c.beginPath();
+          c.arc(-16, 45, 175, Math.PI * 0.42, Math.PI * 1.38);
+          c.stroke();
+          c.restore();
+        }
+
+        // 参考图2 & 图3：星尘、十字星芒、小爱心/弯月/流云点缀
+        const spLevel = state.materials.sparkleLevel ?? 0.8;
+        if (spLevel > 0.05) {
+          c.save();
+          const sparkles = [
+            { x: CX - 118, y: 245, s: 11, type: 'cross', col: state.colors.primary },
+            { x: CX + 115, y: 210, s: 12, type: 'cross', col: state.colors.secondary },
+            { x: CX - 105, y: 390, s: 9, type: 'moon', col: state.colors.secondary },
+            { x: CX + 122, y: 470, s: 10, type: 'swirl', col: state.colors.primary },
+            { x: CX - 96, y: 585, s: 12, type: 'cross', col: state.colors.accent },
+            { x: CX + 102, y: 635, s: 9, type: 'cross', col: state.colors.primary },
+            { x: CX - 72, y: 745, s: 8, type: 'heart', col: state.colors.accent }
+          ];
+          sparkles.forEach((sp, idx) => {
+            const pulse = state.enableAnim ? (0.7 + 0.3 * Math.sin(t * 0.0025 + idx * 1.3)) : 0.9;
+            c.globalAlpha = pulse * spLevel;
+            drawMysticSparkle(c, sp.x, sp.y, sp.s, sp.type, sp.col);
+          });
+          c.restore();
+        }
+      }
+
+      function drawMysticSparkle(c, x, y, size, type, color) {
+        c.save();
+        c.translate(x, y);
+        c.strokeStyle = color;
+        c.fillStyle = color;
+        c.lineWidth = 1.8;
+        c.lineCap = 'round';
+        if (type === 'cross') {
+          c.beginPath();
+          c.moveTo(0, -size); c.lineTo(0, size);
+          c.moveTo(-size * 0.78, 0); c.lineTo(size * 0.78, 0);
+          c.stroke();
+          c.beginPath(); c.arc(0, 0, 2, 0, Math.PI * 2); c.fill();
+        } else if (type === 'moon') {
+          c.beginPath();
+          c.arc(0, 0, size * 0.8, 0.4, Math.PI * 1.55);
+          c.quadraticCurveTo(-size * 0.15, -size * 0.1, size * 0.55, 0.45);
+          c.stroke();
+        } else if (type === 'swirl') {
+          c.beginPath();
+          c.arc(0, 0, size * 0.45, 0, Math.PI * 1.4);
+          c.quadraticCurveTo(size * 0.9, size * 0.5, size * 1.2, -size * 0.2);
+          c.stroke();
+        } else if (type === 'heart') {
+          c.beginPath();
+          c.moveTo(0, size * 0.5);
+          c.bezierCurveTo(-size, -size * 0.2, -size * 0.5, -size, 0, -size * 0.3);
+          c.bezierCurveTo(size * 0.5, -size, size, -size * 0.2, 0, size * 0.5);
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      // Layer 02: 顶部展示支架（非功能性玉剑首环 / 雕花弓弭 / 鎏金矛鐏环）
+      function drawDisplayBase(c) {
+        const theme = SCENE_THEMES.find(x => x.id === state.scene) || SCENE_THEMES[0];
+        const layout = getStructureLayout();
+        c.save();
+
+        if (state.craftType === 'sword') {
+          // 温润汉代玉剑首横梁与金环
+          const g = c.createLinearGradient(CX - 95, 58, CX + 95, 58);
+          g.addColorStop(0, theme.mountWood);
+          g.addColorStop(0.5, shadeColor(theme.mountWood, 0.25));
+          g.addColorStop(1, theme.mountWood);
+          c.fillStyle = g;
+          c.strokeStyle = theme.mountGold;
+          c.lineWidth = 2.2;
+          c.beginPath(); c.roundRect(CX - 88, 56, 176, 26, 13); c.fill(); c.stroke();
+          // 玉心纹饰
+          c.fillStyle = '#DCECE6';
+          c.beginPath(); c.ellipse(CX, 69, 36, 8, 0, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = theme.mountGold; c.lineWidth = 3;
+          c.beginPath(); c.arc(CX, layout.topAnchorY - 18, 22, 0, Math.PI * 2); c.stroke();
+        } else if (state.craftType === 'bow') {
+          // 弧形飞扬雕花弓梢展示架
+          c.strokeStyle = theme.mountWood;
+          c.lineWidth = 14; c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(CX - 130, 58);
+          c.quadraticCurveTo(CX - 20, 96, CX + 52, 74);
+          c.stroke();
+          c.strokeStyle = theme.mountGold; c.lineWidth = 2.5;
+          c.beginPath();
+          c.moveTo(CX - 122, 58);
+          c.quadraticCurveTo(CX - 20, 94, CX + 48, 74);
+          c.stroke();
+          // 弓弭挂扣
+          c.fillStyle = theme.mountGold;
+          c.beginPath(); c.arc(CX, layout.topAnchorY - 22, 8, 0, Math.PI * 2); c.fill();
+        } else {
+          // 矛穗鎏金莲瓣云纹挂座
+          c.fillStyle = theme.mountWood;
+          c.strokeStyle = theme.mountGold; c.lineWidth = 2.2;
+          c.beginPath();
+          c.moveTo(CX - 48, 50); c.lineTo(CX + 48, 50);
+          c.lineTo(CX + 30, 96); c.lineTo(CX - 30, 96); c.closePath();
+          c.fill(); c.stroke();
+          c.strokeStyle = theme.mountGold; c.lineWidth = 3.2;
+          c.beginPath(); c.arc(CX, layout.topAnchorY - 14, 18, 0, Math.PI * 2); c.stroke();
+        }
+        c.restore();
+      }
+
+      // Layer 08 辅助: 具有阴影、本体、高光与金丝缠绕纹理的三层立体丝绳绘制器
+      function drawCord(c, points, color, width, cordObj) {
+        if (!points || points.length < 2) return;
+        const cord = cordObj || CORD_CATALOG.find(x => x.id === state.materials.cordId) || CORD_CATALOG[0];
+
+        const tracePath = () => {
+          c.beginPath();
+          c.moveTo(points[0].x, points[0].y);
+          if (points.length === 2) {
+            c.lineTo(points[1].x, points[1].y);
+          } else {
+            for (let i = 1; i < points.length - 1; i++) {
+              const xc = (points[i].x + points[i + 1].x) * 0.5;
+              const yc = (points[i].y + points[i + 1].y) * 0.5;
+              c.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
+            }
+            const last = points[points.length - 1];
+            c.lineTo(last.x, last.y);
+          }
+        };
+
+        c.save();
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+
+        // 夜光丝线外发光（呼应参考图1）
+        if (cord.texture === 'glow') {
+          c.save();
+          c.shadowColor = color;
+          c.shadowBlur = 12;
+          c.strokeStyle = color;
+          c.lineWidth = width + 1.5;
+          tracePath(); c.stroke();
+          c.restore();
+        }
+
+        // 1. 底层暗色阴影边缘
+        c.strokeStyle = shadeColor(color, -0.32);
+        c.lineWidth = width + 1.8;
+        tracePath();
+        c.stroke();
+
+        // 2. 中层主体色绳线（支持五彩幻梦渐变）
+        if (cord.texture === 'rainbow') {
+          const p0 = points[0], pN = points[points.length - 1];
+          const grad = c.createLinearGradient(p0.x, p0.y, pN.x, pN.y + 1);
+          grad.addColorStop(0, state.colors.primary);
+          grad.addColorStop(0.5, state.colors.secondary);
+          grad.addColorStop(1, state.colors.accent);
+          c.strokeStyle = grad;
+        } else {
+          c.strokeStyle = color;
+        }
+        c.lineWidth = width;
+        tracePath();
+        c.stroke();
+
+        // 3. 顶层丝绸高光与金缕斜纹
+        c.strokeStyle = `rgba(255, 255, 255, ${0.25 + (cord.gloss || 0.5) * 0.45})`;
+        c.lineWidth = Math.max(1, width * 0.34);
+        tracePath();
+        c.stroke();
+
+        if (cord.texture === 'gold_wrap' || cord.texture === 'twisted') {
+          c.strokeStyle = cord.texture === 'gold_wrap' ? 'rgba(245, 215, 128, 0.78)' : shadeColor(color, -0.22);
+          c.lineWidth = 1.3;
+          c.setLineDash([3, 5]);
+          tracePath();
+          c.stroke();
+          c.setLineDash([]);
+        }
+        c.restore();
+      }
+
+      // Layer 03: 主体悬挂绳环与多股垂绳结构（含弓穗绳环、矛穗分股）
+      function drawMainStructure(c, swayX) {
+        const layout = getStructureLayout();
+        const cord = CORD_CATALOG.find(x => x.id === state.materials.cordId) || CORD_CATALOG[0];
+        const baseW = cord.thickness;
+        const pCol = state.colors.primary;
+        const sCol = state.colors.secondary;
+
+        // 1. 顶部水滴形悬挂绳环（参考图2 & 图3顶部的优雅手绘绳环）
+        const topY = layout.topAnchorY - 22;
+        const knotTopY = layout.knotCenterY - 26;
+        const loopW = state.craftType === 'bow' ? state.structure.loopSpread : 19;
+
+        // 左半环与右半环分两笔绘制，体现交叉层次
+        drawCord(c, [
+          { x: CX, y: knotTopY },
+          { x: CX - loopW, y: lerp(topY, knotTopY, 0.42) },
+          { x: CX, y: topY }
+        ], pCol, baseW, cord);
+
+        drawCord(c, [
+          { x: CX, y: topY },
+          { x: CX + loopW, y: lerp(topY, knotTopY, 0.42) },
+          { x: CX, y: knotTopY }
+        ], pCol, baseW, cord);
+
+        // 弓穗专属：顶部飘带蝴蝶结（参考图2右款蓝色蝴蝶结）
+        if (state.craftType === 'bow' && state.structure.loopBowTie) {
+          const by = knotTopY - 4;
+          drawCord(c, [{ x: CX, y: by }, { x: CX - 26, y: by - 14 }, { x: CX - 22, y: by + 8 }, { x: CX, y: by }], sCol, baseW * 0.85, cord);
+          drawCord(c, [{ x: CX, y: by }, { x: CX + 26, y: by - 14 }, { x: CX + 22, y: by + 8 }, { x: CX, y: by }], sCol, baseW * 0.85, cord);
+          drawCord(c, [{ x: CX - 2, y: by }, { x: CX - 28, y: by + 32 }, { x: CX - 36, y: by + 52 }], sCol, baseW * 0.8, cord);
+          drawCord(c, [{ x: CX + 2, y: by }, { x: CX + 28, y: by + 32 }, { x: CX + 38, y: by + 52 }], sCol, baseW * 0.8, cord);
+        }
+
+        // 2. 中部主垂绳（支持单股优雅S微弧，或矛穗多股分流）
+        const strands = state.craftType === 'spear' ? state.structure.strandCount : 1;
+        const spread = state.structure.strandSpread || 40;
+        for (let i = 0; i < strands; i++) {
+          const ratio = strands === 1 ? 0 : (i / (strands - 1) - 0.5) * 2;
+          const midCurveX = CX + ratio * spread + Math.sin(i + 1) * 8 + swayX * 0.45;
+          const endX = CX + ratio * (spread * 0.55) + swayX * 0.75;
+          const col = i % 2 === 0 ? pCol : sCol;
+          drawCord(c, [
+            { x: CX + swayX * 0.15, y: layout.cordStartY },
+            { x: midCurveX, y: lerp(layout.cordStartY, layout.cordEndY, 0.5) },
+            { x: endX, y: layout.cordEndY }
+          ], col, baseW, cord);
+        }
+      }
+
+      // Layer 04: 6 种装饰结型独立绘制函数（支持 1~4 阶段分段编结可视化！）
+      function drawKnotPatterns(c, swayX) {
+        const layout = getStructureLayout();
+        const ky = layout.knotCenterY;
+        const kx = CX + swayX * 0.15;
+        const scale = state.structure.knotScale || 1.0;
+        const stage = clamp(state.structure.knotProgress || 4, 1, 4);
+        const cord = CORD_CATALOG.find(x => x.id === state.materials.cordId) || CORD_CATALOG[0];
+        const w = cord.thickness * 0.95;
+        const pCol = state.colors.primary;
+        const sCol = state.colors.secondary;
+        const aCol = state.colors.accent;
+
+        const cfg = { kx, ky, scale, stage, w, pCol, sCol, aCol, cord };
+        const kid = state.structure.knotId;
+
+        // 若处于未编完阶段，先画一层半透明全结虚影作为引导
+        if (stage < 4) {
+          c.save();
+          c.globalAlpha = 0.22;
+          dispatchKnotDraw(c, kid, { ...cfg, stage: 4 });
+          c.restore();
+        }
+        dispatchKnotDraw(c, kid, cfg);
+      }
+
+      function dispatchKnotDraw(c, kid, cfg) {
+        if (kid === 'double_loop') drawDoubleLoop(c, cfg);
+        else if (kid === 'butterfly_knot') drawButterflyKnot(c, cfg);
+        else if (kid === 'blossom_knot') drawBlossomKnot(c, cfg);
+        else if (kid === 'cross_pan') drawCrossPattern(c, cfg);
+        else if (kid === 'flat_knot') drawFlatKnot(c, cfg);
+        else drawSpiralPattern(c, cfg);
+      }
+
+      // 结型 1：双环如意结（参考图3下方的翠绿四耳结）
+      function drawDoubleLoop(c, { kx, ky, scale, stage, w, pCol, sCol, aCol, cord }) {
+        const R = 24 * scale;
+        if (stage >= 1) {
+          drawCord(c, [{ x: kx, y: ky }, { x: kx - R * 1.15, y: ky - R * 0.95 }, { x: kx - R * 0.2, y: ky - R * 0.2 }, { x: kx, y: ky }], pCol, w, cord);
+        }
+        if (stage >= 2) {
+          drawCord(c, [{ x: kx, y: ky }, { x: kx + R * 1.15, y: ky - R * 0.95 }, { x: kx + R * 0.2, y: ky - R * 0.2 }, { x: kx, y: ky }], pCol, w, cord);
+        }
+        if (stage >= 3) {
+          drawCord(c, [{ x: kx, y: ky }, { x: kx - R * 1.05, y: ky + R * 0.88 }, { x: kx - R * 0.2, y: ky + R * 0.2 }, { x: kx, y: ky }], sCol, w, cord);
+          drawCord(c, [{ x: kx, y: ky }, { x: kx + R * 1.05, y: ky + R * 0.88 }, { x: kx + R * 0.2, y: ky + R * 0.2 }, { x: kx, y: ky }], sCol, w, cord);
+        }
+        if (stage >= 4) {
+          // 中心锁结方扣
+          drawCord(c, [{ x: kx - 8 * scale, y: ky - 6 * scale }, { x: kx + 8 * scale, y: ky - 6 * scale }, { x: kx + 8 * scale, y: ky + 6 * scale }, { x: kx - 8 * scale, y: ky + 6 * scale }, { x: kx - 8 * scale, y: ky - 6 * scale }], aCol, w * 0.9, cord);
+        }
+      }
+
+      // 结型 2：彩蝶恋花结（参考图2的蝴蝶编结）
+      function drawButterflyKnot(c, { kx, ky, scale, stage, w, pCol, sCol, aCol, cord }) {
+        const R = 28 * scale;
+        if (stage >= 1) {
+          drawCord(c, [{ x: kx, y: ky }, { x: kx - R * 1.3, y: ky - R * 0.85 }, { x: kx - R * 1.1, y: ky + R * 0.1 }, { x: kx, y: ky }], pCol, w, cord);
+        }
+        if (stage >= 2) {
+          drawCord(c, [{ x: kx, y: ky }, { x: kx + R * 1.3, y: ky - R * 0.85 }, { x: kx + R * 1.1, y: ky + R * 0.1 }, { x: kx, y: ky }], pCol, w, cord);
+        }
+        if (stage >= 3) {
+          drawCord(c, [{ x: kx, y: ky }, { x: kx - R * 0.95, y: ky + R * 0.9 }, { x: kx - R * 0.3, y: ky + R * 0.5 }, { x: kx, y: ky }], sCol, w * 0.9, cord);
+          drawCord(c, [{ x: kx, y: ky }, { x: kx + R * 0.95, y: ky + R * 0.9 }, { x: kx + R * 0.3, y: ky + R * 0.5 }, { x: kx, y: ky }], sCol, w * 0.9, cord);
+        }
+        if (stage >= 4) {
+          // 蝶须与金珠心
+          drawCord(c, [{ x: kx - 2, y: ky - 4 }, { x: kx - 12 * scale, y: ky - 24 * scale }], aCol, w * 0.65, cord);
+          drawCord(c, [{ x: kx + 2, y: ky - 4 }, { x: kx + 12 * scale, y: ky - 24 * scale }], aCol, w * 0.65, cord);
+          c.fillStyle = aCol;
+          c.beginPath(); c.arc(kx, ky, 5.5 * scale, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      // 结型 3：五瓣桃花结（参考图2的花朵绳结）
+      function drawBlossomKnot(c, { kx, ky, scale, stage, w, pCol, sCol, aCol, cord }) {
+        const R = 23 * scale;
+        const maxPetals = stage === 1 ? 2 : (stage === 2 ? 3 : (stage === 3 ? 5 : 5));
+        for (let i = 0; i < maxPetals; i++) {
+          const a0 = (i / 5) * Math.PI * 2 - Math.PI * 0.5;
+          const a1 = a0 + 0.55;
+          const a2 = a0 - 0.55;
+          const col = i % 2 === 0 ? pCol : sCol;
+          drawCord(c, [
+            { x: kx, y: ky },
+            { x: kx + Math.cos(a2) * R, y: ky + Math.sin(a2) * R },
+            { x: kx + Math.cos(a0) * R * 1.18, y: ky + Math.sin(a0) * R * 1.18 },
+            { x: kx + Math.cos(a1) * R, y: ky + Math.sin(a1) * R },
+            { x: kx, y: ky }
+          ], col, w * 0.9, cord);
+        }
+        if (stage >= 4) {
+          c.fillStyle = aCol;
+          c.beginPath(); c.arc(kx, ky, 6.5 * scale, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      // 结型 4：吉祥盘长结（十字交错纹样）
+      function drawCrossPattern(c, { kx, ky, scale, stage, w, pCol, sCol, aCol, cord }) {
+        const S = 20 * scale;
+        if (stage >= 1) {
+          drawCord(c, [{ x: kx - S, y: ky - S * 0.4 }, { x: kx + S, y: ky - S * 0.4 }, { x: kx + S * 1.35, y: ky }, { x: kx + S, y: ky + S * 0.4 }, { x: kx - S, y: ky + S * 0.4 }], pCol, w, cord);
+        }
+        if (stage >= 2) {
+          drawCord(c, [{ x: kx - S * 0.4, y: ky - S }, { x: kx - S * 0.4, y: ky + S }, { x: kx, y: ky + S * 1.35 }, { x: kx + S * 0.4, y: ky + S }, { x: kx + S * 0.4, y: ky - S }], sCol, w, cord);
+        }
+        if (stage >= 3) {
+          drawCord(c, [{ x: kx - S, y: ky + S * 0.4 }, { x: kx - S * 1.35, y: ky }, { x: kx - S, y: ky - S * 0.4 }], pCol, w, cord);
+          drawCord(c, [{ x: kx + S * 0.4, y: ky - S }, { x: kx, y: ky - S * 1.35 }, { x: kx - S * 0.4, y: ky - S }], sCol, w, cord);
+        }
+        if (stage >= 4) {
+          drawCord(c, [{ x: kx - S * 0.5, y: ky - S * 0.5 }, { x: kx + S * 0.5, y: ky + S * 0.5 }], aCol, w * 0.85, cord);
+          drawCord(c, [{ x: kx + S * 0.5, y: ky - S * 0.5 }, { x: kx - S * 0.5, y: ky + S * 0.5 }], aCol, w * 0.85, cord);
+        }
+      }
+
+      // 结型 5：古韵平结纹
+      function drawFlatKnot(c, { kx, ky, scale, stage, w, pCol, sCol, aCol, cord }) {
+        const S = 18 * scale;
+        for (let i = 0; i < stage; i++) {
+          const yy = ky - 18 * scale + i * 12 * scale;
+          const col = i % 2 === 0 ? pCol : sCol;
+          drawCord(c, [{ x: kx - S, y: yy }, { x: kx, y: yy - 5 * scale }, { x: kx + S, y: yy }, { x: kx, y: yy + 5 * scale }, { x: kx - S, y: yy }], col, w, cord);
+        }
+        if (stage >= 4) {
+          drawCord(c, [{ x: kx - S * 0.7, y: ky - 22 * scale }, { x: kx + S * 0.7, y: ky - 22 * scale }], aCol, w * 0.8, cord);
+        }
+      }
+
+      // 结型 6：流云螺旋结
+      function drawSpiralPattern(c, { kx, ky, scale, stage, w, pCol, sCol, cord }) {
+        const H = 24 * scale;
+        for (let i = 0; i < stage; i++) {
+          const y0 = ky - H + i * (H * 0.5);
+          const y1 = y0 + H * 0.55;
+          const dir = i % 2 === 0 ? 1 : -1;
+          drawCord(c, [{ x: kx - 14 * scale * dir, y: y0 }, { x: kx + 18 * scale * dir, y: (y0 + y1) * 0.5 }, { x: kx - 14 * scale * dir, y: y1 }], i % 2 === 0 ? pCol : sCol, w, cord);
+        }
+      }
+
+      // Layer 05: 珠饰与花灯/灵蝶/四叶玉佩绘制（100% Canvas 2D 矢量手绘，还原三张参考图精髓）
+      function drawBeads(c, swayX) {
+        const layout = getStructureLayout();
+        const spanH = Math.max(40, layout.cordEndY - layout.cordStartY);
+
+        state.decorations.forEach((deco) => {
+          const y = layout.cordStartY + clamp(deco.yRatio, 0.05, 0.95) * spanH;
+          const progress = clamp((y - layout.cordStartY) / spanH, 0, 1);
+          const x = CX + (deco.xOffset || 0) + swayX * (0.2 + progress * 0.55);
+          drawSingleBeadGraphic(c, deco, x, y);
+        });
+      }
+
+      function drawSingleBeadGraphic(c, deco, x, y) {
+        const cat = BEAD_CATALOG.find(b => b.id === deco.id) || BEAD_CATALOG[0];
+        const scale = deco.scale || 1.0;
+        const rot = deco.rot || 0;
+        const pCol = deco.colorMode === 'custom' && deco.customColor ? deco.customColor : state.colors.primary;
+        const sCol = state.colors.secondary;
+        const aCol = state.colors.accent;
+
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot);
+        c.scale(scale, scale);
+
+        if (deco.id === 'floral_lantern') {
+          // 参考图2：水彩花灯珠（上下玉盖 + 椭圆灯身 + 弧形灯骨 + 内部莲瓣/星芒）
+          const rx = 23, ry = 19;
+          const grad = c.createRadialGradient(-6, -6, 3, 0, 0, rx);
+          grad.addColorStop(0, '#FFFDF9');
+          grad.addColorStop(0.55, pCol);
+          grad.addColorStop(1, shadeColor(pCol, -0.25));
+          c.fillStyle = grad;
+          c.strokeStyle = shadeColor(pCol, -0.35);
+          c.lineWidth = 1.6;
+          c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+
+          // 灯笼经线弧肋
+          c.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          c.lineWidth = 1.2;
+          [-0.55, -0.22, 0.22, 0.55].forEach(k => {
+            c.beginPath();
+            c.ellipse(0, 0, Math.abs(k) * rx, ry, 0, -Math.PI * 0.5, Math.PI * 0.5, k < 0);
+            c.stroke();
+          });
+
+          // 底部莲花瓣纹（参考图2左款粉色花灯）
+          c.fillStyle = sCol;
+          c.globalAlpha = 0.65;
+          for (let i = -2; i <= 2; i++) {
+            c.beginPath();
+            c.ellipse(i * 5.5, ry * 0.55, 4.2, 6.5, i * 0.15, 0, Math.PI * 2);
+            c.fill();
+          }
+          c.globalAlpha = 1;
+
+          // 灯心星点
+          c.fillStyle = '#FFF9E6';
+          [[-8, -3], [0, -6], [8, -2], [-4, 4], [5, 3]].forEach(([sx, sy]) => {
+            c.beginPath(); c.arc(sx, sy, 1.5, 0, Math.PI * 2); c.fill();
+          });
+
+          // 上下青玉金托盖
+          c.fillStyle = aCol;
+          c.strokeStyle = shadeColor(aCol, -0.3);
+          c.lineWidth = 1.3;
+          c.beginPath(); c.roundRect(-9, -ry - 3.5, 18, 5, 2.5); c.fill(); c.stroke();
+          c.beginPath(); c.roundRect(-8, ry - 1.5, 16, 4.5, 2); c.fill(); c.stroke();
+
+        } else if (deco.id === 'butterfly_charm') {
+          // 参考图2：彩绘灵蝶结饰（四片水彩渐变蝶翼 + 花斑 + 灵动触须）
+          const drawWing = (dir) => {
+            c.save();
+            c.scale(dir, 1);
+            const wg = c.createLinearGradient(0, -18, 28, 14);
+            wg.addColorStop(0, '#FFFDF8');
+            wg.addColorStop(0.45, pCol);
+            wg.addColorStop(1, sCol);
+            c.fillStyle = wg;
+            c.strokeStyle = shadeColor(pCol, -0.35);
+            c.lineWidth = 1.5;
+            // 上蝶翼
+            c.beginPath();
+            c.moveTo(0, -2);
+            c.bezierCurveTo(14, -24, 30, -16, 25, -2);
+            c.bezierCurveTo(22, 4, 10, 4, 0, 0);
+            c.fill(); c.stroke();
+            // 下蝶翼
+            c.beginPath();
+            c.moveTo(0, 1);
+            c.bezierCurveTo(14, 2, 23, 14, 15, 20);
+            c.bezierCurveTo(8, 23, 2, 12, 0, 4);
+            c.fill(); c.stroke();
+            // 蝶翼水彩斑点
+            c.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            c.beginPath(); c.arc(15, -8, 3.2, 0, Math.PI * 2); c.fill();
+            c.fillStyle = aCol;
+            c.beginPath(); c.arc(11, 10, 2.2, 0, Math.PI * 2); c.fill();
+            c.restore();
+          };
+          drawWing(-1);
+          drawWing(1);
+          // 蝶身与触须
+          c.fillStyle = shadeColor(sCol, -0.35);
+          c.beginPath(); c.ellipse(0, 1, 2.6, 11, 0, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = shadeColor(sCol, -0.35); c.lineWidth = 1.3;
+          c.beginPath();
+          c.moveTo(-1, -8); c.quadraticCurveTo(-8, -18, -13, -16);
+          c.moveTo(1, -8); c.quadraticCurveTo(8, -18, 13, -16);
+          c.stroke();
+
+        } else if (deco.id === 'clover_jade') {
+          // 参考图3：四叶幸运翠玉牌（温润双层叶瓣 + 中心十字星纹 + 玉泽高光）
+          const r = 11.5;
+          const offsets = [[0, -9], [9, 0], [0, 9], [-9, 0]];
+          c.fillStyle = '#F2F9F1';
+          c.strokeStyle = pCol;
+          c.lineWidth = 2;
+          offsets.forEach(([ox, oy]) => {
+            c.beginPath(); c.arc(ox, oy, r, 0, Math.PI * 2); c.fill(); c.stroke();
+          });
+          // 中心融合区
+          c.fillStyle = '#F6FBF5';
+          c.beginPath(); c.arc(0, 0, 11, 0, Math.PI * 2); c.fill();
+          // 叶瓣内弧纹
+          c.strokeStyle = shadeColor(pCol, 0.15);
+          c.lineWidth = 1.3;
+          offsets.forEach(([ox, oy]) => {
+            c.beginPath(); c.arc(ox * 1.05, oy * 1.05, r * 0.55, 0, Math.PI * 1.3); c.stroke();
+          });
+          // 中心十字星（参考图3）
+          c.strokeStyle = pCol; c.lineWidth = 1.6;
+          c.beginPath(); c.moveTo(-5, 0); c.lineTo(5, 0); c.moveTo(0, -5); c.lineTo(0, 5); c.stroke();
+
+        } else if (deco.id === 'jade_round') {
+          // 参考图3：通透翡翠圆玉珠
+          const r = 10.5;
+          const g = c.createRadialGradient(-3, -3, 1, 0, 0, r);
+          g.addColorStop(0, '#FFFFFF');
+          g.addColorStop(0.45, pCol);
+          g.addColorStop(1, shadeColor(pCol, -0.28));
+          c.fillStyle = g;
+          c.strokeStyle = shadeColor(pCol, -0.35);
+          c.lineWidth = 1.4;
+          c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+          // 月牙高光
+          c.fillStyle = 'rgba(255,255,255,0.78)';
+          c.beginPath(); c.arc(-3.2, -3.2, 2.6, 0, Math.PI * 2); c.fill();
+
+        } else if (deco.id === 'plum_flower') {
+          // 参考图2：五瓣水彩小梅花
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2 - Math.PI * 0.5;
+            c.save();
+            c.rotate(a);
+            c.fillStyle = i % 2 === 0 ? pCol : sCol;
+            c.strokeStyle = shadeColor(pCol, -0.3);
+            c.lineWidth = 1.2;
+            c.beginPath(); c.ellipse(0, -8.5, 5.2, 7.2, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+            c.restore();
+          }
+          c.fillStyle = aCol;
+          c.beginPath(); c.arc(0, 0, 4, 0, Math.PI * 2); c.fill();
+
+        } else if (deco.id === 'gold_ring') {
+          // 鎏金转运环
+          c.strokeStyle = aCol;
+          c.lineWidth = 4.5;
+          c.beginPath(); c.arc(0, 0, 12, 0, Math.PI * 2); c.stroke();
+          c.strokeStyle = '#FFF7DC';
+          c.lineWidth = 1.4;
+          c.beginPath(); c.arc(0, 0, 12, -0.8, 1.8); c.stroke();
+
+        } else if (deco.id === 'star_pearl') {
+          // 星芒琉璃珠
+          const r = 12.5;
+          const g = c.createRadialGradient(-3, -4, 1, 0, 0, r);
+          g.addColorStop(0, '#FFFDF9');
+          g.addColorStop(0.55, sCol);
+          g.addColorStop(1, shadeColor(sCol, -0.35));
+          c.fillStyle = g;
+          c.strokeStyle = aCol; c.lineWidth = 1.5;
+          c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+          drawMysticSparkle(c, 0, 0, 6.5, 'cross', '#FFF9E6');
+
+        } else if (deco.id === 'mini_tassel_drop') {
+          // 侧垂小副穗
+          c.fillStyle = aCol;
+          c.beginPath(); c.arc(0, -10, 5, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = pCol; c.lineWidth = 1.8; c.lineCap = 'round';
+          for (let i = -3; i <= 3; i++) {
+            c.beginPath();
+            c.moveTo(0, -6);
+            c.quadraticCurveTo(i * 2.5, 6, i * 3.8, 18);
+            c.stroke();
+          }
+        }
+        c.restore();
+      }
+
+      // Layer 06 & 07: 流苏主体与流苏末端装饰（支持参考图1夜光波浪丝、参考图2彩虹渐变尾、矛穗多束流苏）
+      function drawTassels(c, swayX, t) {
+        const layout = getStructureLayout();
+        const curStyle = (CRAFT_TYPES[state.craftType].styles.find(s => s.id === state.structure.styleId) || {});
+        const strands = state.craftType === 'spear' ? state.structure.strandCount : 1;
+        const spread = state.structure.strandSpread || 40;
+
+        for (let s = 0; s < strands; s++) {
+          const ratio = strands === 1 ? 0 : (s / (strands - 1) - 0.5) * 2;
+          const tx = CX + ratio * (spread * 0.55) + swayX * 0.75;
+          const ty = layout.tasselTopY + Math.abs(ratio) * 10;
+          const scale = strands === 1 ? 1.0 : 0.82;
+          drawSingleTasselBundle(c, tx, ty, scale, swayX, t, curStyle.doubleTassel);
+        }
+      }
+
+      function drawSingleTasselBundle(c, tx, ty, bundleScale, swayX, t, isDoubleLayer) {
+        const count = clamp(Math.round(state.tassel.count * bundleScale), 6, 48);
+        const len = state.tassel.length * bundleScale;
+        const spread = state.tassel.spread * bundleScale;
+        const thick = state.tassel.thickness;
+        const curve = state.tassel.curve ?? 0.22;
+        const baseCol = state.tassel.colorMode === 'custom' ? state.tassel.color : state.colors.primary;
+        const secCol = state.colors.secondary;
+        const accCol = state.colors.accent;
+
+        c.save();
+        // 1. 流苏每根丝线独立自然垂坠曲线（根部收束、中部微鼓、末端飘逸）
+        for (let i = 0; i < count; i++) {
+          const norm = count === 1 ? 0 : (i / (count - 1) - 0.5) * 2; // -1 .. 1
+          const depth = 1 - Math.abs(norm); // 中心丝线更亮，边缘略深
+          const breeze = state.enableAnim ? Math.sin(t * 0.0022 + i * 0.35) * 4.5 : 0;
+
+          // 渐变彩虹发梢（参考图2左/中/右的柔和彩铅流苏尾）
+          const grad = c.createLinearGradient(tx, ty, tx + swayX, ty + len);
+          grad.addColorStop(0, shadeColor(baseCol, (depth - 0.5) * 0.25));
+          if (state.tassel.rainbowTip) {
+            grad.addColorStop(0.55, baseCol);
+            grad.addColorStop(0.82, i % 2 === 0 ? secCol : accCol);
+            grad.addColorStop(1, i % 3 === 0 ? '#7EC8B8' : '#F4D06F');
+          } else {
+            grad.addColorStop(0.7, baseCol);
+            grad.addColorStop(1, shadeColor(secCol, 0.15));
+          }
+
+          c.strokeStyle = grad;
+          c.lineWidth = thick * (0.75 + depth * 0.4);
+          c.globalAlpha = 0.65 + depth * 0.35;
+          c.lineCap = 'round';
+
+          c.beginPath();
+          c.moveTo(tx + norm * 3.5, ty + 4);
+          if (state.tassel.waveStyle) {
+            // 参考图1：夜光流萤 S 型灵气波浪流苏
+            const cp1x = tx + norm * spread * 0.45 + 22 * curve * 3 + swayX * 0.4;
+            const cp1y = ty + len * 0.36;
+            const cp2x = tx + norm * spread * 0.7 - 26 * curve * 3 + swayX * 0.8;
+            const cp2y = ty + len * 0.7;
+            const endX = tx + norm * spread * 0.85 + swayX * 1.15 + breeze;
+            const endY = ty + len - Math.abs(norm) * 8;
+            c.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, endX, endY);
+          } else {
+            // 参考图2：柔和垂坠微弯水彩流苏
+            const cpx = tx + norm * spread * (0.55 + curve) - curve * 36 + swayX * 0.55;
+            const cpy = ty + len * 0.54;
+            const endX = tx + norm * spread - curve * 24 + swayX * 1.1 + breeze;
+            const endY = ty + len + (1 - Math.abs(norm)) * 10;
+            c.quadraticCurveTo(cpx, cpy, endX, endY);
+          }
+          c.stroke();
+        }
+
+        // 若款式开启双层叠穗，叠加一层短促内层金/辅色穗
+        if (isDoubleLayer) {
+          c.globalAlpha = 0.85;
+          const innerCount = Math.max(6, Math.round(count * 0.45));
+          for (let i = 0; i < innerCount; i++) {
+            const norm = (i / (innerCount - 1) - 0.5) * 2;
+            c.strokeStyle = accCol;
+            c.lineWidth = thick * 0.85;
+            c.beginPath();
+            c.moveTo(tx + norm * 2.5, ty + 4);
+            c.quadraticCurveTo(
+              tx + norm * spread * 0.4 + swayX * 0.3,
+              ty + len * 0.28,
+              tx + norm * spread * 0.55 + swayX * 0.5,
+              ty + len * 0.52
+            );
+            c.stroke();
+          }
+        }
+
+        // Layer 07: 流苏顶部束口金箍与碧玉小珠（参考图1 & 图2的流苏顶珠）
+        c.globalAlpha = 1;
+        const capGrad = c.createLinearGradient(tx - 10, ty, tx + 10, ty);
+        capGrad.addColorStop(0, shadeColor(accCol, -0.25));
+        capGrad.addColorStop(0.5, '#FFF8E2');
+        capGrad.addColorStop(1, shadeColor(accCol, -0.25));
+        c.fillStyle = capGrad;
+        c.strokeStyle = shadeColor(accCol, -0.35);
+        c.lineWidth = 1.4;
+        c.beginPath(); c.roundRect(tx - 8 * bundleScale, ty - 3, 16 * bundleScale, 9 * bundleScale, 4); c.fill(); c.stroke();
+
+        // 束口上方衔接小翠珠
+        c.fillStyle = secCol;
+        c.beginPath(); c.arc(tx, ty - 7 * bundleScale, 5.2 * bundleScale, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.75)';
+        c.beginPath(); c.arc(tx - 1.8, ty - 8.5 * bundleScale, 1.6 * bundleScale, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+
+      // Layer 08: 整体丝泽高光与环境微光
+      function drawHighlights(c, swayX, t) {
+        const layout = getStructureLayout();
+        const cord = CORD_CATALOG.find(x => x.id === state.materials.cordId) || CORD_CATALOG[0];
+        if (cord.texture === 'glow' || state.tassel.waveStyle) {
+          // 参考图1：流苏周围漂浮的夜光星尘微粒
+          c.save();
+          const pts = [[-22, 0.25], [24, 0.42], [-18, 0.65], [26, 0.78], [0, 0.92]];
+          pts.forEach(([ox, ry], i) => {
+            const px = CX + ox + swayX * ry + (state.enableAnim ? Math.sin(t * 0.003 + i) * 4 : 0);
+            const py = layout.tasselTopY + ry * state.tassel.length;
+            c.fillStyle = '#FFFDF5';
+            c.shadowColor = state.colors.accent;
+            c.shadowBlur = 8;
+            c.beginPath(); c.arc(px, py, 2.4, 0, Math.PI * 2); c.fill();
+          });
+          c.restore();
+        }
+      }
+
+      // Layer 09: 当前操作辅助线（选中珠饰拖拽光圈、编结阶段脉冲节点、比例标尺）
+      function drawOperationGuides(c, swayX, t) {
+        if (!state.showGuides) return;
+        const layout = getStructureLayout();
+        const stepObj = CRAFT_TYPES[state.craftType].steps[state.step] || {};
+        c.save();
+
+        // 1) 在「编结」步骤显示可点击的发光结位脉冲环
+        if (stepObj.id === 'knot' && state.structure.knotProgress < 4) {
+          const pulse = 1 + 0.12 * Math.sin(t * 0.006);
+          c.strokeStyle = '#D45B66';
+          c.lineWidth = 2;
+          c.setLineDash([5, 4]);
+          c.beginPath();
+          c.arc(CX + swayX * 0.15, layout.knotCenterY, 36 * pulse, 0, Math.PI * 2);
+          c.stroke();
+          c.setLineDash([]);
+          c.fillStyle = '#D45B66';
+          c.font = '800 12px "Songti SC", serif';
+          c.textAlign = 'center';
+          c.fillText(`点击结位穿引 (${state.structure.knotProgress}/4)`, CX + swayX * 0.15, layout.knotCenterY - 46);
+        }
+
+        // 2) 在「珠饰」或「整饰」步骤高亮当前选中的可拖拽珠饰
+        if ((stepObj.id === 'beads' || stepObj.id === 'arrange') && state.selectedDecoUid) {
+          const deco = state.decorations.find(d => d.uid === state.selectedDecoUid);
+          if (deco) {
+            const spanH = Math.max(40, layout.cordEndY - layout.cordStartY);
+            const y = layout.cordStartY + clamp(deco.yRatio, 0.05, 0.95) * spanH;
+            const progress = clamp((y - layout.cordStartY) / spanH, 0, 1);
+            const x = CX + (deco.xOffset || 0) + swayX * (0.2 + progress * 0.55);
+            c.strokeStyle = '#D45B66';
+            c.lineWidth = 1.8;
+            c.setLineDash([4, 3]);
+            c.beginPath(); c.arc(x, y, 30 * (deco.scale || 1), 0, Math.PI * 2); c.stroke();
+            c.setLineDash([]);
+          }
+        }
+
+        // 3) 在「流苏」步骤显示流苏长度标尺线
+        if (stepObj.id === 'tassel') {
+          const rx = CX + 95;
+          c.strokeStyle = 'rgba(207, 163, 88, 0.65)';
+          c.lineWidth = 1.4;
+          c.beginPath();
+          c.moveTo(rx - 6, layout.tasselTopY); c.lineTo(rx + 6, layout.tasselTopY);
+          c.moveTo(rx, layout.tasselTopY); c.lineTo(rx, layout.tasselBotY);
+          c.moveTo(rx - 6, layout.tasselBotY); c.lineTo(rx + 6, layout.tasselBotY);
+          c.stroke();
+          c.fillStyle = '#CFA358';
+          c.font = '700 11px "Songti SC", serif';
+          c.textAlign = 'left';
+          c.fillText(`${Math.round(state.tassel.length)} 寸毫`, rx + 10, (layout.tasselTopY + layout.tasselBotY) * 0.5);
+        }
+        c.restore();
+      }
+
+      /* ============================================================================
+       * 8. RENDER_ENGINE (按需重绘与微风动画调度器)
+       * ============================================================================ */
+      let rafId = null;
+      let needsRender = true;
+
+      function requestRender() {
+        needsRender = true;
+        if (!rafId) rafId = requestAnimationFrame(renderTick);
+      }
+
+      function renderCraftToContext(targetCtx, t, isExport = false) {
+        const swayX = (!isExport && state.enableAnim) ? Math.sin(t * 0.0016) * 5.5 : 0;
+        drawBackground(targetCtx, t);
+        drawDisplayBase(targetCtx);
+        drawMainStructure(targetCtx, swayX);
+        drawKnotPatterns(targetCtx, swayX);
+        drawBeads(targetCtx, swayX);
+        drawTassels(targetCtx, swayX, t);
+        drawHighlights(targetCtx, swayX, t);
+        if (!isExport) {
+          drawOperationGuides(targetCtx, swayX, t);
+        }
+      }
+
+      function renderTick(t) {
+        rafId = null;
+        if (!needsRender && !state.enableAnim) return;
+        needsRender = false;
+
+        const dpr = viewMetrics.dpr || 1;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 映射到 720×900 统一逻辑坐标
+        ctx.setTransform(
+          viewMetrics.scale * dpr, 0,
+          0, viewMetrics.scale * dpr,
+          viewMetrics.offsetX * dpr, viewMetrics.offsetY * dpr
+        );
+
+        renderCraftToContext(ctx, t, false);
+        ctx.restore();
+
+        if (state.enableAnim) {
+          rafId = requestAnimationFrame(renderTick);
+        }
+      }
+
+      /* ============================================================================
+       * 9. POINTER_CONTROLLER (舞台触摸/鼠标交互：点击编结、拖拽珠饰、拉动流苏长度)
+       * ============================================================================ */
+      let dragTarget = null; // { type: 'bead'|'tassel', uid, startY, origRatio, origX, origLen }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pt = canvasCoordsFromEvent(e);
+        const layout = getStructureLayout();
+        const stepObj = CRAFT_TYPES[state.craftType].steps[state.step] || {};
+
+        // 1) 在「编结」步：点击中心绳结即可穿引下一段
+        if (stepObj.id === 'knot' && Math.hypot(pt.x - CX, pt.y - layout.knotCenterY) < 58) {
+          if (state.structure.knotProgress < 4) {
+            pushHistory();
+            state.structure.knotProgress++;
+            sfx.playSilkWeave(state.structure.knotProgress);
+            renderDock();
+            requestRender();
+            scheduleDraftSave();
+          }
+          return;
+        }
+
+        // 2) 检测是否点中了某枚珠饰（支持上下滑动与微调偏移）
+        const spanH = Math.max(40, layout.cordEndY - layout.cordStartY);
+        for (let i = state.decorations.length - 1; i >= 0; i--) {
+          const deco = state.decorations[i];
+          const dy = layout.cordStartY + clamp(deco.yRatio, 0.05, 0.95) * spanH;
+          const dx = CX + (deco.xOffset || 0);
+          if (Math.hypot(pt.x - dx, pt.y - dy) < 34 * (deco.scale || 1)) {
+            pushHistory();
+            state.selectedDecoUid = deco.uid;
+            dragTarget = {
+              type: 'bead',
+              uid: deco.uid,
+              startX: pt.x,
+              startY: pt.y,
+              origRatio: deco.yRatio,
+              origX: deco.xOffset || 0
+            };
+            canvas.setPointerCapture(e.pointerId);
+            sfx.playJadeClink(1560, 0.05);
+            renderDock();
+            requestRender();
+            return;
+          }
+        }
+
+        // 3) 在「流苏」或「整饰」步：拖拽流苏末端可直接伸缩流苏长度
+        if ((stepObj.id === 'tassel' || stepObj.id === 'arrange') &&
+          Math.abs(pt.x - CX) < 95 && pt.y > layout.tasselTopY + 30 && pt.y < layout.tasselBotY + 45) {
+          pushHistory();
+          dragTarget = {
+            type: 'tassel',
+            startY: pt.y,
+            origLen: state.tassel.length
+          };
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragTarget) return;
+        const pt = canvasCoordsFromEvent(e);
+        const layout = getStructureLayout();
+
+        if (dragTarget.type === 'bead') {
+          const deco = state.decorations.find(d => d.uid === dragTarget.uid);
+          if (!deco) return;
+          const spanH = Math.max(40, layout.cordEndY - layout.cordStartY);
+          const deltaY = pt.y - dragTarget.startY;
+          const deltaX = pt.x - dragTarget.startX;
+          deco.yRatio = clamp(dragTarget.origRatio + deltaY / spanH, 0.06, 0.94);
+          deco.xOffset = clamp(dragTarget.origX + deltaX, -55, 55);
+          requestRender();
+        } else if (dragTarget.type === 'tassel') {
+          const deltaY = pt.y - dragTarget.startY;
+          state.tassel.length = clamp(Math.round(dragTarget.origLen + deltaY), 100, 310);
+          renderDock();
+          requestRender();
+        }
+      });
+
+      const endCanvasDrag = () => {
+        if (dragTarget) {
+          dragTarget = null;
+          scheduleDraftSave();
+        }
+      };
+      canvas.addEventListener('pointerup', endCanvasDrag);
+      canvas.addEventListener('pointercancel', endCanvasDrag);
+
+      /* ============================================================================
+       * 10. STEP_CONTROLLER & HUD (步骤跳转、顶部进度条、参数浮窗同步)
+       * ============================================================================ */
+      function getStepsForCurrentType() {
+        return CRAFT_TYPES[state.craftType].steps;
+      }
+
+      function goToStep(idx) {
+        const steps = getStepsForCurrentType();
+        const target = clamp(idx, 0, steps.length - 1);
+        state.step = target;
+        if (!state.completedSteps.includes(target)) {
+          state.completedSteps.push(target);
+        }
+        syncAllUI();
+        scheduleDraftSave();
+      }
+
+      function switchCraftType(newType) {
+        if (!CRAFT_TYPES[newType]) return;
+        pushHistory();
+        state = createDefaultState(newType);
+        syncAllUI();
+        scheduleDraftSave();
+        sfx.playSealChime();
+      }
+
+      function renderStepperAndHeader() {
+        const typeCfg = CRAFT_TYPES[state.craftType];
+        document.getElementById('headerTitleText').textContent = `云汉流苏 · ${typeCfg.fullName}坊`;
+
+        // 顶部三类切换按钮高亮
+        document.querySelectorAll('#craftTypeTabs .type-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.type === state.craftType);
+        });
+
+        // 动态步骤条渲染
+        const bar = document.getElementById('stepperBar');
+        bar.innerHTML = '';
+        typeCfg.steps.forEach((st, idx) => {
+          const sp = document.createElement('span');
+          const isDone = state.completedSteps.includes(idx) && idx !== state.step;
+          sp.className = `step-item ${idx === state.step ? 'active' : ''} ${isDone ? 'done' : ''}`;
+          sp.textContent = `${idx + 1}.${st.name}`;
+          sp.onclick = () => {
+            if (st.id === 'seal') openSealModal();
+            else goToStep(idx);
+          };
+          bar.appendChild(sp);
+        });
+
+        // 场景主题与浅色/深色浮窗样式同步
+        const theme = SCENE_THEMES.find(x => x.id === state.scene) || SCENE_THEMES[0];
+        const sceneBtn = document.getElementById('sceneThemeBtn');
+        const guideBtn = document.getElementById('guideToggleBtn');
+        const hudEl = document.getElementById('craftHud');
+        const hintEl = document.getElementById('stageHintPill');
+
+        sceneBtn.textContent = `景致：${theme.name}`;
+        guideBtn.textContent = `辅助线：${state.showGuides ? '开' : '关'}`;
+        [sceneBtn, guideBtn, hudEl, hintEl].forEach(el => {
+          el.classList.toggle('light-mode', Boolean(theme.isLight));
+        });
+
+        // 左下角 HUD 实时摘要
+        const styleObj = typeCfg.styles.find(s => s.id === state.structure.styleId) || typeCfg.styles[0];
+        const cordObj = CORD_CATALOG.find(c => c.id === state.materials.cordId) || CORD_CATALOG[0];
+        const knotObj = KNOT_CATALOG.find(k => k.id === state.structure.knotId) || KNOT_CATALOG[0];
+        document.getElementById('hudTypeVal').textContent = `${typeCfg.name}·${styleObj.name.slice(0, 4)}`;
+        document.getElementById('hudCordVal').textContent = cordObj.name;
+        document.getElementById('hudKnotVal').textContent = `${knotObj.name}(${state.structure.knotProgress}/4)`;
+        document.getElementById('hudBeadVal').textContent = `${state.decorations.length} 枚灵饰`;
+      }
+
+      /* ============================================================================
+       * 11. DOCK_RENDERER (底部动态操作面板：根据当前步骤 id 渲染手绘缩略图与控件)
+       * ============================================================================ */
+      let activeColorSlot = 'primary'; // 'primary' | 'secondary' | 'accent'
+
+      function drawStyleThumb(cvs, styleObj) {
+        const c = cvs.getContext('2d');
+        c.clearRect(0, 0, cvs.width, cvs.height);
+        c.save();
+        c.translate(24, 6);
+        c.strokeStyle = state.colors.primary;
+        c.lineWidth = 2.2;
+        c.beginPath(); c.ellipse(0, 6, 5, 7, 0, 0, Math.PI * 2); c.stroke();
+        c.fillStyle = state.colors.secondary;
+        c.beginPath(); c.arc(0, 17, 5, 0, Math.PI * 2); c.fill();
+        for (let i = -2; i <= 2; i++) {
+          c.beginPath(); c.moveTo(0, 22); c.quadraticCurveTo(i * 3, 30, i * 4, 38); c.stroke();
+        }
+        if (styleObj.doubleTassel) {
+          c.strokeStyle = state.colors.accent;
+          c.beginPath(); c.moveTo(-4, 28); c.lineTo(4, 28); c.stroke();
+        }
+        c.restore();
+      }
+
+      function drawBeadThumb(cvs, beadObj) {
+        const c = cvs.getContext('2d');
+        c.clearRect(0, 0, cvs.width, cvs.height);
+        drawSingleBeadGraphic(c, { id: beadObj.id, scale: 0.78, rot: 0, colorMode: 'linked' }, 24, 22);
+      }
+
+      function renderDock() {
+        const dock = document.getElementById('bottomDock');
+        const hintEl = document.getElementById('stageHintPill');
+        const steps = getStepsForCurrentType();
+        const curStep = steps[state.step] || steps[0];
+        const stepId = curStep.id;
+        dock.innerHTML = '';
+
+        // 1. 择式 (style)
+        if (stepId === 'style') {
+          hintEl.textContent = '择一款佩饰形制，立显双层流苏或空灵气韵环';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          head.innerHTML = `<div class="dock-instruction">${curStep.title}</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab" id="switchTypeModalBtn">切换剑/弓/矛 ❖</button>
+        </div>`;
+          dock.appendChild(head);
+
+          const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+          CRAFT_TYPES[state.craftType].styles.forEach(st => {
+            const card = document.createElement('div');
+            card.className = `thumb-card ${state.structure.styleId === st.id ? 'active' : ''}`;
+            const cvs = document.createElement('canvas'); cvs.width = 48; cvs.height = 44;
+            drawStyleThumb(cvs, st);
+            card.appendChild(cvs);
+            const lbl = document.createElement('div'); lbl.className = 'thumb-label'; lbl.textContent = st.name;
+            const sub = document.createElement('div'); sub.className = 'thumb-sub'; sub.textContent = st.sub;
+            card.appendChild(lbl); card.appendChild(sub);
+            card.onclick = () => {
+              pushHistory();
+              state.structure.styleId = st.id;
+              if (st.id === 'starlight_wave') state.tassel.waveStyle = true;
+              sfx.playJadeClink(1520, 0.06);
+              syncAllUI(); scheduleDraftSave();
+            };
+            scroll.appendChild(card);
+          });
+          dock.appendChild(scroll);
+          document.getElementById('switchTypeModalBtn').onclick = () => document.getElementById('welcomeModal').classList.add('show');
+        }
+
+        // 2. 定色 (color) —— 支持主色/辅色/点缀色 + 自定义取色器 + colorMode 联动保护
+        else if (stepId === 'color') {
+          hintEl.textContent = '切换主色/辅色/点缀色，已设为独立色的部件将自动保留';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          head.innerHTML = `<div class="dock-instruction">${curStep.title}</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab ${activeColorSlot === 'primary' ? 'active' : ''}" data-slot="primary">主色</button>
+          <button type="button" class="sub-tab ${activeColorSlot === 'secondary' ? 'active' : ''}" data-slot="secondary">辅色</button>
+          <button type="button" class="sub-tab ${activeColorSlot === 'accent' ? 'active' : ''}" data-slot="accent">点缀金</button>
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            自定 <input type="color" id="customColorPicker" value="${state.colors[activeColorSlot]}" style="width:15px;height:15px;border:none;background:none;cursor:pointer;">
+          </label>
+        </div>`;
+          dock.appendChild(head);
+          head.querySelectorAll('[data-slot]').forEach(btn => {
+            btn.onclick = () => { activeColorSlot = btn.dataset.slot; renderDock(); };
+          });
+          const picker = head.querySelector('#customColorPicker');
+          picker.onchange = (e) => applyColorToSlot(activeColorSlot, e.target.value);
+
+          const grid = document.createElement('div'); grid.className = 'color-grid';
+          COLOR_PALETTE.forEach(cp => {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = `color-pill ${state.colors[activeColorSlot].toLowerCase() === cp.hex.toLowerCase() ? 'active' : ''}`;
+            pill.innerHTML = `<span class="color-dot" style="background:${cp.hex};"></span><span class="color-name">${cp.name}</span>`;
+            pill.onclick = () => applyColorToSlot(activeColorSlot, cp.hex);
+            grid.appendChild(pill);
+          });
+          dock.appendChild(grid);
+        }
+
+        // 3. 备材 (material) —— 绳材与星尘灵气浓度
+        else if (stepId === 'material') {
+          hintEl.textContent = '选择冰蚕流光丝、水彩棉线或金缕绳，实时改变丝线光泽';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          const hasSparkle = (state.materials.sparkleLevel ?? 0.8) > 0.1;
+          head.innerHTML = `<div class="dock-instruction">${curStep.title}</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab ${hasSparkle ? 'active' : ''}" id="toggleSparkleBtn">${hasSparkle ? '星芒灵气：盛' : '星芒灵气：隐'}</button>
+        </div>`;
+          dock.appendChild(head);
+          document.getElementById('toggleSparkleBtn').onclick = () => {
+            pushHistory();
+            state.materials.sparkleLevel = hasSparkle ? 0 : 0.85;
+            sfx.playJadeClink(1680, 0.05);
+            syncAllUI(); scheduleDraftSave();
+          };
+
+          const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+          CORD_CATALOG.forEach(cd => {
+            const card = document.createElement('div');
+            card.className = `thumb-card ${state.materials.cordId === cd.id ? 'active' : ''}`;
+            card.innerHTML = `<div style="width:36px;height:8px;border-radius:5px;background:${state.colors.primary};box-shadow:${cd.texture === 'glow' ? '0 0 8px ' + state.colors.primary : 'none'};border:1px solid rgba(0,0,0,0.15);"></div>
+          <div class="thumb-label">${cd.name}</div><div class="thumb-sub">${cd.sub}</div>`;
+            card.onclick = () => {
+              pushHistory();
+              state.materials.cordId = cd.id;
+              sfx.playSilkWeave(2);
+              syncAllUI(); scheduleDraftSave();
+            };
+            scroll.appendChild(card);
+          });
+          dock.appendChild(scroll);
+        }
+
+        // 4. 弓穗专属：绳环 (loop)
+        else if (stepId === 'loop') {
+          hintEl.textContent = '调节弓梢挂环高度、张度，并可添置参考图2的双蝶飘带结';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          head.innerHTML = `<div class="dock-instruction">${curStep.title}</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab ${state.structure.loopBowTie ? 'active' : ''}" id="toggleBowTieBtn">环口蝴蝶飘带：${state.structure.loopBowTie ? '有' : '无'}</button>
+        </div>`;
+          dock.appendChild(head);
+          document.getElementById('toggleBowTieBtn').onclick = () => {
+            pushHistory();
+            state.structure.loopBowTie = !state.structure.loopBowTie;
+            sfx.playSilkWeave(3);
+            syncAllUI(); scheduleDraftSave();
+          };
+
+          const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+          sliders.innerHTML = `
+        <label class="slider-item"><span class="lbl">挂环长度</span><input type="range" id="loopLenRange" min="45" max="125" value="${state.structure.loopLength}"><span class="val">${state.structure.loopLength}</span></label>
+        <label class="slider-item"><span class="lbl">环弧宽幅</span><input type="range" id="loopSpreadRange" min="12" max="42" value="${state.structure.loopSpread}"><span class="val">${state.structure.loopSpread}</span></label>
+      `;
+          dock.appendChild(sliders);
+          bindSlider(sliders.querySelector('#loopLenRange'), (v) => { state.structure.loopLength = v; });
+          bindSlider(sliders.querySelector('#loopSpreadRange'), (v) => { state.structure.loopSpread = v; });
+        }
+
+        // 5. 编结 (knot) —— 6种结型 + 分段交互穿引 (1/4 -> 4/4)
+        else if (stepId === 'knot') {
+          const stage = state.structure.knotProgress || 4;
+          hintEl.textContent = stage < 4
+            ? `当前第 ${stage}/4 段：点击画布中央结位或点“穿引下一结”完成编织`
+            : '绳结已圆满成形！可切换其他结型或点击“拆解重编”体验穿引';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          head.innerHTML = `<div class="dock-instruction">${curStep.title} (${stage}/4)</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab" id="rewireKnotBtn">拆解从头编</button>
+          <button type="button" class="sub-tab active" id="stepWeaveKnotBtn">${stage < 4 ? '穿引下一结 ✦' : '已编成 (4/4)'}</button>
+        </div>`;
+          dock.appendChild(head);
+
+          document.getElementById('rewireKnotBtn').onclick = () => {
+            pushHistory();
+            state.structure.knotProgress = 1;
+            sfx.playSilkWeave(1);
+            syncAllUI(); scheduleDraftSave();
+          };
+          document.getElementById('stepWeaveKnotBtn').onclick = () => {
+            pushHistory();
+            state.structure.knotProgress = stage < 4 ? stage + 1 : 1;
+            sfx.playSilkWeave(state.structure.knotProgress);
+            syncAllUI(); scheduleDraftSave();
+          };
+
+          const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+          KNOT_CATALOG.forEach(kt => {
+            const card = document.createElement('div');
+            card.className = `thumb-card ${state.structure.knotId === kt.id ? 'active' : ''}`;
+            card.innerHTML = `<div class="thumb-label">${kt.name}</div><div class="thumb-sub">${kt.sub}</div>`;
+            card.onclick = () => {
+              pushHistory();
+              state.structure.knotId = kt.id;
+              state.structure.knotProgress = 1; // 选新结型后从第 1 段开始交互穿引
+              sfx.playSilkWeave(1);
+              syncAllUI(); scheduleDraftSave();
+            };
+            scroll.appendChild(card);
+          });
+          dock.appendChild(scroll);
+        }
+
+        // 6. 矛穗专属：分股 (strands)
+        else if (stepId === 'strands') {
+          hintEl.textContent = '设置矛穗的多股垂绳分流与张开弧度，形成多束华丽流苏';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          head.innerHTML = `<div class="dock-instruction">${curStep.title}</div>
+        <div class="dock-sub-tabs">
+          ${[1, 2, 3, 5].map(n => `<button type="button" class="sub-tab ${state.structure.strandCount === n ? 'active' : ''}" data-strand="${n}">${n} 股垂绳</button>`).join('')}
+        </div>`;
+          dock.appendChild(head);
+          head.querySelectorAll('[data-strand]').forEach(btn => {
+            btn.onclick = () => {
+              pushHistory();
+              state.structure.strandCount = Number(btn.dataset.strand);
+              sfx.playSilkWeave(3);
+              syncAllUI(); scheduleDraftSave();
+            };
+          });
+
+          const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+          sliders.innerHTML = `
+        <label class="slider-item"><span class="lbl">分股张度</span><input type="range" id="strandSpreadRange" min="18" max="78" value="${state.structure.strandSpread}"><span class="val">${state.structure.strandSpread}</span></label>
+        <label class="slider-item"><span class="lbl">垂绳长度</span><input type="range" id="cordLenRange" min="180" max="330" value="${state.structure.cordLength}"><span class="val">${state.structure.cordLength}</span></label>
+      `;
+          dock.appendChild(sliders);
+          bindSlider(sliders.querySelector('#strandSpreadRange'), (v) => { state.structure.strandSpread = v; });
+          bindSlider(sliders.querySelector('#cordLenRange'), (v) => { state.structure.cordLength = v; });
+        }
+
+        // 7. 珠饰 (beads) —— 添加花灯/蝴蝶/四叶玉佩 + 直接在画布上下拖动位置
+        else if (stepId === 'beads') {
+          hintEl.textContent = '点击卡片串入花灯、彩蝶或玉珠，在画布上直接拖动可调整高低位置';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          head.innerHTML = `<div class="dock-instruction">${curStep.title} (已缀 ${state.decorations.length} 枚)</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab" id="removeSelectedBeadBtn">卸下选中珠</button>
+          <button type="button" class="sub-tab" id="autoAlignBeadsBtn">匀距排布</button>
+        </div>`;
+          dock.appendChild(head);
+
+          document.getElementById('removeSelectedBeadBtn').onclick = () => {
+            if (!state.decorations.length) return;
+            pushHistory();
+            const idx = state.decorations.findIndex(d => d.uid === state.selectedDecoUid);
+            if (idx >= 0) state.decorations.splice(idx, 1);
+            else state.decorations.pop();
+            state.selectedDecoUid = state.decorations[0] ? state.decorations[0].uid : null;
+            sfx.playJadeClink(1080, 0.05);
+            syncAllUI(); scheduleDraftSave();
+          };
+          document.getElementById('autoAlignBeadsBtn').onclick = () => {
+            if (!state.decorations.length) return;
+            pushHistory();
+            const n = state.decorations.length;
+            state.decorations.forEach((d, i) => {
+              d.yRatio = (i + 1) / (n + 1);
+              d.xOffset = 0;
+            });
+            sfx.playJadeClink(1660, 0.06);
+            syncAllUI(); scheduleDraftSave();
+          };
+
+          const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+          BEAD_CATALOG.forEach(bd => {
+            const card = document.createElement('div');
+            card.className = 'thumb-card';
+            const cvs = document.createElement('canvas'); cvs.width = 48; cvs.height = 44;
+            drawBeadThumb(cvs, bd);
+            card.appendChild(cvs);
+            const lbl = document.createElement('div'); lbl.className = 'thumb-label'; lbl.textContent = bd.name;
+            const sub = document.createElement('div'); sub.className = 'thumb-sub'; sub.textContent = bd.sub;
+            card.appendChild(lbl); card.appendChild(sub);
+            card.onclick = () => {
+              if (state.decorations.length >= 9) return;
+              pushHistory();
+              const newUid = `deco_${Date.now()}_${Math.floor(Math.random() * 999)}`;
+              const nextRatio = clamp(0.16 + state.decorations.length * 0.14, 0.12, 0.88);
+              state.decorations.push({
+                uid: newUid,
+                id: bd.id,
+                yRatio: nextRatio,
+                xOffset: 0,
+                scale: 1.0,
+                rot: 0,
+                colorMode: 'linked'
+              });
+              state.selectedDecoUid = newUid;
+              sfx.playJadeClink(1580, 0.07);
+              syncAllUI(); scheduleDraftSave();
+            };
+            scroll.appendChild(card);
+          });
+          dock.appendChild(scroll);
+        }
+
+        // 8. 流苏 (tassel) —— 长度、束数、散开度、彩虹渐变尾(图2)、夜光波浪丝(图1)
+        else if (stepId === 'tassel') {
+          hintEl.textContent = '可直接在画布上向下拖动流苏发梢，或开启“彩虹渐变梢 / 夜光波浪”';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          head.innerHTML = `<div class="dock-instruction">${curStep.title}</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab ${state.tassel.rainbowTip ? 'active' : ''}" id="toggleRainbowTipBtn">彩虹渐变梢</button>
+          <button type="button" class="sub-tab ${state.tassel.waveStyle ? 'active' : ''}" id="toggleWaveTasselBtn">流萤波浪丝</button>
+        </div>`;
+          dock.appendChild(head);
+
+          document.getElementById('toggleRainbowTipBtn').onclick = () => {
+            pushHistory();
+            state.tassel.rainbowTip = !state.tassel.rainbowTip;
+            sfx.playSilkWeave(4);
+            syncAllUI(); scheduleDraftSave();
+          };
+          document.getElementById('toggleWaveTasselBtn').onclick = () => {
+            pushHistory();
+            state.tassel.waveStyle = !state.tassel.waveStyle;
+            sfx.playSilkWeave(5);
+            syncAllUI(); scheduleDraftSave();
+          };
+
+          const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+          sliders.innerHTML = `
+        <label class="slider-item"><span class="lbl">流苏长度</span><input type="range" id="tasselLenRange" min="100" max="310" value="${state.tassel.length}"><span class="val">${state.tassel.length}</span></label>
+        <label class="slider-item"><span class="lbl">丝线束数</span><input type="range" id="tasselCountRange" min="10" max="46" value="${state.tassel.count}"><span class="val">${state.tassel.count}</span></label>
+        <label class="slider-item"><span class="lbl">垂摆张度</span><input type="range" id="tasselSpreadRange" min="18" max="75" value="${state.tassel.spread}"><span class="val">${state.tassel.spread}</span></label>
+        <label class="slider-item"><span class="lbl">飘逸弧度</span><input type="range" id="tasselCurveRange" min="0" max="55" value="${Math.round((state.tassel.curve || 0.2) * 100)}"><span class="val">${Math.round((state.tassel.curve || 0.2) * 100)}%</span></label>
+      `;
+          dock.appendChild(sliders);
+          bindSlider(sliders.querySelector('#tasselLenRange'), (v) => { state.tassel.length = v; });
+          bindSlider(sliders.querySelector('#tasselCountRange'), (v) => { state.tassel.count = v; });
+          bindSlider(sliders.querySelector('#tasselSpreadRange'), (v) => { state.tassel.spread = v; });
+          bindSlider(sliders.querySelector('#tasselCurveRange'), (v) => { state.tassel.curve = v / 100; }, '%');
+        }
+
+        // 9. 整饰 (arrange) —— 选中珠饰大小/旋转、结型缩放、主绳长度微调
+        else if (stepId === 'arrange') {
+          const selDeco = state.decorations.find(d => d.uid === state.selectedDecoUid) || state.decorations[0];
+          hintEl.textContent = '在画布上点选任意花灯/玉珠即可自由拖动，下方滑块可缩放与旋转';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          head.innerHTML = `<div class="dock-instruction">${curStep.title}</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab" id="resetArrangeBtn">归正居中</button>
+        </div>`;
+          dock.appendChild(head);
+          document.getElementById('resetArrangeBtn').onclick = () => {
+            pushHistory();
+            state.decorations.forEach(d => { d.xOffset = 0; d.rot = 0; d.scale = 1.0; });
+            state.structure.knotScale = 1.0;
+            sfx.playJadeClink(1480, 0.05);
+            syncAllUI(); scheduleDraftSave();
+          };
+
+          const dScale = selDeco ? Math.round((selDeco.scale || 1) * 100) : 100;
+          const dRot = selDeco ? Math.round((selDeco.rot || 0) * 57.3) : 0;
+          const kScale = Math.round((state.structure.knotScale || 1) * 100);
+
+          const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+          sliders.innerHTML = `
+        <label class="slider-item"><span class="lbl">珠饰大小</span><input type="range" id="decoScaleRange" min="65" max="145" value="${dScale}"><span class="val">${dScale}%</span></label>
+        <label class="slider-item"><span class="lbl">珠饰倾角</span><input type="range" id="decoRotRange" min="-45" max="45" value="${dRot}"><span class="val">${dRot}°</span></label>
+        <label class="slider-item"><span class="lbl">绳结比例</span><input type="range" id="knotScaleRange" min="75" max="135" value="${kScale}"><span class="val">${kScale}%</span></label>
+        <label class="slider-item"><span class="lbl">主绳长短</span><input type="range" id="mainCordLenRange" min="180" max="320" value="${state.structure.cordLength}"><span class="val">${state.structure.cordLength}</span></label>
+      `;
+          dock.appendChild(sliders);
+          bindSlider(sliders.querySelector('#decoScaleRange'), (v) => { if (selDeco) selDeco.scale = v / 100; }, '%');
+          bindSlider(sliders.querySelector('#decoRotRange'), (v) => { if (selDeco) selDeco.rot = v / 57.3; }, '°');
+          bindSlider(sliders.querySelector('#knotScaleRange'), (v) => { state.structure.knotScale = v / 100; }, '%');
+          bindSlider(sliders.querySelector('#mainCordLenRange'), (v) => { state.structure.cordLength = v; });
+        }
+
+        // 10. 封存 (seal)
+        else {
+          hintEl.textContent = '佳制已成！点击“题名封存”挥毫落款，生成高清宣纸收藏卡';
+          const head = document.createElement('div'); head.className = 'dock-head';
+          head.innerHTML = `<div class="dock-instruction">${curStep.title}</div>`;
+          dock.appendChild(head);
+        }
+
+        // 底部通用上一步 / 下一步导航行
+        const navRow = document.createElement('div'); navRow.className = 'dock-action-row';
+        if (state.step > 0) {
+          const prevBtn = document.createElement('button');
+          prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn';
+          prevBtn.textContent = '‹ 上一步';
+          prevBtn.onclick = () => goToStep(state.step - 1);
+          navRow.appendChild(prevBtn);
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn';
+        if (state.step < steps.length - 1) {
+          const nextStepObj = steps[state.step + 1];
+          nextBtn.textContent = `下一步：${nextStepObj.name} ›`;
+          nextBtn.onclick = () => {
+            if (nextStepObj.id === 'seal') openSealModal();
+            else goToStep(state.step + 1);
+          };
+        } else {
+          nextBtn.textContent = '巧手成章 · 题名封存 ✦';
+          nextBtn.onclick = () => openSealModal();
+        }
+        navRow.appendChild(nextBtn);
+        dock.appendChild(navRow);
+      }
+
+      // 配色更新函数（尊重 colorMode: 'linked' | 'custom'，防止覆盖用户自定义色）
+      function applyColorToSlot(slot, hexVal) {
+        pushHistory();
+        state.colors[slot] = hexVal;
+        if (slot === 'primary' && state.tassel.colorMode !== 'custom') {
+          state.tassel.color = hexVal;
+        }
+        sfx.playJadeClink(1540, 0.05);
+        syncAllUI();
+        scheduleDraftSave();
+      }
+
+      function bindSlider(inputEl, onUpdate, unit = '') {
+        if (!inputEl) return;
+        let recorded = false;
+        inputEl.addEventListener('pointerdown', () => { recorded = false; });
+        inputEl.addEventListener('input', (e) => {
+          if (!recorded) { pushHistory(); recorded = true; }
+          const v = Number(e.target.value);
+          onUpdate(v);
+          const valSpan = inputEl.parentElement.querySelector('.val');
+          if (valSpan) valSpan.textContent = `${v}${unit}`;
+          requestRender();
+        });
+        inputEl.addEventListener('change', () => { scheduleDraftSave(); });
+      }
+
+      /* ============================================================================
+       * 12. CARD_RENDERER & SIGNATURE PAD (毛笔落款板 + 760×1040 独立高清宣纸收藏卡)
+       * ============================================================================ */
+      const sigCanvas = document.getElementById('sigCanvas');
+      const sigCtx = sigCanvas.getContext('2d');
+      let sigDrawing = false, sigLast = null, sigWidth = 3.2;
+
+      sigCanvas.addEventListener('pointerdown', (e) => {
+        const r = sigCanvas.getBoundingClientRect();
+        sigDrawing = true; sigWidth = 3.5;
+        sigLast = {
+          x: (e.clientX - r.left) * (sigCanvas.width / r.width),
+          y: (e.clientY - r.top) * (sigCanvas.height / r.height),
+          t: performance.now()
+        };
+        sigCanvas.setPointerCapture(e.pointerId);
+      });
+      sigCanvas.addEventListener('pointermove', (e) => {
+        if (!sigDrawing || !sigLast) return;
+        const r = sigCanvas.getBoundingClientRect();
+        const x = (e.clientX - r.left) * (sigCanvas.width / r.width);
+        const y = (e.clientY - r.top) * (sigCanvas.height / r.height);
+        const now = performance.now();
+        const speed = Math.hypot(x - sigLast.x, y - sigLast.y) / Math.max(4, now - sigLast.t);
+        sigWidth = lerp(sigWidth, clamp(4.6 - speed * 2.1, 1.3, 4.8), 0.35);
+
+        sigCtx.strokeStyle = '#2C2623';
+        sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round';
+        sigCtx.lineWidth = sigWidth;
+        sigCtx.beginPath(); sigCtx.moveTo(sigLast.x, sigLast.y); sigCtx.lineTo(x, y); sigCtx.stroke();
+        sigLast = { x, y, t: now };
+      });
+      sigCanvas.addEventListener('pointerup', () => { sigDrawing = false; sigLast = null; });
+      document.getElementById('clearSigBtn').onclick = () => sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+
+      function openSealModal() {
+        const steps = getStepsForCurrentType();
+        state.step = steps.length - 1;
+        if (!state.completedSteps.includes(state.step)) state.completedSteps.push(state.step);
+        syncAllUI();
+        document.getElementById('craftTitleInput').value = state.card.title || '桃源灵蝶穗';
+        document.getElementById('craftDescInput').value = state.card.description || '彩线穿花灯，灵蝶栖玉绳。愿佩此流苏，步步生清风。';
+        document.getElementById('sealModal').classList.add('show');
+      }
+
+      async function generateHighResCollectionCard() {
+        state.card.title = document.getElementById('craftTitleInput').value.trim() || '云汉流苏';
+        state.card.description = document.getElementById('craftDescInput').value.trim() || '愿佩此流苏，步步生清风。';
+        state.card.signature = sigCanvas.toDataURL('image/png');
+
+        // 独立 760×1040 高清收藏卡 Canvas（不直接拉伸低分截图，而是重新以高清矢量绘制作品）
+        const poster = document.createElement('canvas');
+        poster.width = 760; poster.height = 1040;
+        const pc = poster.getContext('2d');
+
+        // 1. 宣纸底板与双层赤金边框
+        pc.fillStyle = '#F9F4EA';
+        pc.fillRect(0, 0, 760, 1040);
+        pc.strokeStyle = '#CFA358'; pc.lineWidth = 3;
+        pc.strokeRect(20, 20, 720, 1000);
+        pc.strokeStyle = 'rgba(207, 163, 88, 0.38)'; pc.lineWidth = 1.2;
+        pc.strokeRect(28, 28, 704, 984);
+
+        // 2. 高清重绘佩饰画幅 (720×900 原始高清坐标绘制到离屏，再精准嵌入画心)
+        const artCanvas = document.createElement('canvas');
+        artCanvas.width = CANVAS_WIDTH; artCanvas.height = CANVAS_HEIGHT;
+        renderCraftToContext(artCanvas.getContext('2d'), performance.now(), true);
+
+        pc.save();
+        pc.beginPath(); pc.roundRect(44, 42, 672, 688, 16); pc.clip();
+        pc.drawImage(artCanvas, 0, 20, 720, 740, 44, 42, 672, 688);
+        pc.restore();
+        pc.strokeStyle = '#DFD1BC'; pc.lineWidth = 2;
+        pc.beginPath(); pc.roundRect(44, 42, 672, 688, 16); pc.stroke();
+
+        // 3. 作品名称、朱砂印章、工艺摘要与落款
+        pc.fillStyle = '#2C2623';
+        pc.font = '800 32px "Songti SC", serif';
+        pc.textAlign = 'left';
+        pc.fillText(state.card.title, 48, 776);
+
+        // 朱砂方印
+        pc.fillStyle = '#D45B66';
+        pc.beginPath(); pc.roundRect(654, 744, 58, 58, 8); pc.fill();
+        pc.fillStyle = '#FFFDF9';
+        pc.font = '800 18px "Songti SC", serif';
+        pc.textAlign = 'center';
+        pc.fillText('云汉', 683, 767);
+        pc.fillText('巧制', 683, 791);
+
+        const typeCfg = CRAFT_TYPES[state.craftType];
+        const styleObj = typeCfg.styles.find(s => s.id === state.structure.styleId) || typeCfg.styles[0];
+        const cordObj = CORD_CATALOG.find(c => c.id === state.materials.cordId) || CORD_CATALOG[0];
+        const knotObj = KNOT_CATALOG.find(k => k.id === state.structure.knotId) || KNOT_CATALOG[0];
+
+        pc.textAlign = 'left';
+        pc.fillStyle = '#756256';
+        pc.font = '700 17px "Songti SC", serif';
+        pc.fillText(`形制：${typeCfg.fullName} · ${styleObj.name}`, 48, 812);
+
+        pc.fillStyle = '#9A887B';
+        pc.font = '600 15px "Songti SC", serif';
+        pc.fillText(`丝材：${cordObj.name}   结艺：${knotObj.name}   灵饰：${state.decorations.length} 枚`, 48, 842);
+
+        // 题词自动换行
+        pc.fillStyle = '#3B302B';
+        pc.font = '600 17px "Songti SC", serif';
+        let line = '', ly = 882;
+        for (const ch of state.card.description) {
+          if (pc.measureText(line + ch).width > 430) {
+            pc.fillText(line, 48, ly); line = ch; ly += 26;
+          } else line += ch;
+        }
+        if (line) pc.fillText(line, 48, ly);
+
+        // 底部日期与毛笔签名叠加
+        const d = new Date();
+        pc.fillStyle = '#A8988B';
+        pc.font = '600 13px "Songti SC", serif';
+        pc.fillText(`岁次东汉 · ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 封存`, 48, 976);
+        pc.drawImage(sigCanvas, 470, 888, 236, 54);
+
+        const dataUrl = poster.toDataURL('image/png');
+        document.getElementById('posterImage').src = dataUrl;
+        document.getElementById('posterSummaryLine').textContent = `${typeCfg.fullName}《${state.card.title}》已存入本地作品集`;
+
+        document.getElementById('sealModal').classList.remove('show');
+        document.getElementById('posterModal').classList.add('show');
+        sfx.playSealChime();
+
+        await saveFinishedCraftToDB(dataUrl);
+        await saveDraftToDB();
+      }
+
+      /* ============================================================================
+       * 13. HISTORY_GALLERY & WELCOME MODAL (作品集管理、复制继续修改、草稿恢复)
+       * ============================================================================ */
+      function renderWelcomeModal() {
+        const grid = document.getElementById('welcomeTypeGrid');
+        grid.innerHTML = '';
+        Object.values(CRAFT_TYPES).forEach(ct => {
+          const card = document.createElement('div');
+          card.className = `welcome-type-card ${state.craftType === ct.id ? 'active' : ''}`;
+          card.innerHTML = `
+        <div style="font-size:13.5px;font-weight:800;color:var(--cinnabar);">${ct.fullName}</div>
+        <div style="font-size:10.5px;color:var(--lacquer-mid);">${ct.subtitle}</div>
+        <div style="font-size:9.5px;color:var(--lacquer-light);margin-top:2px;">共 ${ct.steps.length} 道工序</div>
+      `;
+          card.onclick = () => {
+            switchCraftType(ct.id);
+            document.getElementById('welcomeModal').classList.remove('show');
+          };
+          grid.appendChild(card);
+        });
+      }
+
+      async function renderGalleryModal() {
+        const listEl = document.getElementById('galleryList');
+        const items = await listFinishedCraftsFromDB();
+        if (!items.length) {
+          listEl.innerHTML = '<div style="text-align:center;padding:28px 10px;font-size:12.5px;color:var(--lacquer-light);">博古架尚空，完成第一件佩饰并封存后将陈列于此。</div>';
+          return;
+        }
+        listEl.innerHTML = '';
+        items.forEach(item => {
+          const ct = CRAFT_TYPES[item.type] || CRAFT_TYPES.sword;
+          const d = new Date(item.updatedAt || item.createdAt || Date.now());
+          const ts = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          const card = document.createElement('div'); card.className = 'history-card';
+          card.innerHTML = `
+        <img class="history-thumb" src="${item.snapshot || ''}" alt="${item.title}">
+        <div class="history-meta">
+          <div class="history-title">${item.title || '云汉流苏'}</div>
+          <div class="history-desc">${ct.fullName} · ${(item.state && item.state.card && item.state.card.description) || ''}</div>
+          <div class="history-time">${ts}</div>
+        </div>
+        <div class="history-ops">
+          <button type="button" class="small-pill-btn load-btn">加载改修</button>
+          <button type="button" class="small-pill-btn del-btn" style="color:var(--cinnabar);">删去</button>
+        </div>
+      `;
+          card.querySelector('.load-btn').onclick = () => {
+            if (item.state) {
+              pushHistory();
+              state = clonePureState(item.state);
+              syncAllUI();
+              scheduleDraftSave();
+            }
+            document.getElementById('galleryModal').classList.remove('show');
+            sfx.playJadeClink(1520, 0.06);
+          };
+          card.querySelector('.del-btn').onclick = async () => {
+            await deleteCraftFromDB(item.id);
+            renderGalleryModal();
+          };
+          listEl.appendChild(card);
+        });
+      }
+
+      /* ============================================================================
+       * 14. APP_CONTROLLER (全局事件绑定、快捷键、ResizeObserver 与初始化)
+       * ============================================================================ */
+      function syncAllUI() {
+        renderStepperAndHeader();
+        renderDock();
+        requestRender();
+      }
+
+      function bindAppEvents() {
+        // 顶部三类佩饰 Tab 切换
+        document.querySelectorAll('#craftTypeTabs .type-tab-btn').forEach(btn => {
+          btn.onclick = () => switchCraftType(btn.dataset.type);
+        });
+
+        // 撤销 / 重做按钮与键盘快捷键
+        document.getElementById('undoBtn').onclick = undo;
+        document.getElementById('redoBtn').onclick = redo;
+        window.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+            e.preventDefault();
+            if (e.shiftKey) redo(); else undo();
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+            e.preventDefault();
+            redo();
+          }
+        });
+
+        // 顶部工具按钮
+        document.getElementById('openWelcomeBtn').onclick = () => {
+          renderWelcomeModal();
+          document.getElementById('welcomeModal').classList.add('show');
+        };
+        document.getElementById('closeWelcomeModalBtn').onclick = () => document.getElementById('welcomeModal').classList.remove('show');
+
+        document.getElementById('openGalleryBtn').onclick = () => {
+          renderGalleryModal();
+          document.getElementById('galleryModal').classList.add('show');
+        };
+        document.getElementById('closeGalleryModalBtn').onclick = () => document.getElementById('galleryModal').classList.remove('show');
+
+        document.getElementById('toggleAnimBtn').onclick = (e) => {
+          state.enableAnim = !state.enableAnim;
+          e.currentTarget.style.opacity = state.enableAnim ? '1' : '0.42';
+          requestRender();
+        };
+
+        document.getElementById('soundToggleBtn').onclick = (e) => {
+          sfx.enabled = !sfx.enabled;
+          e.currentTarget.style.opacity = sfx.enabled ? '1' : '0.42';
+        };
+
+        document.getElementById('resetCraftBtn').onclick = () => {
+          pushHistory();
+          state = createDefaultState(state.craftType);
+          sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+          syncAllUI();
+          scheduleDraftSave();
+          sfx.playJadeClink(1260, 0.06);
+        };
+
+        // 舞台右上角景致与辅助线切换
+        document.getElementById('sceneThemeBtn').onclick = () => {
+          const idx = SCENE_THEMES.findIndex(x => x.id === state.scene);
+          const next = SCENE_THEMES[(idx + 1) % SCENE_THEMES.length];
+          state.scene = next.id;
+          sfx.playJadeClink(1620, 0.05);
+          syncAllUI();
+          scheduleDraftSave();
+        };
+
+        document.getElementById('guideToggleBtn').onclick = () => {
+          state.showGuides = !state.showGuides;
+          syncAllUI();
+        };
+
+        // 封存与海报弹窗按钮
+        document.getElementById('closeSealModalBtn').onclick = () => document.getElementById('sealModal').classList.remove('show');
+        document.getElementById('generateCardBtn').onclick = generateHighResCollectionCard;
+        document.getElementById('closePosterModalBtn').onclick = () => document.getElementById('posterModal').classList.remove('show');
+
+        document.getElementById('downloadPosterBtn').onclick = () => {
+          const a = document.createElement('a');
+          a.href = document.getElementById('posterImage').src;
+          a.download = `${state.card.title || '云汉流苏'}.png`;
+          a.click();
+          sfx.playJadeClink(1720, 0.06);
+        };
+
+        document.getElementById('continueEditBtn').onclick = () => {
+          document.getElementById('posterModal').classList.remove('show');
+          goToStep(Math.max(0, getStepsForCurrentType().length - 2));
+        };
+
+        document.getElementById('duplicateCraftBtn').onclick = () => {
+          pushHistory();
+          state.id = `craft_${Date.now()}`;
+          state.card.title = `${state.card.title || '流苏'}·改`;
+          document.getElementById('posterModal').classList.remove('show');
+          goToStep(1); // 跳转到「定色」方便直接改色出新款
+          scheduleDraftSave();
+        };
+
+        document.getElementById('newCraftFromPosterBtn').onclick = () => {
+          document.getElementById('posterModal').classList.remove('show');
+          renderWelcomeModal();
+          document.getElementById('welcomeModal').classList.add('show');
+        };
+
+        // 窗口尺寸自适应与页面离开前自动保存
+        if (window.ResizeObserver) {
+          const ro = new ResizeObserver(() => resizeCanvas());
+          ro.observe(document.getElementById('stageWrap'));
+        }
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('beforeunload', () => { saveDraftToDB(); });
+      }
+
+      async function initApp() {
+        bindAppEvents();
+        resizeCanvas();
+        syncAllUI();
+
+        // 检查 IndexedDB 中是否有上次未完成的草稿
+        const savedDraft = await loadDraftFromDB();
+        if (savedDraft && savedDraft.state) {
+          const banner = document.getElementById('draftResumeBanner');
+          const txt = document.getElementById('draftResumeText');
+          const ct = CRAFT_TYPES[savedDraft.type] || CRAFT_TYPES.sword;
+          txt.textContent = `发现上次未完草稿：${ct.fullName}《${savedDraft.title || '未命名'}》`;
+          banner.style.display = 'flex';
+          document.getElementById('resumeDraftBtn').onclick = () => {
+            pushHistory();
+            state = savedDraft.state;
+            syncAllUI();
+            document.getElementById('welcomeModal').classList.remove('show');
+            sfx.playSealChime();
+          };
+        }
+      }
+
+      /* ============================================================================
+       * Co-Creation Bridge · 东汉工坊宿主双向通信、三模式共创、SVG落款上纸与生态回流
+       * ============================================================================ */
+      const isInHost = window.parent && window.parent !== window;
+      const pendingRpc = new Map();
+      let rpcSeq = 0;
+
+      const coState = {
+        characters: [],
+        userName: '殿下',
+        hasLLM: false,
+        mode: 'solo',
+        charId: '',
+        charName: '',
+        relayStep: 0,
+        relayFirst: 'user',
+        relayHistory: [],
+        fullPlan: null,
+        fullStepCursor: 0,
+        stepNotes: [],
+        finalComment: '',
+        signatureSvg: '',
+        busy: false
+      };
+
+      function postRpc(type, payload, expectedRespType) {
+        return new Promise((resolve, reject) => {
+          if (!isInHost) return reject(new Error('未在东汉工坊宿主中运行'));
+          const reqId = 'tassel_rpc_' + (++rpcSeq) + '_' + Date.now();
+          const timer = setTimeout(() => {
+            pendingRpc.delete(reqId);
+            reject(new Error('宿主通信超时，请稍后重试'));
+          }, 50000);
+          pendingRpc.set(reqId, { resolve, reject, timer, expectedRespType });
+          window.parent.postMessage({ type, requestId: reqId, payload: payload || {} }, '*');
+        });
+      }
+
+      function showEcoToast(msg, isErr) {
+        const el = document.getElementById('hostEcoToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.color = isErr ? '#C84B55' : '#2E7D64';
+        el.style.display = 'block';
+        setTimeout(() => { if (el.textContent === msg) el.style.display = 'none'; }, 2800);
+      }
+
+      function buildTasselSummaryText() {
+        const typeCfg = CRAFT_TYPES[state.craftType] || CRAFT_TYPES.sword;
+        const styleObj = typeCfg.styles.find(s => s.id === state.structure.styleId) || typeCfg.styles[0];
+        const sceneObj = SCENE_THEMES.find(s => s.id === state.scene) || SCENE_THEMES[0];
+        const cordObj = CORD_CATALOG.find(c => c.id === state.materials.cordId) || CORD_CATALOG[0];
+        const knotObj = KNOT_CATALOG.find(k => k.id === state.structure.knotId) || KNOT_CATALOG[0];
+        const beadNames = (state.decorations || []).map(d => {
+          const m = BEAD_CATALOG.find(b => b.id === d.id);
+          return m ? m.name : d.id;
+        });
+        return [
+          `佩饰名：《${(state.card && state.card.title) || '云汉流苏佩'}》`,
+          `形制与景致：${typeCfg.fullName} · ${styleObj.name}（景致：${sceneObj.name}）`,
+          `灵色搭配：主色 ${state.colors.primary} / 辅色 ${state.colors.secondary} / 点缀 ${state.colors.accent}`,
+          `丝绳与结艺：${cordObj.name} · ${knotObj.name}`,
+          `珠饰灵件：${beadNames.length ? beadNames.join('、') : '素绳'}`,
+          `流苏工艺：${state.tassel.count} 股 · 长 ${state.tassel.length}${state.tassel.rainbowTip ? ' · 幻彩渐染尾' : ''}${state.tassel.waveStyle ? ' · 流云波浪穗' : ''}`,
+          `寄语：「${(state.card && state.card.description) || ''}」`
+        ].join('\n');
+      }
+
+      function getStageSnapshotDataUrl() {
+        try {
+          const c = document.getElementById('craftCanvas');
+          return c ? c.toDataURL('image/jpeg', 0.72) : '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function drawSignatureSvgToPad(svgText, charName) {
+        return new Promise((resolve) => {
+          sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+          // 先绘制纯 Canvas2D 雅致落款占位，确保 100% 不留白
+          const drawFallback = () => {
+            sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+            sigCtx.save();
+            sigCtx.fillStyle = '#3B2F2A';
+            sigCtx.font = 'italic 700 22px "Songti SC", "STSong", serif';
+            sigCtx.textAlign = 'right';
+            sigCtx.fillText((charName || '云汉') + ' · 敬制', sigCanvas.width - 14, 44);
+            sigCtx.strokeStyle = 'rgba(200, 75, 85, 0.78)';
+            sigCtx.lineWidth = 1.6;
+            sigCtx.strokeRect(sigCanvas.width - 12, 24, 10, 22);
+            sigCtx.restore();
+            resolve();
+          };
+          if (!svgText) { drawFallback(); return; }
+          drawFallback();
+          try {
+            const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const im = new Image();
+            im.onload = () => {
+              URL.revokeObjectURL(url);
+              if (im.naturalWidth > 0 && im.naturalHeight > 0) {
+                sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+                sigCtx.drawImage(im, 0, 0, sigCanvas.width, sigCanvas.height);
+              }
+              resolve();
+            };
+            im.onerror = () => {
+              URL.revokeObjectURL(url);
+              const im2 = new Image();
+              im2.onload = () => {
+                if (im2.naturalWidth > 0) {
+                  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+                  sigCtx.drawImage(im2, 0, 0, sigCanvas.width, sigCanvas.height);
+                }
+                resolve();
+              };
+              im2.onerror = () => resolve();
+              im2.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+            };
+            im.src = url;
+          } catch (_) {
+            resolve();
+          }
+        });
+      }
+
+      function applyRelayOrPlanStep(stepIdx, data) {
+        if (!data) return;
+        if (stepIdx === 0) {
+          if (data.craftType && CRAFT_TYPES[data.craftType] && state.craftType !== data.craftType) {
+            state = createDefaultState(data.craftType);
+          }
+          if (data.styleId) state.structure.styleId = data.styleId;
+          if (data.scene) state.scene = data.scene;
+          state.step = 0;
+        } else if (stepIdx === 1) {
+          if (data.colors) {
+            state.colors = Object.assign({}, state.colors, data.colors);
+            state.tassel.color = state.colors.primary;
+          }
+          state.step = 1;
+        } else if (stepIdx === 2) {
+          if (data.cordId) state.materials.cordId = data.cordId;
+          state.step = 2;
+        } else if (stepIdx === 3) {
+          if (data.knotId) {
+            state.structure.knotId = data.knotId;
+            state.structure.knotProgress = 4;
+          }
+          state.step = 3;
+        } else if (stepIdx === 4) {
+          if (Array.isArray(data.beads) && data.beads.length > 0) {
+            const n = data.beads.length;
+            state.decorations = data.beads.map((bid, idx) => {
+              const yRatio = n === 1 ? 0.36 : Number((0.16 + (idx * (0.50 / (n - 1)))).toFixed(2));
+              return {
+                uid: 'ai_d_' + Date.now() + '_' + idx,
+                id: bid,
+                yRatio,
+                xOffset: 0,
+                scale: idx === Math.floor(n / 2) ? 1.08 : 0.94,
+                rot: 0,
+                colorMode: 'linked'
+              };
+            });
+          }
+          state.step = 4;
+        } else if (stepIdx === 5) {
+          if (data.tasselCount) state.tassel.count = data.tasselCount;
+          if (data.tasselLength) state.tassel.length = data.tasselLength;
+          if (typeof data.rainbowTip === 'boolean') state.tassel.rainbowTip = data.rainbowTip;
+          if (typeof data.waveStyle === 'boolean') state.tassel.waveStyle = data.waveStyle;
+          state.step = 5;
+        } else if (stepIdx === 6) {
+          if (data.title) state.card.title = data.title;
+          if (data.description) state.card.description = data.description;
+          if (data.signatureSvg) coState.signatureSvg = data.signatureSvg;
+          state.step = getStepsForCurrentType().length - 1;
+        }
+        syncAllUI();
+        scheduleDraftSave();
+      }
+
+      function updateCoCapsuleUI(opts) {
+        const root = document.getElementById('coCapsuleRoot');
+        const pillText = document.getElementById('coCapsulePillText');
+        const card = document.getElementById('coCapsuleCard');
+        const speaker = document.getElementById('coCardSpeaker');
+        const progress = document.getElementById('coCardProgress');
+        const lineEl = document.getElementById('coCardLine');
+        const actionsEl = document.getElementById('coCardActions');
+        if (!root) return;
+
+        if (coState.mode === 'solo') {
+          root.style.display = 'none';
+          return;
+        }
+        root.style.display = 'block';
+        const o = opts || {};
+        if (o.pillText) pillText.textContent = o.pillText;
+        if (o.speaker) speaker.textContent = o.speaker;
+        if (o.progress !== undefined) progress.textContent = o.progress;
+        if (o.line !== undefined) lineEl.textContent = o.line;
+        if (o.expand === true) card.style.display = 'block';
+        if (o.expand === false) card.style.display = 'none';
+
+        if (Array.isArray(o.actions)) {
+          actionsEl.innerHTML = '';
+          o.actions.forEach(act => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = act.label;
+            b.disabled = Boolean(act.disabled);
+            b.style.cssText = act.primary
+              ? 'padding:5px 10px;border-radius:9px;border:none;background:#D45B66;color:#FFF;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;'
+              : 'padding:5px 10px;border-radius:9px;border:1px solid #D8C9B8;background:#FAF5EC;color:#5B4A40;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;';
+            b.onclick = act.onClick;
+            actionsEl.appendChild(b);
+          });
+        }
+      }
+
+      function renderFinishNotesTab() {
+        const dualTabs = document.getElementById('finishDualTabs');
+        const list = document.getElementById('coStepNotesList');
+        const tasteBox = document.getElementById('coTasteCommentBox');
+        if (!dualTabs || !list) return;
+
+        if (coState.mode !== 'solo' && (coState.stepNotes.length > 0 || coState.finalComment)) {
+          dualTabs.style.display = 'flex';
+          list.innerHTML = '';
+          coState.stepNotes.forEach(item => {
+            const div = document.createElement('div');
+            div.style.cssText = 'padding:7px 9px;border-radius:9px;background:#FBF7F0;border:1px solid #E8DFD3;font-size:11.5px;line-height:1.5;color:#3E322C;';
+            div.innerHTML = '<div style="font-size:10.5px;font-weight:800;color:#8E5C21;margin-bottom:2px;">' + item.title + '</div><div>' + item.text + '</div>';
+            list.appendChild(div);
+          });
+          if (coState.finalComment) {
+            tasteBox.style.display = 'block';
+            tasteBox.textContent = (coState.charName || '名士') + '：「' + coState.finalComment + '」';
+          }
+        } else {
+          dualTabs.style.display = 'none';
+          if (coState.finalComment) {
+            tasteBox.style.display = 'block';
+            tasteBox.textContent = (coState.charName || '名士') + '：「' + coState.finalComment + '」';
+          } else {
+            tasteBox.style.display = 'none';
+          }
+        }
+      }
+
+      async function finalizeCoCreationCard() {
+        document.getElementById('craftTitleInput').value = state.card.title || '云汉流苏佩';
+        document.getElementById('craftDescInput').value = state.card.description || '愿佩此流苏，步步生清风。';
+        await drawSignatureSvgToPad(coState.signatureSvg, coState.charName);
+        await generateHighResCollectionCard();
+        renderFinishNotesTab();
+        const posterUrl = (document.getElementById('posterImage') && document.getElementById('posterImage').src) || '';
+        if (isInHost && posterUrl) {
+          postRpc('WORKSHOP_TASSEL_SAVE_HISTORY', {
+            title: state.card.title,
+            mode: coState.mode,
+            charId: coState.charId,
+            charName: coState.charName,
+            summaryText: buildTasselSummaryText(),
+            comment: coState.finalComment,
+            stepNotes: coState.stepNotes,
+            posterDataUrl: posterUrl
+          }, 'WORKSHOP_TASSEL_ACTION_RESULT').catch(() => { });
+        }
+      }
+
+      async function advanceModeCStep(jumpToEnd) {
+        const plan = coState.fullPlan;
+        if (!plan) return;
+        const stepLabels = ['择式定景', '调配灵色', '遴选丝绳', '编挽结艺', '串缀珠饰', '梳理流苏', '题名落款'];
+        if (jumpToEnd) {
+          for (let i = coState.fullStepCursor; i < 7; i++) {
+            applyRelayOrPlanStep(i, plan);
+            if (plan.stepLines[i]) coState.stepNotes.push({ title: `第 ${i + 1} 步 · ${stepLabels[i]}`, text: plan.stepLines[i] });
+          }
+          coState.fullStepCursor = 7;
+          coState.finalComment = plan.finalComment;
+          updateCoCapsuleUI({
+            pillText: `${coState.charName} · 已结成`,
+            progress: '7/7',
+            line: plan.finalComment,
+            expand: false,
+            actions: [{ label: '打开佩饰典藏笺', primary: true, onClick: finalizeCoCreationCard }]
+          });
+          await finalizeCoCreationCard();
+          return;
+        }
+
+        const idx = coState.fullStepCursor;
+        if (idx >= 7) { await finalizeCoCreationCard(); return; }
+        applyRelayOrPlanStep(idx, plan);
+        const noteText = plan.stepLines[idx] || (idx === 0 ? plan.introNote : '这一步已妥当。');
+        coState.stepNotes.push({ title: `第 ${idx + 1} 步 · ${stepLabels[idx]}`, text: noteText });
+        coState.fullStepCursor = idx + 1;
+
+        if (coState.fullStepCursor < 7) {
+          updateCoCapsuleUI({
+            pillText: `${coState.charName} · 第 ${coState.fullStepCursor}/7 步`,
+            speaker: coState.charName,
+            progress: `${coState.fullStepCursor}/7`,
+            line: noteText,
+            expand: true,
+            actions: [
+              { label: `看下一步 (${coState.fullStepCursor + 1}/7)`, primary: true, onClick: () => advanceModeCStep(false) },
+              { label: '直达成品', primary: false, onClick: () => advanceModeCStep(true) }
+            ]
+          });
+        } else {
+          coState.finalComment = plan.finalComment;
+          updateCoCapsuleUI({
+            pillText: `${coState.charName} · 巧手成章`,
+            speaker: coState.charName,
+            progress: '7/7',
+            line: plan.finalComment,
+            expand: true,
+            actions: [{ label: '查看佩饰典藏笺', primary: true, onClick: finalizeCoCreationCard }]
+          });
+        }
+      }
+
+      async function runModeBCharTurn() {
+        if (coState.busy) return;
+        coState.busy = true;
+        const stepIdx = coState.relayStep;
+        updateCoCapsuleUI({
+          pillText: `${coState.charName} 编结中...`,
+          speaker: coState.charName,
+          progress: `接力 ${stepIdx + 1}/7`,
+          line: `${coState.charName} 正在仔细理线穿珠，请稍候...`,
+          expand: true,
+          actions: []
+        });
+        try {
+          const dec = await postRpc('WORKSHOP_TASSEL_STEP_RELAY_REQUEST', {
+            charId: coState.charId,
+            craftType: state.craftType,
+            relayStep: stepIdx,
+            summaryText: buildTasselSummaryText(),
+            relayHistory: coState.relayHistory.join('\n'),
+            imageDataUrl: getStageSnapshotDataUrl()
+          }, 'WORKSHOP_TASSEL_STEP_RELAY_RESPONSE');
+
+          applyRelayOrPlanStep(stepIdx, dec);
+          coState.relayHistory.push(`第${stepIdx + 1}步(${coState.charName})：${dec.line}`);
+          coState.stepNotes.push({ title: `第 ${stepIdx + 1} 回合 · ${coState.charName}`, text: dec.line });
+          coState.relayStep = stepIdx + 1;
+
+          if (coState.relayStep >= 7) {
+            coState.finalComment = dec.finalComment || dec.line;
+            updateCoCapsuleUI({
+              pillText: `${coState.charName} · 接力礼成`,
+              progress: '7/7',
+              line: coState.finalComment,
+              expand: true,
+              actions: [{ label: '查看佩饰典藏笺', primary: true, onClick: finalizeCoCreationCard }]
+            });
+          } else {
+            updateCoCapsuleUI({
+              pillText: `轮到你 · 第 ${coState.relayStep + 1}/7 步`,
+              progress: `接力 ${coState.relayStep}/7`,
+              line: `${dec.line}\n\n（现在轮到你在下方工具栏完成第 ${coState.relayStep + 1} 步，选好后点“我做好了，轮到 TA”）`,
+              expand: true,
+              actions: [
+                { label: '我做好了，轮到 TA', primary: true, onClick: onModeBUserDone },
+                { label: '直接封存鉴赏', primary: false, onClick: finalizeCoCreationCard }
+              ]
+            });
+          }
+        } catch (err) {
+          updateCoCapsuleUI({
+            pillText: '接力出错，点击重试',
+            line: '未能连上名士：' + (err && err.message || err),
+            expand: true,
+            actions: [{ label: '重试本步', primary: true, onClick: runModeBCharTurn }]
+          });
+        } finally {
+          coState.busy = false;
+        }
+      }
+
+      function onModeBUserDone() {
+        const doneStep = coState.relayStep;
+        coState.relayHistory.push(`第${doneStep + 1}步(${coState.userName})：已完成当前编结调整`);
+        coState.stepNotes.push({ title: `第 ${doneStep + 1} 回合 · ${coState.userName}`, text: '亲手调整了流苏佩饰工艺' });
+        coState.relayStep = doneStep + 1;
+        if (coState.relayStep >= 7) finalizeCoCreationCard();
+        else runModeBCharTurn();
+      }
+
+      function populateCharSelects() {
+        const list = coState.characters || [];
+        ['coCharSelect', 'forwardCharSelect'].forEach(selId => {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          sel.innerHTML = '';
+          if (list.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '暂无传讯名士';
+            sel.appendChild(opt);
+            return;
+          }
+          list.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.name;
+            sel.appendChild(opt);
+          });
+          if (coState.charId) sel.value = coState.charId;
+        });
+      }
+
+      function bindHostCoCreateBridge() {
+        window.addEventListener('message', (ev) => {
+          const data = ev && ev.data;
+          if (!data || typeof data !== 'object' || !data.type) return;
+          if (data.type === 'WORKSHOP_TASSEL_HOST_SYNC') {
+            const p = data.payload || {};
+            coState.characters = Array.isArray(p.characters) ? p.characters : [];
+            coState.userName = p.userName || '殿下';
+            coState.hasLLM = Boolean(p.hasLLM);
+            if (!coState.charId && coState.characters[0]) {
+              coState.charId = coState.characters[0].id;
+              coState.charName = coState.characters[0].name;
+            }
+            populateCharSelects();
+            return;
+          }
+          if (data.requestId && pendingRpc.has(data.requestId)) {
+            const entry = pendingRpc.get(data.requestId);
+            pendingRpc.delete(data.requestId);
+            clearTimeout(entry.timer);
+            if (data.error) entry.reject(new Error(data.error));
+            else entry.resolve(data.result);
+          }
+        });
+
+        if (!isInHost) return;
+
+        document.getElementById('hostBackBtn').style.display = 'inline-flex';
+        document.getElementById('coCreateOpenBtn').style.display = 'inline-flex';
+        document.getElementById('hostHistoryBtn').style.display = 'inline-flex';
+        document.getElementById('hostEcoActions').style.display = 'flex';
+
+        window.parent.postMessage({ type: 'WORKSHOP_TASSEL_REQUEST_SYNC' }, '*');
+
+        document.getElementById('hostBackBtn').onclick = () => {
+          window.parent.postMessage({ type: 'WORKSHOP_TASSEL_CLOSE' }, '*');
+        };
+
+        document.getElementById('coCapsulePill').onclick = () => {
+          const card = document.getElementById('coCapsuleCard');
+          card.style.display = card.style.display === 'none' ? 'block' : 'none';
+        };
+        document.getElementById('coCardMinimizeBtn').onclick = () => {
+          document.getElementById('coCapsuleCard').style.display = 'none';
+        };
+
+        document.getElementById('coCreateOpenBtn').onclick = () => {
+          populateCharSelects();
+          document.getElementById('coCreateModal').classList.add('show');
+        };
+        document.getElementById('closeCoCreateModalBtn').onclick = () => {
+          document.getElementById('coCreateModal').classList.remove('show');
+        };
+
+        const pickSelectedChar = () => {
+          const sel = document.getElementById('coCharSelect');
+          const cid = sel ? sel.value : '';
+          const found = coState.characters.find(c => String(c.id) === String(cid)) || coState.characters[0];
+          coState.charId = found ? found.id : cid;
+          coState.charName = found ? found.name : '名士';
+          const fwd = document.getElementById('forwardCharSelect');
+          if (fwd && coState.charId) fwd.value = coState.charId;
+        };
+
+        document.getElementById('startModeABtn').onclick = () => {
+          pickSelectedChar();
+          coState.mode = 'modeA';
+          coState.stepNotes = [];
+          coState.finalComment = '';
+          document.getElementById('coCreateModal').classList.remove('show');
+          updateCoCapsuleUI({
+            pillText: `${coState.charName} · 等待鉴赏`,
+            speaker: coState.charName,
+            progress: '模式 A',
+            line: `你且放手编结这枚流苏佩饰，封存典藏笺后我再来细细品评。`,
+            expand: false,
+            actions: [{ label: '去封存并请 TA 鉴赏', primary: true, onClick: () => openSealModal() }]
+          });
+        };
+
+        const startRelay = (firstWho) => {
+          pickSelectedChar();
+          coState.mode = 'modeB';
+          coState.relayFirst = firstWho;
+          coState.relayStep = 0;
+          coState.relayHistory = [];
+          coState.stepNotes = [];
+          coState.finalComment = '';
+          coState.signatureSvg = '';
+          document.getElementById('coCreateModal').classList.remove('show');
+          if (firstWho === 'char') runModeBCharTurn();
+          else {
+            updateCoCapsuleUI({
+              pillText: `接力 · 你先手 (1/7)`,
+              speaker: coState.charName,
+              progress: '接力 1/7',
+              line: `先由你择定剑穗/弓穗/矛穗形制罢，挑好后点下方按钮，下一步换我来配色。`,
+              expand: true,
+              actions: [{ label: '我做好了，轮到 TA', primary: true, onClick: onModeBUserDone }]
+            });
+          }
+        };
+        document.getElementById('startModeBUserBtn').onclick = () => startRelay('user');
+        document.getElementById('startModeBCharBtn').onclick = () => startRelay('char');
+
+        document.getElementById('startModeCBtn').onclick = async () => {
+          pickSelectedChar();
+          const wish = (document.getElementById('coUserWishInput').value || '').trim();
+          document.getElementById('coCreateModal').classList.remove('show');
+          coState.mode = 'modeC';
+          coState.fullPlan = null;
+          coState.fullStepCursor = 0;
+          coState.stepNotes = [];
+          coState.finalComment = '';
+          coState.signatureSvg = '';
+          updateCoCapsuleUI({
+            pillText: `${coState.charName} 构思中...`,
+            speaker: coState.charName,
+            progress: '构思中',
+            line: `${coState.charName} 正在为你挑选丝线、结艺与玉珠花灯，请稍候片刻...`,
+            expand: true,
+            actions: []
+          });
+          try {
+            const plan = await postRpc('WORKSHOP_TASSEL_FULL_MAKE_REQUEST', {
+              charId: coState.charId,
+              userWish: wish
+            }, 'WORKSHOP_TASSEL_FULL_MAKE_RESPONSE');
+            coState.fullPlan = plan;
+            await advanceModeCStep(false);
+          } catch (err) {
+            updateCoCapsuleUI({
+              pillText: '构思失败，点此重试',
+              line: '名士构思失败：' + (err && err.message || err),
+              expand: true,
+              actions: [{ label: '重新打开共创', primary: true, onClick: () => document.getElementById('coCreateModal').classList.add('show') }]
+            });
+          }
+        };
+
+        document.getElementById('finishTabCard').onclick = () => {
+          document.getElementById('finishTabCard').style.background = '#FFFDF9';
+          document.getElementById('finishTabCard').style.color = '#D45B66';
+          document.getElementById('finishTabNotes').style.background = 'transparent';
+          document.getElementById('finishTabNotes').style.color = '#6B574C';
+          document.getElementById('finishTabCardPane').style.display = 'flex';
+          document.getElementById('finishTabNotesPane').style.display = 'none';
+        };
+        document.getElementById('finishTabNotes').onclick = () => {
+          document.getElementById('finishTabNotes').style.background = '#FFFDF9';
+          document.getElementById('finishTabNotes').style.color = '#D45B66';
+          document.getElementById('finishTabCard').style.background = 'transparent';
+          document.getElementById('finishTabCard').style.color = '#6B574C';
+          document.getElementById('finishTabCardPane').style.display = 'none';
+          document.getElementById('finishTabNotesPane').style.display = 'flex';
+        };
+
+        document.getElementById('askCharTasteBtn').onclick = async () => {
+          const btn = document.getElementById('askCharTasteBtn');
+          const sel = document.getElementById('forwardCharSelect');
+          const cid = coState.charId || (sel && sel.value) || '';
+          btn.disabled = true;
+          btn.textContent = '名士鉴赏中...';
+          try {
+            const res = await postRpc('WORKSHOP_TASSEL_TASTE_REQUEST', {
+              charId: cid,
+              summaryText: buildTasselSummaryText(),
+              imageDataUrl: getStageSnapshotDataUrl()
+            }, 'WORKSHOP_TASSEL_TASTE_RESPONSE');
+            coState.charName = res.charName || coState.charName || '名士';
+            coState.finalComment = res.comment || '';
+            renderFinishNotesTab();
+            showEcoToast(`${coState.charName} 已题写鉴赏评语`);
+          } catch (err) {
+            showEcoToast('鉴赏失败：' + (err && err.message || err), true);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '请名士鉴赏';
+          }
+        };
+
+        document.getElementById('coFeedbackSendBtn').onclick = async () => {
+          const inp = document.getElementById('coFeedbackInput');
+          const box = document.getElementById('coFeedbackReplyBox');
+          const fb = (inp.value || '').trim();
+          if (!fb) return;
+          const btn = document.getElementById('coFeedbackSendBtn');
+          btn.disabled = true;
+          btn.textContent = '回应中...';
+          try {
+            const res = await postRpc('WORKSHOP_TASSEL_FEEDBACK_REQUEST', {
+              charId: coState.charId,
+              title: state.card.title,
+              feedback: fb
+            }, 'WORKSHOP_TASSEL_FEEDBACK_RESPONSE');
+            box.style.display = 'block';
+            box.textContent = `${res.charName || coState.charName}：「${res.reply || ''}」`;
+            inp.value = '';
+          } catch (err) {
+            box.style.display = 'block';
+            box.textContent = '回应失败：' + (err && err.message || err);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '发送感想';
+          }
+        };
+
+        document.getElementById('saveBackpackBtn').onclick = async () => {
+          const posterUrl = (document.getElementById('posterImage') && document.getElementById('posterImage').src) || '';
+          const res = await postRpc('WORKSHOP_TASSEL_SAVE_BACKPACK', {
+            title: state.card.title,
+            summaryText: buildTasselSummaryText(),
+            charName: coState.charName || '亲手造物',
+            posterDataUrl: posterUrl
+          }, 'WORKSHOP_TASSEL_ACTION_RESULT').catch(e => ({ ok: false, message: e.message }));
+          showEcoToast(res.message || (res.ok ? '已收入行囊' : '存入失败'), !res.ok);
+        };
+
+        document.getElementById('forwardChatBtn').onclick = async () => {
+          const sel = document.getElementById('forwardCharSelect');
+          const targetId = sel ? sel.value : '';
+          const targetOpt = sel && sel.options[sel.selectedIndex];
+          const posterUrl = (document.getElementById('posterImage') && document.getElementById('posterImage').src) || '';
+          const res = await postRpc('WORKSHOP_TASSEL_SEND_CHAT', {
+            charId: targetId,
+            charName: targetOpt ? targetOpt.textContent : '',
+            title: state.card.title,
+            note: state.card.description ? state.card.description.slice(0, 24) : '',
+            posterDataUrl: posterUrl
+          }, 'WORKSHOP_TASSEL_ACTION_RESULT').catch(e => ({ ok: false, message: e.message }));
+          showEcoToast(res.message || (res.ok ? '已发给传讯好友' : '转发失败'), !res.ok);
+        };
+
+        async function renderHostHistoryList() {
+          const listEl = document.getElementById('hostHistoryList');
+          listEl.innerHTML = '<div style="text-align:center;padding:18px;font-size:12px;color:#8C776B;">正在翻阅往期流苏阁...</div>';
+          const res = await postRpc('WORKSHOP_TASSEL_LIST_HISTORY', {}, 'WORKSHOP_TASSEL_ACTION_RESULT').catch(() => ({ ok: false, list: [] }));
+          const items = (res && res.list) || [];
+          if (items.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center;padding:24px;font-size:12px;color:#8C776B;">往期共创流苏阁尚空，完成共创后将自动珍藏于此。</div>';
+            return;
+          }
+          listEl.innerHTML = '';
+          items.forEach(item => {
+            const card = document.createElement('div');
+            card.style.cssText = 'display:flex;gap:10px;padding:9px;border-radius:11px;background:#FFFDF9;border:1px solid #E5DDD5;align-items:center;';
+            card.innerHTML =
+              '<img src="' + (item.image || '') + '" style="width:54px;height:66px;object-fit:cover;border-radius:7px;border:1px solid #E5DDD5;flex-shrink:0;">' +
+              '<div style="flex:1;min-width:0;">' +
+              '<div style="font-size:12.5px;font-weight:800;color:#2C2623;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (item.name || '云汉流苏佩') + '</div>' +
+              '<div style="font-size:10.5px;color:#8E5C21;margin-top:2px;">' + (item.charName ? ('共创名士：' + item.charName) : '自由造物') + '</div>' +
+              (item.comment ? '<div style="font-size:10.5px;color:#6B574C;margin-top:3px;line-height:1.4;">「' + item.comment.slice(0, 60) + '」</div>' : '') +
+              '</div>';
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.textContent = '删除';
+            delBtn.style.cssText = 'padding:4px 8px;border-radius:8px;border:1px solid #E5C5C5;background:#FFF5F5;color:#B84242;font-size:10.5px;cursor:pointer;font-family:inherit;flex-shrink:0;';
+            delBtn.onclick = async () => {
+              await postRpc('WORKSHOP_TASSEL_DELETE_HISTORY', { id: item.id }, 'WORKSHOP_TASSEL_ACTION_RESULT').catch(() => { });
+              renderHostHistoryList();
+            };
+            card.appendChild(delBtn);
+            listEl.appendChild(card);
+          });
+        }
+
+        document.getElementById('hostHistoryBtn').onclick = () => {
+          document.getElementById('hostHistoryModal').classList.add('show');
+          renderHostHistoryList();
+        };
+        document.getElementById('closeHostHistoryModalBtn').onclick = () => {
+          document.getElementById('hostHistoryModal').classList.remove('show');
+        };
+      }
+
+      bindHostCoCreateBridge();
+      initApp();
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,3768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>云章锦鞘 · 汉风刀鞘/剑鞘装饰工坊</title>
+<style>
+  :root {
+    --bg-ink: #1A1D24;
+    --paper-warm: #FAF5EC;
+    --paper-card: #FFFDF9;
+    --lacquer-dark: #28211E;
+    --lacquer-mid: #63534B;
+    --lacquer-light: #9A8A80;
+    --cinnabar: #C44741;
+    --cinnabar-soft: #FCECEB;
+    --gold: #C89B4B;
+    --gold-soft: #F9F1E1;
+    --celadon: #538D84;
+    --celadon-soft: #E7F3F0;
+    --border-warm: #E3D7C5;
+    --border-gold: rgba(200, 155, 75, 0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+    background: radial-gradient(circle at 50% 20%, #2C3340 0%, #14171D 100%);
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", -apple-system, BlinkMacSystemFont, "PingFang SC", serif;
+    color: var(--lacquer-dark);
+  }
+  #app {
+    display: flex; flex-direction: column; width: 100%; max-width: 520px; height: 100%;
+    margin: 0 auto; position: relative; background: #1E222B;
+    box-shadow: 0 0 54px rgba(0, 0, 0, 0.5);
+  }
+
+  /* A. 顶部 Header */
+  .top-header {
+    flex-shrink: 0; padding: 7px 11px 6px;
+    background: linear-gradient(180deg, rgba(252, 248, 240, 0.98) 0%, rgba(245, 238, 225, 0.96) 100%);
+    border-bottom: 1px solid var(--border-warm);
+    box-shadow: 0 2px 12px rgba(24, 18, 14, 0.12); z-index: 20;
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 6px; }
+  .brand-title { font-size: 14.5px; font-weight: 800; color: var(--lacquer-dark); letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .brand-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+  .icon-btn {
+    width: 27px; height: 27px; border-radius: 50%; border: 1px solid var(--border-warm);
+    background: var(--paper-card); color: var(--lacquer-mid);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-family: inherit; transition: all 0.16s; font-size: 12px;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
+  .icon-btn.text-pill { width: auto; padding: 0 9px; border-radius: 14px; font-size: 11px; font-weight: 700; }
+
+  .sub-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+  .type-tabs { display: flex; gap: 4px; background: rgba(227, 215, 197, 0.5); padding: 2px; border-radius: 11px; }
+  .type-tab-btn {
+    padding: 3px 10px; border-radius: 9px; border: none; background: transparent;
+    color: var(--lacquer-mid); font-size: 11px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.16s; white-space: nowrap;
+  }
+  .type-tab-btn.active { background: var(--paper-card); color: var(--cinnabar); box-shadow: 0 2px 5px rgba(40, 33, 30, 0.1); }
+  .history-tools { display: flex; gap: 4px; align-items: center; }
+  .mini-btn {
+    padding: 2px 8px; border-radius: 9px; border: 1px solid var(--border-warm);
+    background: var(--paper-card); color: var(--lacquer-mid); font-size: 10.5px;
+    font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .mini-btn:disabled { opacity: 0.36; pointer-events: none; }
+  .mini-btn:active { transform: scale(0.94); }
+
+  /* B. 9步横向导航 Stepper */
+  .stepper {
+    display: flex; gap: 2px; background: rgba(255, 253, 249, 0.92);
+    border: 1px solid var(--border-warm); border-radius: 12px; padding: 2px;
+    font-size: 10px; font-weight: 700; color: var(--lacquer-light);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .stepper::-webkit-scrollbar { display: none; }
+  .step-item {
+    flex: 1 0 auto; min-width: 44px; text-align: center; cursor: pointer; padding: 3px 4px;
+    border-radius: 8px; transition: all 0.18s; white-space: nowrap;
+  }
+  .step-item.active {
+    color: #FFF; background: linear-gradient(135deg, #C44741 0%, #9E332E 100%);
+    box-shadow: 0 2px 6px rgba(196, 71, 65, 0.28);
+  }
+  .step-item.done { color: var(--celadon); background: var(--celadon-soft); }
+
+  /* C. 中央 Stage 画布区 */
+  .stage-wrap {
+    flex: 1 1 0; min-height: 0; position: relative;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  #scabbardCanvas {
+    width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+    display: block; touch-action: none;
+  }
+
+  .save-pill {
+    position: absolute; top: 9px; left: 9px; z-index: 12;
+    padding: 3px 9px; border-radius: 12px;
+    background: rgba(26, 29, 36, 0.58); backdrop-filter: blur(5px);
+    border: 1px solid rgba(200, 155, 75, 0.35); color: #F4ECE0;
+    font-size: 10px; font-weight: 700; pointer-events: none;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .save-dot { width: 6px; height: 6px; border-radius: 50%; background: #75D4B4; }
+
+  .stage-top-tools {
+    position: absolute; top: 9px; right: 9px; z-index: 12;
+    display: flex; gap: 5px; align-items: center;
+  }
+  .float-pill {
+    padding: 4px 9px; border-radius: 13px;
+    background: rgba(26, 29, 36, 0.62); backdrop-filter: blur(5px);
+    border: 1px solid rgba(200, 155, 75, 0.42); color: #FAF2E1;
+    font-size: 10.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .float-pill.light {
+    background: rgba(255, 252, 246, 0.85); color: var(--lacquer-dark);
+    border-color: rgba(175, 145, 105, 0.45);
+  }
+
+  .stage-hud {
+    position: absolute; left: 9px; bottom: 9px; z-index: 12;
+    background: rgba(26, 29, 36, 0.66); backdrop-filter: blur(5px);
+    border: 1px solid rgba(200, 155, 75, 0.35); border-radius: 11px;
+    padding: 5px 8px; color: #F7EFE0; font-size: 10px;
+    display: flex; flex-direction: column; gap: 2px; min-width: 110px; pointer-events: none;
+  }
+  .stage-hud.light {
+    background: rgba(255, 252, 245, 0.86); color: var(--lacquer-dark);
+    border-color: rgba(175, 145, 105, 0.42);
+  }
+  .hud-line { display: flex; justify-content: space-between; gap: 6px; }
+  .hud-k { opacity: 0.76; font-weight: 700; }
+  .hud-v { font-weight: 800; color: #E8C27A; }
+  .stage-hud.light .hud-v { color: var(--cinnabar); }
+
+  .stage-hint {
+    position: absolute; right: 9px; bottom: 9px; z-index: 12;
+    padding: 4px 9px; border-radius: 11px;
+    background: rgba(26, 29, 36, 0.66); backdrop-filter: blur(5px);
+    border: 1px solid rgba(200, 155, 75, 0.32); color: #F7EFE0;
+    font-size: 10px; font-weight: 700; pointer-events: none;
+    max-width: 57%; text-align: right; line-height: 1.35;
+  }
+  .stage-hint.light {
+    background: rgba(255, 252, 245, 0.88); color: var(--lacquer-dark);
+    border-color: rgba(175, 145, 105, 0.42);
+  }
+
+  /* D. 底部 Dock */
+  .bottom-dock {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #FDFBF5 0%, #F3EAD9 100%);
+    border-top: 1.5px solid var(--border-gold);
+    border-radius: 20px 20px 0 0;
+    padding: 8px 11px calc(8px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.25);
+    z-index: 20; display: flex; flex-direction: column; gap: 6px;
+  }
+  .dock-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .dock-title { font-size: 12px; font-weight: 800; color: var(--lacquer-dark); }
+  .dock-tabs { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .sub-tab {
+    padding: 3px 8px; border-radius: 11px; border: 1px solid var(--border-warm);
+    background: #FFFDF9; color: var(--lacquer-mid); font-size: 10.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap;
+  }
+  .sub-tab.active { background: var(--cinnabar); color: #FFF; border-color: var(--cinnabar); }
+
+  .options-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; align-items: stretch; }
+  .options-scroll::-webkit-scrollbar { display: none; }
+  .thumb-card {
+    flex: 0 0 auto; min-width: 72px; padding: 5px 7px; border-radius: 13px;
+    background: var(--paper-card); border: 1.5px solid var(--border-warm);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .thumb-card:active { transform: scale(0.95); }
+  .thumb-card.active {
+    border-color: var(--cinnabar); background: var(--cinnabar-soft);
+    box-shadow: 0 3px 9px rgba(196, 71, 65, 0.15);
+  }
+  .thumb-label { font-size: 11px; font-weight: 800; color: var(--lacquer-dark); white-space: nowrap; }
+  .thumb-sub { font-size: 9.5px; color: var(--lacquer-light); white-space: nowrap; }
+
+  .color-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: 100%; }
+  .color-pill {
+    display: flex; align-items: center; gap: 4px; padding: 5px 5px; border-radius: 11px;
+    background: var(--paper-card); border: 1.5px solid var(--border-warm); cursor: pointer;
+  }
+  .color-pill.active { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+  .color-dot {
+    width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(40, 33, 30, 0.2); box-shadow: inset 0 2px 3px rgba(255,255,255,0.45);
+  }
+  .color-name { font-size: 10px; font-weight: 800; color: var(--lacquer-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .sliders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px 10px; width: 100%; }
+  .slider-item { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: var(--lacquer-mid); }
+  .slider-item span.lbl { width: 48px; flex-shrink: 0; white-space: nowrap; }
+  .slider-item input[type="range"] { flex: 1; accent-color: var(--cinnabar); height: 5px; cursor: pointer; }
+  .slider-item span.val { width: 30px; text-align: right; font-size: 9.5px; color: var(--lacquer-light); }
+
+  .inline-input-row { display: flex; gap: 6px; align-items: center; width: 100%; }
+  .inline-input {
+    flex: 1; padding: 5px 8px; border-radius: 10px; border: 1px solid var(--border-warm);
+    background: #FFFDF9; font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--lacquer-dark);
+  }
+
+  .dock-action-row { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+  .small-pill-btn {
+    padding: 5px 10px; border-radius: 13px; border: 1.2px solid var(--border-warm);
+    background: var(--paper-card); color: var(--lacquer-mid);
+    font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .primary-next-btn {
+    margin-left: auto; padding: 6px 14px; border-radius: 15px;
+    border: 1.5px solid #9E332E;
+    background: linear-gradient(135deg, #D1524B 0%, #A83731 100%);
+    color: #FFF9F5; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    box-shadow: 0 3px 9px rgba(168, 55, 49, 0.25);
+  }
+
+  /* 弹窗 */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(16, 19, 24, 0.65); backdrop-filter: blur(5px);
+    z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-overlay.show { display: flex; }
+  .card-modal {
+    width: 100%; max-width: 410px; background: var(--paper-warm); border-radius: 20px;
+    border: 1.5px solid var(--border-gold); padding: 14px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.38);
+    display: flex; flex-direction: column; gap: 8px; max-height: 92dvh; overflow-y: auto; align-items: center;
+  }
+  .card-input {
+    width: 100%; border: 1px solid var(--border-warm); background: #FFFDF9;
+    border-radius: 10px; padding: 7px 10px; font-size: 12.5px; color: var(--lacquer-dark);
+    font-family: inherit; outline: none;
+  }
+  .poster-img {
+    width: 100%; max-width: 300px; border-radius: 12px;
+    border: 1.5px solid var(--border-gold); box-shadow: 0 10px 26px rgba(24, 18, 14, 0.18);
+  }
+  .btn-cinnabar-large {
+    width: 100%; padding: 9px; border-radius: 13px; border: 1.5px solid #9E332E;
+    background: linear-gradient(135deg, #D1524B 0%, #A83731 100%);
+    color: #FFF9F5; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .btn-outline-large {
+    width: 100%; padding: 8px; border-radius: 13px; border: 1.2px solid var(--border-warm);
+    background: #FFFDF9; color: var(--lacquer-dark); font-size: 11.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .history-list { width: 100%; display: flex; flex-direction: column; gap: 8px; max-height: 58dvh; overflow-y: auto; }
+  .history-card {
+    display: flex; gap: 9px; align-items: center; background: #FFFDF9;
+    border: 1.2px solid var(--border-warm); border-radius: 12px; padding: 8px;
+  }
+  .history-thumb { width: 52px; height: 70px; object-fit: cover; border-radius: 7px; border: 1px solid var(--border-warm); flex-shrink: 0; background: #F3ECE0; }
+  .history-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .history-title { font-size: 12px; font-weight: 800; color: var(--lacquer-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-desc { font-size: 10px; color: var(--lacquer-mid); line-height: 1.35; }
+  .history-time { font-size: 9px; color: var(--lacquer-light); }
+
+  @media (max-width: 400px) {
+    .color-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* ===== 东汉工坊 · 宿主共创桥接样式 (Zero Emoji) ===== */
+  .host-only { display: none !important; }
+  body.in-workshop-host .host-only { display: inline-flex !important; }
+  .host-back-btn {
+    border: 1px solid rgba(196, 71, 65, 0.35);
+    background: rgba(255, 253, 249, 0.92);
+    color: var(--cinnabar);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    align-items: center;
+    gap: 3px;
+    font-family: inherit;
+  }
+  .co-pill-accent {
+    background: linear-gradient(135deg, #D1524B 0%, #A83731 100%) !important;
+    color: #FFFDF9 !important;
+    border-color: #9E332E !important;
+  }
+  .co-capsule-root {
+    position: absolute;
+    left: 10px;
+    bottom: 108px;
+    z-index: 22;
+    max-width: min(260px, calc(100% - 20px));
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .co-capsule-root.active { display: flex; }
+  .co-capsule-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(40, 33, 30, 0.88);
+    color: #F9F4EA;
+    border: 1px solid rgba(200, 155, 75, 0.65);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(24, 18, 14, 0.24);
+    align-self: flex-start;
+  }
+  .co-capsule-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #E6C27A;
+    flex-shrink: 0;
+  }
+  .co-capsule-card {
+    background: rgba(255, 253, 249, 0.96);
+    border: 1.2px solid var(--border-gold);
+    border-radius: 14px;
+    padding: 9px 10px;
+    box-shadow: 0 8px 22px rgba(24, 18, 14, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .co-capsule-root.collapsed .co-capsule-card { display: none; }
+  .co-capsule-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .co-capsule-char {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .co-capsule-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border-gold);
+    background: #EFE7DA;
+    flex-shrink: 0;
+  }
+  .co-capsule-name {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--lacquer-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .co-capsule-line {
+    font-size: 11px;
+    line-height: 1.5;
+    color: #463A34;
+    background: #F9F4EA;
+    border-radius: 9px;
+    padding: 6px 8px;
+    border: 1px solid rgba(200, 155, 75, 0.28);
+    max-height: 92px;
+    overflow-y: auto;
+  }
+  .co-capsule-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .co-cap-btn {
+    flex: 1;
+    min-width: 82px;
+    padding: 5px 8px;
+    border-radius: 9px;
+    border: 1px solid var(--border-warm);
+    background: #FFFDF9;
+    color: var(--lacquer-dark);
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .co-cap-btn.primary {
+    background: linear-gradient(135deg, #D1524B 0%, #A83731 100%);
+    color: #FFFDF9;
+    border-color: #9E332E;
+  }
+  .co-cap-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .co-tabs {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+    background: #F3ECE0;
+    padding: 3px;
+    border-radius: 11px;
+  }
+  .co-tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--lacquer-mid);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .co-tab-btn.active {
+    background: #FFFDF9;
+    color: var(--cinnabar);
+    box-shadow: 0 2px 6px rgba(40, 33, 30, 0.08);
+  }
+  .co-panel-box {
+    width: 100%;
+    background: #F9F4EA;
+    border: 1px solid var(--border-warm);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .co-comment-text {
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--lacquer-dark);
+    white-space: pre-wrap;
+    min-height: 54px;
+  }
+  .co-sig-box {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #FFFDF9;
+    border: 1px dashed rgba(200, 155, 75, 0.6);
+    border-radius: 9px;
+    padding: 6px;
+  }
+  .co-sig-box.show { display: flex; }
+  .co-sig-box svg { max-width: 100%; height: 48px; }
+  .co-mode-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .co-mode-card {
+    text-align: left;
+    border: 1.2px solid var(--border-warm);
+    background: #FFFDF9;
+    border-radius: 12px;
+    padding: 9px 11px;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .co-mode-card.active {
+    border-color: var(--cinnabar);
+    background: #FFF5F3;
+    box-shadow: 0 0 0 1px rgba(196, 71, 65, 0.18);
+  }
+  .co-mode-title { font-size: 12.5px; font-weight: 800; color: var(--lacquer-dark); }
+  .co-mode-desc { font-size: 10.5px; color: var(--lacquer-mid); line-height: 1.4; }
+  .co-char-scroll {
+    width: 100%;
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 0 4px;
+  }
+  .co-char-chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px 5px 6px;
+    border-radius: 999px;
+    border: 1.2px solid var(--border-warm);
+    background: #FFFDF9;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--lacquer-dark);
+  }
+  .co-char-chip.active {
+    border-color: var(--cinnabar);
+    background: #FFF3F1;
+    color: var(--cinnabar);
+  }
+  .co-char-chip img {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #EFE7DA;
+  }
+  .co-select {
+    flex: 1;
+    border: 1.2px solid var(--border-warm);
+    border-radius: 10px;
+    padding: 6px 8px;
+    background: #FFFDF9;
+    color: var(--lacquer-dark);
+    font-size: 11.5px;
+    font-family: inherit;
+  }
+  .co-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: rgba(40, 33, 30, 0.92);
+    color: #FFFDF9;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    max-width: 86vw;
+    text-align: center;
+  }
+  .co-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- A. 顶部 Header -->
+  <header class="top-header">
+    <div class="header-row">
+      <div class="brand-title">
+        <button type="button" class="host-back-btn host-only" id="hostBackBtn" title="返回东汉工坊">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          返回
+        </button>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M9 3H15L14 21H10L9 3Z" stroke="#28211E" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8 7H16M9.5 17H14.5" stroke="#C44741" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span id="headerTitleText">云章锦鞘 · 汉风剑鞘装饰坊</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn text-pill co-pill-accent host-only" id="coCreateOpenBtn">共创</button>
+        <button class="icon-btn text-pill host-only" id="hostHistoryBtn">往期</button>
+        <button class="icon-btn text-pill" id="openGalleryBtn">藏品阁</button>
+        <button class="icon-btn" id="toggleShimmerBtn" title="流光扫掠开关">✦</button>
+        <button class="icon-btn" id="soundToggleBtn" title="古琴音效开关">♫</button>
+        <button class="icon-btn" id="resetCraftBtn" title="重置当前作品">↺</button>
+      </div>
+    </div>
+
+    <div class="sub-bar">
+      <div class="type-tabs" id="scabbardTypeTabs">
+        <button type="button" class="type-tab-btn active" data-type="sword">剑鞘装饰 · 华章</button>
+        <button type="button" class="type-tab-btn" data-type="knife">刀鞘装饰 · 流云</button>
+      </div>
+      <div class="history-tools">
+        <button type="button" class="mini-btn" id="undoBtn" disabled title="撤销 (Ctrl+Z)">↶ 撤销</button>
+        <button type="button" class="mini-btn" id="redoBtn" disabled title="重做 (Ctrl+Y)">↷ 重做</button>
+      </div>
+    </div>
+
+    <!-- B. 9步横向导航 Stepper -->
+    <div class="stepper" id="stepperBar"></div>
+  </header>
+
+  <!-- C. 中央实时画布 Stage -->
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="scabbardCanvas" width="720" height="900"></canvas>
+
+    <div class="save-pill">
+      <span class="save-dot" id="saveDot"></span>
+      <span id="saveStatusText">IndexedDB 实时保存</span>
+    </div>
+
+    <div class="stage-top-tools">
+      <button type="button" class="float-pill" id="zoomToggleBtn">视角：全景</button>
+      <button type="button" class="float-pill" id="guideToggleBtn">辅助线：开</button>
+      <button type="button" class="float-pill" id="sceneCycleBtn">场景：宣纸白</button>
+    </div>
+
+    <div class="co-capsule-root" id="coCapsuleRoot">
+      <button type="button" class="co-capsule-pill" id="coCapsuleToggleBtn">
+        <span class="co-capsule-dot"></span>
+        <span id="coCapsulePillText">共创中 · 点击收起</span>
+      </button>
+      <div class="co-capsule-card" id="coCapsuleCard">
+        <div class="co-capsule-head">
+          <div class="co-capsule-char">
+            <img class="co-capsule-avatar" id="coCapsuleAvatar" alt="">
+            <span class="co-capsule-name" id="coCapsuleName">名士共创</span>
+          </div>
+          <button type="button" class="small-pill-btn" id="coCapsuleExitBtn" style="padding:2px 7px;font-size:10px;">结束</button>
+        </div>
+        <div class="co-capsule-line" id="coCapsuleLine">准备就绪，可与名士一同装点锦鞘。</div>
+        <div class="co-capsule-actions" id="coCapsuleActions"></div>
+      </div>
+    </div>
+
+    <div class="stage-hud" id="stageHud">
+      <div class="hud-line"><span class="hud-k">器型</span><span class="hud-v" id="hudTypeVal">剑鞘·玄黑鎏金</span></div>
+      <div class="hud-line"><span class="hud-k">材质</span><span class="hud-v" id="hudMatVal">大漆描金</span></div>
+      <div class="hud-line"><span class="hud-k">纹饰</span><span class="hud-v" id="hudPatVal">3 处纹样</span></div>
+      <div class="hud-line"><span class="hud-k">铭牌</span><span class="hud-v" id="hudPlaqueVal">「青云」</span></div>
+    </div>
+
+    <div class="stage-hint" id="stageHint">点击底部风格卡片实时预览，双击鞘身铭牌可改字</div>
+  </div>
+
+  <!-- D. 底部动态控制 Dock -->
+  <div class="bottom-dock" id="bottomDock"></div>
+</div>
+
+<!-- 弹窗 1：Step 09 完成作品与高清收藏卡预览导出（双 Tab 升级） -->
+<div class="modal-overlay" id="finishModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--lacquer-dark);">云章礼成 · 装饰鞘典藏卡</h3>
+      <button class="icon-btn" id="closeFinishModalBtn">×</button>
+    </div>
+
+    <div class="co-tabs host-only" id="finishModalTabs">
+      <button type="button" class="co-tab-btn active" data-tab="card">装饰鞘典藏卡</button>
+      <button type="button" class="co-tab-btn" data-tab="heart">TA 的制鞘心意</button>
+    </div>
+
+    <div id="finishTabCard" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <div class="inline-input-row">
+        <input type="text" class="card-input" id="finishNameInput" maxlength="14" placeholder="为作品题名" value="玄夜鎏金牡丹鞘">
+        <button type="button" class="small-pill-btn" id="refreshCardBtn" style="border-color:var(--cinnabar);color:var(--cinnabar);">更新题名</button>
+      </div>
+      <img id="posterImage" class="poster-img" alt="装饰鞘成品典藏卡">
+      <div style="font-size:11px;color:var(--lacquer-mid);text-align:center;line-height:1.45;" id="finishSummaryText"></div>
+      <div style="display:flex;gap:7px;width:100%;" class="host-only">
+        <button type="button" class="btn-cinnabar-large" id="saveBackpackBtn" style="flex:1;">存入行囊</button>
+        <button type="button" class="btn-outline-large" id="askCharTasteBtn" style="flex:1;border-color:var(--cinnabar);color:var(--cinnabar);">请 TA 鉴赏</button>
+      </div>
+      <div style="display:flex;gap:6px;width:100%;align-items:center;" class="host-only">
+        <select class="co-select" id="forwardCharSelect"></select>
+        <button type="button" class="small-pill-btn" id="forwardChatBtn" style="border-color:var(--cinnabar);color:var(--cinnabar);padding:6px 10px;">发给 TA</button>
+      </div>
+      <button type="button" class="btn-cinnabar-large" id="downloadPngBtn">导出高清 PNG 典藏图 ↓</button>
+      <div style="display:flex;gap:7px;width:100%;">
+        <button type="button" class="btn-outline-large" id="backToEditBtn" style="flex:1;">返回继续编辑</button>
+        <button type="button" class="btn-outline-large" id="viewCollectionBtn" style="flex:1;">查看作品收藏</button>
+      </div>
+    </div>
+
+    <div id="finishTabHeart" style="width:100%;display:none;flex-direction:column;gap:8px;">
+      <div class="co-panel-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;font-weight:800;color:var(--lacquer-dark);" id="coHeartCharLabel">名士鉴赏与寄语</span>
+          <button type="button" class="small-pill-btn" id="coHeartRefreshBtn">重新鉴赏</button>
+        </div>
+        <div class="co-comment-text" id="coHeartCommentText">尚未邀请名士鉴赏，点击上方「请 TA 鉴赏」或下方按钮聆听 TA 的心意。</div>
+        <div class="co-sig-box" id="coSigPreviewBox"></div>
+      </div>
+      <div class="co-panel-box" id="coFeedbackBox">
+        <div style="font-size:11px;font-weight:800;color:var(--lacquer-mid);">写一句回赠心声给 TA：</div>
+        <div class="inline-input-row">
+          <input type="text" class="card-input" id="coFeedbackInput" maxlength="80" placeholder="例如：这抹鎏金牡丹正合我心意">
+          <button type="button" class="small-pill-btn" id="coFeedbackSendBtn" style="border-color:var(--cinnabar);color:var(--cinnabar);">诉予 TA</button>
+        </div>
+        <div class="co-comment-text" id="coFeedbackReplyText" style="min-height:0;font-size:11.5px;color:#5A443A;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 2：IndexedDB 作品收藏阁 -->
+<div class="modal-overlay" id="galleryModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--lacquer-dark);">云章博古阁 · 本地收藏作品</h3>
+      <button class="icon-btn" id="closeGalleryModalBtn">×</button>
+    </div>
+    <div class="history-list" id="galleryList"></div>
+  </div>
+</div>
+
+<!-- 弹窗 3：东汉工坊 · 名士共创控制台 -->
+<div class="modal-overlay" id="coCreateModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--lacquer-dark);">云章锦鞘 · 名士共创</h3>
+      <button class="icon-btn" id="closeCoCreateModalBtn">×</button>
+    </div>
+    <div style="width:100%;font-size:11px;font-weight:800;color:var(--lacquer-mid);">一、择定共创名士</div>
+    <div class="co-char-scroll" id="coCharList"></div>
+
+    <div style="width:100%;font-size:11px;font-weight:800;color:var(--lacquer-mid);">二、选择共创玩法</div>
+    <div class="co-mode-grid" id="coModeGrid">
+      <button type="button" class="co-mode-card active" data-mode="A">
+        <span class="co-mode-title">模式 A · 我做 · TA 鉴赏</span>
+        <span class="co-mode-desc">你亲手装点整具刀鞘/剑鞘，成鞘后请 TA 逐层细品并题写评语。</span>
+      </button>
+      <button type="button" class="co-mode-card" data-mode="B_USER">
+        <span class="co-mode-title">模式 B · 你一步我一步（你先手）</span>
+        <span class="co-mode-desc">8 个工序轮流接力，你每改完一步，点击「请 TA 接下一步」由 TA 续作。</span>
+      </button>
+      <button type="button" class="co-mode-card" data-mode="B_CHAR">
+        <span class="co-mode-title">模式 B · 你一步我一步（TA 先手）</span>
+        <span class="co-mode-desc">由 TA 先择定剑鞘/刀鞘器型与风格，再与你交替完成余下七道工序。</span>
+      </button>
+      <button type="button" class="co-mode-card" data-mode="C">
+        <span class="co-mode-title">模式 C · TA 做 · 我鉴赏</span>
+        <span class="co-mode-desc">TA 为你构思整具专属锦鞘，由你手动点击「看下一步」逐道赏玩，绝不自动跳过。</span>
+      </button>
+    </div>
+
+    <div id="coWishRow" style="width:100%;display:none;flex-direction:column;gap:4px;">
+      <div style="font-size:11px;font-weight:800;color:var(--lacquer-mid);">给 TA 留一句心愿（可选）：</div>
+      <input type="text" class="card-input" id="coUserWishInput" maxlength="60" placeholder="例如：想要玄黑鎏金、偏冷峻些的剑鞘">
+    </div>
+
+    <button type="button" class="btn-cinnabar-large" id="coStartBtn">启程共创</button>
+  </div>
+</div>
+
+<!-- 弹窗 4：东汉工坊 · 独立往期锦鞘记录 -->
+<div class="modal-overlay" id="hostHistoryModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--lacquer-dark);">往期锦鞘典藏</h3>
+      <button class="icon-btn" id="closeHostHistoryModalBtn">×</button>
+    </div>
+    <div class="history-list" id="hostHistoryList"></div>
+  </div>
+</div>
+
+<div class="co-toast" id="coToast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+   * 5. Craft Configuration & Sound (全局配置、9个标准步骤、预设风格、古琴音效)
+   * ============================================================================ */
+  const LOGIC_W = 720;
+  const LOGIC_H = 900;
+  const CX = 360;
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function hexToRgb(hex) {
+    const clean = String(hex || '#272727').replace('#', '');
+    const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean.padEnd(6, '0');
+    return [
+      parseInt(full.slice(0, 2), 16) || 0,
+      parseInt(full.slice(2, 4), 16) || 0,
+      parseInt(full.slice(4, 6), 16) || 0
+    ];
+  }
+
+  function shadeHex(hex, ratio) {
+    const [r, g, b] = hexToRgb(hex);
+    const f = 1 + ratio;
+    return `rgb(${clamp(Math.round(r * f), 0, 255)},${clamp(Math.round(g * f), 0, 255)},${clamp(Math.round(b * f), 0, 255)})`;
+  }
+
+  class SoundFX {
+    constructor() { this.ctx = null; this.enabled = true; }
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+    chime(freq = 1320, dur = 0.18, vol = 0.06) {
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.96, now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + dur + 0.02);
+    }
+    chord() {
+      if (!this.enabled) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.chime(f, 0.22, 0.05), i * 75));
+    }
+  }
+  const sfx = new SoundFX();
+
+  const STEPS_CONFIG = [
+    { index: 0, id: 'type',      name: '择型', title: 'Step 01 · 选择作品类型与预设风格' },
+    { index: 1, id: 'color',     name: '配色', title: 'Step 02 · 选择主色、辅助色与点缀色' },
+    { index: 2, id: 'material',  name: '材质', title: 'Step 03 · 选择鞘面视觉纹理材质' },
+    { index: 3, id: 'border',    name: '边框', title: 'Step 04 · 设计鞘体边缘装饰纹框' },
+    { index: 4, id: 'pattern',   name: '纹样', title: 'Step 05 · 添加上/中/下主体华丽纹样' },
+    { index: 5, id: 'nameplate', name: '铭牌', title: 'Step 06 · 镌刻装饰铭牌与题字' },
+    { index: 6, id: 'ornament',  name: '挂件', title: 'Step 07 · 缀饰蝴蝶结、珠链与流苏挂件' },
+    { index: 7, id: 'polish',    name: '修饰', title: 'Step 08 · 整体光影修饰与展示场景' },
+    { index: 8, id: 'finish',    name: '成品', title: 'Step 09 · 完成作品、收藏与高清导出' }
+  ];
+
+  // 结合方案要求的5大风格 + 参考图1/图2的华丽预设风格
+  const STYLE_PRESETS = [
+    {
+      id: 'black_peony', name: '玄黑鎏金', sub: '图2国风黑金牡丹',
+      type: 'sword', material: 'lacquer',
+      colors: { primary: '#222126', secondary: '#C89B4B', accent: '#C44741' },
+      border: { type: 'cloud-frame', color: '#C89B4B', width: 3 },
+      patterns: [
+        { id: 'p_top', type: 'tassel_seal', zone: 'upper', color: '#C44741', scale: 1.0, opacity: 0.95 },
+        { id: 'p_mid', type: 'maple', zone: 'middle', color: '#C44741', scale: 1.05, opacity: 0.9 },
+        { id: 'p_bot', type: 'peony_scroll', zone: 'lower', color: '#E6C27A', scale: 1.15, opacity: 0.96 }
+      ],
+      nameplate: { enabled: true, style: 'cloud', text: '玄霜', color: '#2B2420', textColor: '#E8C57B' },
+      ornaments: [
+        { id: 'o1', type: 'pearl_ring_tassel', color: '#E6C27A', x: 0.34, y: 0.25 }
+      ]
+    },
+    {
+      id: 'sakura_dream', name: '粉樱甜梦', sub: '图1左一粉樱蝴蝶',
+      type: 'knife', material: 'silk',
+      colors: { primary: '#F5C3CE', secondary: '#E3839B', accent: '#FFF6F8' },
+      border: { type: 'lace-band', color: '#FFF6F8', width: 3 },
+      patterns: [
+        { id: 'p1', type: 'sakura', zone: 'upper', color: '#FFF0F3', scale: 1.05, opacity: 0.95 },
+        { id: 'p2', type: 'sakura', zone: 'lower', color: '#FFE8EE', scale: 1.15, opacity: 0.95 }
+      ],
+      nameplate: { enabled: true, style: 'rounded', text: '春樱', color: '#FFF5F7', textColor: '#C85A74' },
+      ornaments: [
+        { id: 'o1', type: 'top_ribbon_bow', color: '#F29CB0', x: 0.49, y: 0.14 },
+        { id: 'o2', type: 'heart_cloud_chain', color: '#F29CB0', x: 0.38, y: 0.28 }
+      ]
+    },
+    {
+      id: 'mint_hydrangea', name: '碧波紫阳', sub: '图1左二绣球彩蝶',
+      type: 'knife', material: 'jade',
+      colors: { primary: '#7EC8BE', secondary: '#7698D6', accent: '#E8F7F4' },
+      border: { type: 'double-line', color: '#E8F7F4', width: 2.5 },
+      patterns: [
+        { id: 'p1', type: 'hydrangea', zone: 'upper', color: '#82A6E8', scale: 1.1, opacity: 0.95 },
+        { id: 'p2', type: 'hydrangea', zone: 'middle', color: '#958BE3', scale: 1.05, opacity: 0.92 },
+        { id: 'p3', type: 'floral_vine', zone: 'lower', color: '#4B825E', scale: 1.0, opacity: 0.88 }
+      ],
+      nameplate: { enabled: false, style: 'jade', text: '听雨', color: '#E8F7F4', textColor: '#366E66' },
+      ornaments: [
+        { id: 'o1', type: 'top_ribbon_bow', color: '#A8D4E6', x: 0.49, y: 0.14 },
+        { id: 'o2', type: 'butterfly_pearl_chain', color: '#9B8AE6', x: 0.39, y: 0.30 }
+      ]
+    },
+    {
+      id: 'crimson_crane', name: '锦绣丹枫', sub: '图1右二红枫纸鹤',
+      type: 'knife', material: 'lacquer',
+      colors: { primary: '#B52B28', secondary: '#DF9B43', accent: '#FCE8C8' },
+      border: { type: 'cloud-frame', color: '#DF9B43', width: 3 },
+      patterns: [
+        { id: 'p1', type: 'maple', zone: 'upper', color: '#E86A33', scale: 1.1, opacity: 0.96 },
+        { id: 'p2', type: 'dragon_cloud', zone: 'middle', color: '#E6B45A', scale: 1.05, opacity: 0.9 },
+        { id: 'p3', type: 'dragon_cloud', zone: 'lower', color: '#E6B45A', scale: 1.1, opacity: 0.92 }
+      ],
+      nameplate: { enabled: true, style: 'bronze', text: '长歌', color: '#C89B4B', textColor: '#2B1917' },
+      ornaments: [
+        { id: 'o1', type: 'top_ribbon_bow', color: '#C9322B', x: 0.49, y: 0.14 },
+        { id: 'o2', type: 'origami_crane_bell', color: '#F7DFB8', x: 0.59, y: 0.30 }
+      ]
+    },
+    {
+      id: 'gothic_violet', name: '紫夜荆棘', sub: '图1中款暗夜玫瑰',
+      type: 'knife', material: 'matte',
+      colors: { primary: '#49326B', secondary: '#221833', accent: '#C6B4E3' },
+      border: { type: 'geometric', color: '#221833', width: 3 },
+      patterns: [
+        { id: 'p1', type: 'thorn_rose', zone: 'upper', color: '#241836', scale: 1.08, opacity: 0.95 },
+        { id: 'p2', type: 'thorn_rose', zone: 'middle', color: '#241836', scale: 1.05, opacity: 0.92 },
+        { id: 'p3', type: ' lace_wrap', zone: 'lower', color: '#B49CD8', scale: 1.0, opacity: 0.85 }
+      ],
+      nameplate: { enabled: true, style: 'rectangle', text: '夜魄', color: '#261C38', textColor: '#DECFF5' },
+      ornaments: [
+        { id: 'o1', type: 'top_ribbon_bow', color: '#2A1F3D', x: 0.49, y: 0.14 },
+        { id: 'o2', type: 'key_gem_chain', color: '#9E78D6', x: 0.38, y: 0.29 }
+      ]
+    },
+    {
+      id: 'bronze_antique', name: '青铜古韵', sub: '青绿暗金雷纹',
+      type: 'sword', material: 'wood',
+      colors: { primary: '#355852', secondary: '#A58B62', accent: '#6DB3A4' },
+      border: { type: 'fret-frame', color: '#A58B62', width: 3 },
+      patterns: [
+        { id: 'p1', type: 'thunder', zone: 'upper', color: '#C4A574', scale: 1.0, opacity: 0.9 },
+        { id: 'p2', type: 'dragon_cloud', zone: 'middle', color: '#C4A574', scale: 1.05, opacity: 0.92 },
+        { id: 'p3', type: 'mountain', zone: 'lower', color: '#6DB3A4', scale: 1.05, opacity: 0.9 }
+      ],
+      nameplate: { enabled: true, style: 'bronze', text: '归鸿', color: '#A58B62', textColor: '#1E2D2A' },
+      ornaments: [
+        { id: 'o1', type: 'jade_bead_drop', color: '#78C2B2', x: 0.35, y: 0.26 }
+      ]
+    },
+    {
+      id: 'elegant_plain', name: '素雅云间', sub: '米白木纹清雅',
+      type: 'sword', material: 'wood',
+      colors: { primary: '#EDE3D2', secondary: '#8C6D53', accent: '#5A8F7E' },
+      border: { type: 'single-line', color: '#8C6D53', width: 2 },
+      patterns: [
+        { id: 'p1', type: 'cloud', zone: 'middle', color: '#8C6D53', scale: 1.0, opacity: 0.85 },
+        { id: 'p2', type: 'water', zone: 'lower', color: '#5A8F7E', scale: 1.0, opacity: 0.82 }
+      ],
+      nameplate: { enabled: true, style: 'jade', text: '云间', color: '#DCECE6', textColor: '#3B5951' },
+      ornaments: [
+        { id: 'o1', type: 'mini_tassel', color: '#5A8F7E', x: 0.35, y: 0.25 }
+      ]
+    }
+  ];
+
+  // Step 02 颜色目录（包含方案要求的全部主色/辅色/点缀色 + 图1华丽马卡龙色）
+  const COLOR_OPTIONS = {
+    primary: [
+      { name: '玄黑', hex: '#222126' },
+      { name: '朱红', hex: '#B52B28' },
+      { name: '藏青', hex: '#253852' },
+      { name: '墨绿', hex: '#2D4F46' },
+      { name: '米白', hex: '#EDE3D2' },
+      { name: '深棕', hex: '#4A3228' },
+      { name: '樱花粉', hex: '#F5C3CE' },
+      { name: '薄荷碧', hex: '#7EC8BE' },
+      { name: '暗夜紫', hex: '#49326B' },
+      { name: '紫藤萝', hex: '#7C65A8' },
+      { name: '青铜绿', hex: '#355852' },
+      { name: '月影灰', hex: '#4B5262' }
+    ],
+    secondary: [
+      { name: '暗金', hex: '#C89B4B' },
+      { name: '银灰', hex: '#B8C0C8' },
+      { name: '铜绿', hex: '#5E9E8E' },
+      { name: '米黄', hex: '#F0DEC0' },
+      { name: '深红', hex: '#8C2724' },
+      { name: '蔷薇粉', hex: '#E3839B' },
+      { name: '紫阳蓝', hex: '#7698D6' },
+      { name: '琥珀金', hex: '#DF9B43' },
+      { name: '墨紫', hex: '#221833' },
+      { name: '檀木褐', hex: '#8C6D53' },
+      { name: '丁香紫', hex: '#B49CD8' },
+      { name: '古铜色', hex: '#A58B62' }
+    ],
+    accent: [
+      { name: '鎏金色', hex: '#E6C27A' },
+      { name: '亮银色', hex: '#E8EDF2' },
+      { name: '朱砂色', hex: '#C44741' },
+      { name: '玉绿色', hex: '#78C2B2' },
+      { name: '雪樱白', hex: '#FFF6F8' },
+      { name: '星芒紫', hex: '#C6B4E3' },
+      { name: '丹橘色', hex: '#E86A33' },
+      { name: '冰蓝玉', hex: '#A8D4E6' }
+    ]
+  };
+
+  /* ============================================================================
+   * 6. Material Library & Deterministic Offscreen Texture Cache (确定性种子纹理)
+   * ============================================================================ */
+  const MATERIAL_LIBRARY = [
+    { id: 'lacquer', name: '温润漆面', desc: '平滑低饱和汉代漆器质感' },
+    { id: 'wood',    name: '细腻木纹', desc: '深浅交错的古檀木纹理' },
+    { id: 'fabric',  name: '经纬布纹', desc: '细密交织的织物肌理' },
+    { id: 'silk',    name: '菱格锦纹', desc: '重复华丽的汉锦几何暗纹' },
+    { id: 'matte',   name: '柔和哑光', desc: '内敛柔雾、无刺眼反光' },
+    { id: 'jade',    name: '温润玉石', desc: '带有天然云絮脉络的玉质感' }
+  ];
+
+  const BORDER_LIBRARY = [
+    { id: 'none',        name: '素净无框', sub: '不设边线' },
+    { id: 'single-line', name: '单线金边', sub: '简洁利落' },
+    { id: 'double-line', name: '双线夹边', sub: '端庄对称' },
+    { id: 'geometric',   name: '几何连续', sub: '菱格连珠' },
+    { id: 'cloud-frame', name: '云气卷草', sub: '图2鎏金边' },
+    { id: 'fret-frame',  name: '汉式回纹', sub: '古拙礼制' },
+    { id: 'lace-band',   name: '蕾丝绑带', sub: '图1斜缠带' }
+  ];
+
+  /* ============================================================================
+   * 7. Pattern Library & Ornament Library (配置驱动的纹样库与挂件库)
+   * ============================================================================ */
+  const PATTERN_LIBRARY = {
+    peony_scroll: { id: 'peony_scroll', name: '鎏金牡丹纹', category: 'floral',      sub: '图2盛放牡丹卷草' },
+    sakura:       { id: 'sakura',       name: '烂漫樱花簇', category: 'floral',      sub: '图1左一粉樱花团' },
+    hydrangea:    { id: 'hydrangea',    name: '紫阳绣球花', category: 'floral',      sub: '图1左二繁花绿叶' },
+    maple:        { id: 'maple',        name: '丹枫红叶纹', category: 'natural',     sub: '图1/图2秋枫流丹' },
+    thorn_rose:   { id: 'thorn_rose',   name: '荆棘暗夜玫', category: 'floral',      sub: '图1哥特缠绕玫瑰' },
+    dragon_cloud: { id: 'dragon_cloud', name: '盘金云龙纹', category: 'traditional', sub: '图1右二祥云瑞龙' },
+    tassel_seal:  { id: 'tassel_seal',  name: '朱砂花押穗', category: 'traditional', sub: '图2鞘口古篆剑铭' },
+    cloud:        { id: 'cloud',        name: '汉宫流云纹', category: 'traditional', sub: '经典如意卷云' },
+    thunder:      { id: 'thunder',      name: '青铜云雷纹', category: 'geometric',   sub: '方折回旋雷纹' },
+    fret:         { id: 'fret',         name: '吉祥方回纹', category: 'geometric',   sub: '连续几何回字' },
+    water:        { id: 'water',        name: '沧浪水波纹', category: 'natural',     sub: '层叠江海鳞波' },
+    mountain:     { id: 'mountain',     name: '远山叠嶂纹', category: 'natural',     sub: '汉代山形云峰' },
+    floral_vine:  { id: 'floral_vine',  name: '缠枝花叶蔓', category: 'natural',     sub: '柔美藤蔓绿叶' }
+  };
+
+  const NAMEPLATE_STYLES = [
+    { id: 'cloud',     name: '云头金匾', sub: '古典云耳牌' },
+    { id: 'rounded',   name: '圆角雅牌', sub: '温润弧角' },
+    { id: 'rectangle', name: '方正碑牌', sub: '刚劲双框' },
+    { id: 'bronze',    name: '青铜铭牌', sub: '四铆古铜' },
+    { id: 'jade',      name: '碧玉佩牌', sub: '沁色玉牌' }
+  ];
+
+  const ORNAMENT_LIBRARY = [
+    { id: 'pearl_ring_tassel',     name: '珍珠金环穗', sub: '图2侧挂长穗' },
+    { id: 'top_ribbon_bow',        name: '鞘口大蝴蝶', sub: '图1鞘口缎带结' },
+    { id: 'origami_crane_bell',    name: '千纸鹤金铃', sub: '图1右二纸鹤铃' },
+    { id: 'heart_cloud_chain',     name: '粉樱云朵链', sub: '图1左一爱心云' },
+    { id: 'butterfly_pearl_chain', name: '灵蝶珍珠链', sub: '图1左二彩蝶链' },
+    { id: 'key_gem_chain',         name: '紫晶古钥链', sub: '图1右一秘钥钻' },
+    { id: 'mini_tassel',           name: '小巧流苏坠', sub: '经典丝穗' },
+    { id: 'jade_bead_drop',        name: '双玉连珠坠', sub: '温润玉珠串' },
+    { id: 'red_knot_charm',        name: '朱砂盘长结', sub: '吉祥红绳结' },
+    { id: 'cloud_gold_charm',      name: '鎏金祥云片', sub: '镂空金云坠' }
+  ];
+
+  const SCENE_LIBRARY = [
+    { id: 'paper',     name: '宣纸白',   isLight: true,  top: '#FAF5EC', mid: '#F3EBDD', bot: '#E8DEC8' },
+    { id: 'dark_wood', name: '深色木桌', isLight: false, top: '#1A1C22', mid: '#252220', bot: '#181412' },
+    { id: 'silk_buff', name: '米黄绢布', isLight: true,  top: '#F7EFE0', mid: '#EDE0C7', bot: '#DFCFAF' },
+    { id: 'mist_gray', name: '浅灰雅室', isLight: true,  top: '#EEF0F2', mid: '#E1E5E8', bot: '#CFD5DA' }
+  ];
+
+  /* ============================================================================
+   * 8. State Manager & History Manager (CraftState 统一状态与撤销/重做栈)
+   * ============================================================================ */
+  function createCraftStateFromPreset(presetId = 'black_peony', overrideType = null) {
+    const preset = STYLE_PRESETS.find(p => p.id === presetId) || STYLE_PRESETS[0];
+    const type = overrideType || preset.type || 'sword';
+    return {
+      id: `scabbard_${Date.now()}`,
+      seed: 13579, // 固定随机种子，确保纹理每次重绘完全一致
+      name: type === 'sword' ? '玄夜鎏金牡丹鞘' : '粉樱甜梦花卷鞘',
+      type,
+      currentStep: 0,
+      completedSteps: [0],
+      style: preset.id,
+      colors: { ...preset.colors },
+      material: preset.material,
+      border: { ...preset.border },
+      patterns: preset.patterns.map((p, idx) => ({ ...p, id: `pat_${idx}_${Date.now()}` })),
+      nameplate: { ...preset.nameplate },
+      ornaments: preset.ornaments.map((o, idx) => ({ ...o, id: `orn_${idx}_${Date.now()}` })),
+      polish: {
+        brightness: 100,
+        contrast: 100,
+        shimmer: true,
+        showGuides: true,
+        zoom: 1.0
+      },
+      scene: preset.id === 'black_peony' ? 'silk_buff' : 'paper',
+      selectedPatternZone: 'lower',
+      selectedOrnamentId: preset.ornaments[0] ? `orn_0_${Date.now()}` : null,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+  }
+
+  let craftState = createCraftStateFromPreset('black_peony');
+  // 修正初始化选中挂件ID
+  if (craftState.ornaments.length > 0) craftState.selectedOrnamentId = craftState.ornaments[0].id;
+
+  const history = { past: [], future: [], max: 30 };
+
+  function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
+
+  function recordHistory() {
+    history.past.push(cloneState(craftState));
+    if (history.past.length > history.max) history.past.shift();
+    history.future.length = 0;
+    updateHistoryButtons();
+  }
+
+  function undo() {
+    if (!history.past.length) return;
+    history.future.push(cloneState(craftState));
+    craftState = history.past.pop();
+    invalidateTextureCache();
+    updateHistoryButtons();
+    syncUI();
+    scheduleSave();
+    sfx.chime(1120, 0.14, 0.05);
+  }
+
+  function redo() {
+    if (!history.future.length) return;
+    history.past.push(cloneState(craftState));
+    craftState = history.future.pop();
+    invalidateTextureCache();
+    updateHistoryButtons();
+    syncUI();
+    scheduleSave();
+    sfx.chime(1420, 0.14, 0.05);
+  }
+
+  function updateHistoryButtons() {
+    document.getElementById('undoBtn').disabled = history.past.length === 0;
+    document.getElementById('redoBtn').disabled = history.future.length === 0;
+  }
+
+  /* ============================================================================
+   * 9. Canvas Renderer (9层固定绘制管线 + 确定性离屏材质缓存 + 华丽花纹/挂件手绘)
+   * ============================================================================ */
+  const canvas = document.getElementById('scabbardCanvas');
+  const ctx = canvas.getContext('2d');
+  let viewBox = { scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
+  let cachedTextureKey = '';
+  let cachedTexturePattern = null;
+
+  function invalidateTextureCache() {
+    cachedTextureKey = '';
+    cachedTexturePattern = null;
+  }
+
+  function resizeCanvas() {
+    const wrap = document.getElementById('stageWrap');
+    const rect = wrap.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const scale = Math.min(rect.width / LOGIC_W, rect.height / LOGIC_H);
+    const offsetX = (rect.width - LOGIC_W * scale) * 0.5;
+    const offsetY = (rect.height - LOGIC_H * scale) * 0.5;
+    viewBox = { scale, offsetX, offsetY, dpr };
+    requestRender();
+  }
+
+  function clientToLogicCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    const cssX = e.clientX - rect.left;
+    const cssY = e.clientY - rect.top;
+    let lx = (cssX - viewBox.offsetX) / viewBox.scale;
+    let ly = (cssY - viewBox.offsetY) / viewBox.scale;
+    const z = craftState.polish.zoom || 1.0;
+    if (z !== 1.0) {
+      lx = (lx - CX) / z + CX;
+      ly = (ly - 450) / z + 450;
+    }
+    return { x: lx, y: ly };
+  }
+
+  // 确定性伪随机数生成器（保证同一作品纹理永不跳变）
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function getOrBuildMaterialPattern(c) {
+    const key = `${craftState.seed}_${craftState.material}_${craftState.colors.primary}`;
+    if (cachedTextureKey === key && cachedTexturePattern) return cachedTexturePattern;
+
+    const tile = document.createElement('canvas');
+    tile.width = 96; tile.height = 96;
+    const tc = tile.getContext('2d');
+    const rand = mulberry32((craftState.seed || 12345) + craftState.material.length * 97);
+
+    if (craftState.material === 'wood') {
+      tc.strokeStyle = 'rgba(0, 0, 0, 0.14)';
+      tc.lineWidth = 1.4;
+      for (let i = 0; i < 14; i++) {
+        const x = i * 7 + rand() * 3;
+        tc.beginPath();
+        tc.moveTo(x, 0);
+        tc.bezierCurveTo(x + (rand() - 0.5) * 10, 32, x + (rand() - 0.5) * 10, 64, x, 96);
+        tc.stroke();
+      }
+    } else if (craftState.material === 'fabric') {
+      tc.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      tc.lineWidth = 1;
+      for (let i = 0; i < 96; i += 6) {
+        tc.beginPath(); tc.moveTo(i, 0); tc.lineTo(i, 96); tc.stroke();
+        tc.beginPath(); tc.moveTo(0, i); tc.lineTo(96, i); tc.stroke();
+      }
+    } else if (craftState.material === 'silk') {
+      // 汉锦菱格暗纹
+      tc.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+      tc.lineWidth = 1.2;
+      for (let y = 0; y < 96; y += 24) {
+        for (let x = 0; x < 96; x += 24) {
+          tc.beginPath();
+          tc.moveTo(x + 12, y); tc.lineTo(x + 24, y + 12);
+          tc.lineTo(x + 12, y + 24); tc.lineTo(x, y + 12); tc.closePath();
+          tc.stroke();
+        }
+      }
+    } else if (craftState.material === 'jade') {
+      for (let i = 0; i < 10; i++) {
+        const gx = rand() * 96, gy = rand() * 96, gr = 12 + rand() * 24;
+        const g = tc.createRadialGradient(gx, gy, 1, gx, gy, gr);
+        g.addColorStop(0, 'rgba(255,255,255,0.16)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        tc.fillStyle = g;
+        tc.beginPath(); tc.arc(gx, gy, gr, 0, Math.PI * 2); tc.fill();
+      }
+    } else if (craftState.material === 'lacquer') {
+      // 温润大漆微闪金砂
+      for (let i = 0; i < 24; i++) {
+        tc.fillStyle = `rgba(255, 230, 175, ${0.04 + rand() * 0.08})`;
+        tc.beginPath(); tc.arc(rand() * 96, rand() * 96, 0.8 + rand() * 1.4, 0, Math.PI * 2); tc.fill();
+      }
+    }
+
+    cachedTextureKey = key;
+    cachedTexturePattern = c.createPattern(tile, 'repeat');
+    return cachedTexturePattern;
+  }
+
+  // 计算鞘体在任意 Y 处的中心 X 与半宽（区分直剑鞘 vs 图1微弯刀鞘）
+  function getScabbardMetricsAtY(y) {
+    const topY = 125, botY = 785;
+    const t = clamp((y - topY) / (botY - topY), 0, 1);
+    if (craftState.type === 'sword') {
+      // 图2：笔直对称修长剑鞘，底部微收尖
+      const halfW = t < 0.88 ? lerp(42, 39, t / 0.88) : lerp(39, 24, (t - 0.88) / 0.12);
+      return { cx: CX, halfW, t };
+    } else {
+      // 图1：优雅微弧刀鞘，中下部向左微弯
+      const curveOffset = Math.pow(t, 1.85) * -38 + Math.sin(t * Math.PI) * 10;
+      const halfW = t < 0.85 ? lerp(39, 34, t / 0.85) : lerp(34, 18, (t - 0.85) / 0.15);
+      return { cx: CX + 10 + curveOffset, halfW, t };
+    }
+  }
+
+  function traceScabbardBodyPath(c, inset = 0) {
+    const topY = 125 + inset, botY = 785 - inset;
+    const steps = 32;
+    c.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const y = lerp(topY, botY, i / steps);
+      const { cx, halfW } = getScabbardMetricsAtY(y);
+      const x = cx - Math.max(4, halfW - inset);
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    // 鞘尖圆润过渡
+    const botM = getScabbardMetricsAtY(botY);
+    c.quadraticCurveTo(botM.cx, botY + 14 - inset * 0.5, botM.cx + Math.max(4, botM.halfW - inset), botY);
+
+    for (let i = steps; i >= 0; i--) {
+      const y = lerp(topY, botY, i / steps);
+      const { cx, halfW } = getScabbardMetricsAtY(y);
+      c.lineTo(cx + Math.max(4, halfW - inset), y);
+    }
+    c.closePath();
+  }
+
+  // Layer 1: BackgroundLayer
+  function drawBackground(c) {
+    const sc = SCENE_LIBRARY.find(s => s.id === craftState.scene) || SCENE_LIBRARY[0];
+    const g = c.createLinearGradient(0, 0, 0, LOGIC_H);
+    g.addColorStop(0, sc.top);
+    g.addColorStop(0.55, sc.mid);
+    g.addColorStop(1, sc.bot);
+    c.fillStyle = g;
+    c.fillRect(0, 0, LOGIC_W, LOGIC_H);
+
+    // 柔和中心聚光
+    const rad = c.createRadialGradient(CX, 450, 30, CX, 450, 390);
+    rad.addColorStop(0, sc.isLight ? 'rgba(255,255,255,0.55)' : 'rgba(218, 175, 105, 0.16)');
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = rad;
+    c.fillRect(0, 0, LOGIC_W, LOGIC_H);
+
+    // 东方手账古典细内框
+    c.save();
+    c.strokeStyle = sc.isLight ? 'rgba(155, 130, 100, 0.25)' : 'rgba(215, 180, 115, 0.22)';
+    c.lineWidth = 1.5;
+    c.strokeRect(26, 22, LOGIC_W - 52, LOGIC_H - 44);
+    c.restore();
+  }
+
+  // Layer 2: BaseShapeLayer (鞘体阴影、基础底色、刀鞘柄卷缠绳、鞘口琫与鞘尾珌)
+  function drawBaseShape(c) {
+    // 1. 立体投影
+    c.save();
+    c.translate(10, 12);
+    traceScabbardBodyPath(c, 0);
+    c.fillStyle = 'rgba(15, 12, 10, 0.24)';
+    c.shadowColor = 'rgba(12, 10, 8, 0.28)';
+    c.shadowBlur = 18;
+    c.fill();
+    c.restore();
+
+    // 2. 鞘体主色填充
+    c.save();
+    traceScabbardBodyPath(c, 0);
+    const pCol = craftState.colors.primary;
+    const bodyGrad = c.createLinearGradient(CX - 55, 0, CX + 55, 0);
+    bodyGrad.addColorStop(0, shadeHex(pCol, -0.22));
+    bodyGrad.addColorStop(0.38, shadeHex(pCol, 0.08));
+    bodyGrad.addColorStop(0.7, pCol);
+    bodyGrad.addColorStop(1, shadeHex(pCol, -0.28));
+    c.fillStyle = bodyGrad;
+    c.fill();
+    c.restore();
+  }
+
+  // Layer 3: MaterialTextureLayer
+  function drawMaterialTexture(c) {
+    c.save();
+    traceScabbardBodyPath(c, 0);
+    c.clip();
+    const pat = getOrBuildMaterialPattern(c);
+    if (pat) {
+      c.fillStyle = pat;
+      c.fillRect(CX - 140, 110, 280, 700);
+    }
+    // 刀鞘专属：参考图1上部的交错丝带柄卷与蕾丝边
+    if (craftState.type === 'knife') {
+      const wrapTop = 135, wrapBot = 225;
+      c.fillStyle = shadeHex(craftState.colors.secondary, 0.15);
+      c.fillRect(CX - 90, wrapTop, 180, wrapBot - wrapTop);
+      c.strokeStyle = shadeHex(craftState.colors.primary, -0.25);
+      c.lineWidth = 2;
+      for (let y = wrapTop; y <= wrapBot; y += 13) {
+        c.beginPath();
+        c.moveTo(CX - 65, y - 4);
+        c.quadraticCurveTo(CX, y + 5, CX + 65, y - 4);
+        c.stroke();
+      }
+      // 蕾丝花边下沿
+      c.fillStyle = craftState.colors.accent;
+      for (let x = CX - 42; x <= CX + 48; x += 12) {
+        c.beginPath(); c.arc(x, wrapBot + 2, 6, 0, Math.PI); c.fill();
+      }
+    }
+    c.restore();
+  }
+
+  // Layer 4: BorderDecorationLayer (独立边框层 + 鞘口琫与鞘尾鎏金金属包角)
+  function drawBorderDecoration(c) {
+    const bType = craftState.border.type;
+    const bCol = craftState.border.color || craftState.colors.secondary;
+    const bWidth = Number(craftState.border.width) || 3;
+
+    c.save();
+    traceScabbardBodyPath(c, 2);
+    c.clip();
+
+    if (bType === 'single-line') {
+      traceScabbardBodyPath(c, 7);
+      c.strokeStyle = bCol; c.lineWidth = bWidth; c.stroke();
+    } else if (bType === 'double-line') {
+      traceScabbardBodyPath(c, 6);
+      c.strokeStyle = bCol; c.lineWidth = bWidth; c.stroke();
+      traceScabbardBodyPath(c, 12);
+      c.strokeStyle = bCol; c.lineWidth = Math.max(1, bWidth * 0.6); c.stroke();
+    } else if (bType === 'geometric') {
+      traceScabbardBodyPath(c, 7);
+      c.strokeStyle = bCol; c.lineWidth = bWidth;
+      c.setLineDash([8, 5]); c.stroke(); c.setLineDash([]);
+    } else if (bType === 'cloud-frame') {
+      // 图2两侧金色流云卷草边线
+      traceScabbardBodyPath(c, 6);
+      c.strokeStyle = bCol; c.lineWidth = bWidth; c.stroke();
+      c.strokeStyle = bCol; c.lineWidth = 1.6;
+      for (let y = 180; y < 740; y += 52) {
+        const m = getScabbardMetricsAtY(y);
+        [-1, 1].forEach(dir => {
+          const sx = m.cx + dir * (m.halfW - 8);
+          c.beginPath();
+          c.moveTo(sx, y);
+          c.quadraticCurveTo(sx - dir * 12, y + 14, sx - dir * 5, y + 24);
+          c.arc(sx - dir * 8, y + 22, 4, 0, Math.PI * 1.4);
+          c.stroke();
+        });
+      }
+    } else if (bType === 'fret-frame') {
+      traceScabbardBodyPath(c, 6);
+      c.strokeStyle = bCol; c.lineWidth = bWidth; c.stroke();
+      c.strokeStyle = bCol; c.lineWidth = 1.4;
+      for (let y = 175; y < 740; y += 28) {
+        const m = getScabbardMetricsAtY(y);
+        [-1, 1].forEach(dir => {
+          const x0 = m.cx + dir * (m.halfW - 14);
+          c.strokeRect(x0 - 4, y, 8, 14);
+        });
+      }
+    } else if (bType === 'lace-band') {
+      // 图1右一斜向蕾丝交叉绑带
+      c.strokeStyle = bCol; c.lineWidth = bWidth * 3.2;
+      c.globalAlpha = 0.72;
+      for (let y = 260; y < 720; y += 95) {
+        c.beginPath();
+        c.moveTo(CX - 60, y); c.lineTo(CX + 60, y + 55);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+    }
+    c.restore();
+
+    // 绘制鞘口金属饰（琫）与鞘尾金属包角（珌 / 图1图2底部雕花金托）
+    drawScabbardMounts(c);
+  }
+
+  function drawScabbardMounts(c) {
+    const topM = getScabbardMetricsAtY(125);
+    const botM = getScabbardMetricsAtY(785);
+    const sCol = craftState.colors.secondary;
+    const aCol = craftState.colors.accent;
+
+    c.save();
+    // 1. 鞘口如意云头金箍（参考图2顶部镂空金饰）
+    const topGrad = c.createLinearGradient(topM.cx - topM.halfW, 118, topM.cx + topM.halfW, 118);
+    topGrad.addColorStop(0, shadeHex(sCol, -0.25));
+    topGrad.addColorStop(0.5, shadeHex(sCol, 0.25));
+    topGrad.addColorStop(1, shadeHex(sCol, -0.25));
+    c.fillStyle = topGrad;
+    c.strokeStyle = shadeHex(sCol, -0.4);
+    c.lineWidth = 1.8;
+
+    c.beginPath();
+    c.roundRect(topM.cx - topM.halfW - 3, 115, (topM.halfW + 3) * 2, 24, 6);
+    c.fill(); c.stroke();
+
+    // 鞘口中央如意云心
+    c.fillStyle = aCol;
+    c.beginPath();
+    c.moveTo(topM.cx, 152);
+    c.bezierCurveTo(topM.cx - 24, 142, topM.cx - 22, 120, topM.cx, 126);
+    c.bezierCurveTo(topM.cx + 22, 120, topM.cx + 24, 142, topM.cx, 152);
+    c.fill(); c.stroke();
+
+    // 2. 鞘尾雕花金珌（参考图1 & 图2底部的华丽包金尾饰）
+    c.fillStyle = topGrad;
+    c.beginPath();
+    c.moveTo(botM.cx - botM.halfW - 2, 748);
+    c.quadraticCurveTo(botM.cx, 768, botM.cx + botM.halfW + 2, 748);
+    c.lineTo(botM.cx + botM.halfW, 786);
+    c.quadraticCurveTo(botM.cx, 808, botM.cx - botM.halfW, 786);
+    c.closePath();
+    c.fill(); c.stroke();
+
+    // 鞘尾卷云内纹
+    c.strokeStyle = '#FFF6DC'; c.lineWidth = 1.4;
+    c.beginPath();
+    c.arc(botM.cx - 8, 776, 6, 0, Math.PI * 1.4);
+    c.moveTo(botM.cx + 14, 776);
+    c.arc(botM.cx + 8, 776, 6, 0, Math.PI * 1.4);
+    c.stroke();
+    c.restore();
+  }
+
+  // Layer 5: PatternLayer (配置驱动的独立纹样绘制函数群，覆盖上/中/下三区)
+  const ZONE_Y_MAP = { upper: 235, middle: 455, lower: 650 };
+
+  const PATTERN_DRAWERS = {
+    // 图2：盛放鎏金牡丹与卷草藤蔓
+    peony_scroll(c, cx, cy, col) {
+      // 螺旋藤蔓枝
+      c.strokeStyle = col; c.lineWidth = 2; c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(cx - 10, cy + 55);
+      c.bezierCurveTo(cx - 38, cy + 15, cx + 38, cy - 15, cx + 6, cy - 62);
+      c.stroke();
+      // 卷草小涡
+      [[cx + 18, cy - 32, 12], [cx - 18, cy + 26, 11]].forEach(([sx, sy, sr]) => {
+        c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 1.65); c.stroke();
+      });
+      // 盛放层叠牡丹花瓣
+      const drawPeony = (px, py, rad) => {
+        for (let layer = 3; layer >= 1; layer--) {
+          const r = rad * (layer / 3);
+          const count = layer * 4 + 2;
+          c.fillStyle = layer === 1 ? '#FFF8E6' : (layer === 2 ? col : shadeHex(col, -0.18));
+          c.strokeStyle = shadeHex(col, -0.4); c.lineWidth = 1.2;
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2 + layer * 0.4;
+            c.save();
+            c.translate(px + Math.cos(a) * r * 0.45, py + Math.sin(a) * r * 0.45);
+            c.rotate(a);
+            c.beginPath(); c.ellipse(0, 0, r * 0.55, r * 0.38, 0, 0, Math.PI * 2);
+            c.fill(); c.stroke();
+            c.restore();
+          }
+        }
+      };
+      drawPeony(cx - 6, cy - 4, 24);
+      drawPeony(cx + 12, cy + 36, 17);
+    },
+
+    // 图1左一：烂漫五瓣樱花簇
+    sakura(c, cx, cy, col) {
+      const spots = [[cx - 12, cy - 34, 15], [cx + 14, cy - 10, 17], [cx - 10, cy + 18, 18], [cx + 12, cy + 42, 14]];
+      spots.forEach(([sx, sy, sr]) => {
+        c.save(); c.translate(sx, sy);
+        for (let i = 0; i < 5; i++) {
+          c.save(); c.rotate((i / 5) * Math.PI * 2);
+          c.fillStyle = col; c.strokeStyle = '#D96B86'; c.lineWidth = 1.2;
+          c.beginPath(); c.ellipse(0, -sr * 0.55, sr * 0.36, sr * 0.52, 0, 0, Math.PI * 2);
+          c.fill(); c.stroke();
+          c.restore();
+        }
+        c.fillStyle = '#F7C242';
+        c.beginPath(); c.arc(0, 0, 3.2, 0, Math.PI * 2); c.fill();
+        c.restore();
+      });
+    },
+
+    // 图1左二：紫阳绣球花团与绿叶
+    hydrangea(c, cx, cy, col) {
+      // 衬底锯齿绿叶
+      c.fillStyle = '#538D75';
+      [[-24, -18, -0.5], [24, 16, 0.5], [-20, 32, -0.4]].forEach(([lx, ly, rot]) => {
+        c.save(); c.translate(cx + lx, cy + ly); c.rotate(rot);
+        c.beginPath(); c.ellipse(0, 0, 16, 9, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      });
+      // 簇拥四瓣小绣球
+      const florets = [
+        [-12, -24], [8, -26], [-20, -6], [0, -8], [18, -8],
+        [-14, 12], [6, 10], [20, 10], [-6, 28], [12, 26]
+      ];
+      florets.forEach(([fx, fy], idx) => {
+        const fCol = idx % 3 === 0 ? shadeHex(col, 0.18) : (idx % 2 === 0 ? col : '#B49CE6');
+        c.save(); c.translate(cx + fx, cy + fy);
+        for (let p = 0; p < 4; p++) {
+          const a = p * Math.PI * 0.5 + 0.3;
+          c.fillStyle = fCol; c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 1;
+          c.beginPath(); c.ellipse(Math.cos(a) * 5.2, Math.sin(a) * 5.2, 5.2, 4.2, a, 0, Math.PI * 2);
+          c.fill(); c.stroke();
+        }
+        c.fillStyle = '#FFF9D6'; c.beginPath(); c.arc(0, 0, 1.8, 0, Math.PI * 2); c.fill();
+        c.restore();
+      });
+    },
+
+    // 图1右二 & 图2中部：丹枫红叶与飞蝶
+    maple(c, cx, cy, col) {
+      const leaves = [[cx - 12, cy - 28, 20, -0.25], [cx + 14, cy + 4, 22, 0.3], [cx - 10, cy + 34, 17, -0.4]];
+      leaves.forEach(([lx, ly, r, rot]) => {
+        c.save(); c.translate(lx, ly); c.rotate(rot);
+        c.fillStyle = col; c.strokeStyle = '#F7C97E'; c.lineWidth = 1.1;
+        c.beginPath();
+        const tips = [[-0.85, 0.65], [-0.45, 0.9], [0, 1.15], [0.45, 0.9], [0.85, 0.65]];
+        c.moveTo(0, r * 0.3);
+        tips.forEach(([ang, len]) => {
+          const a = ang - Math.PI * 0.5;
+          c.lineTo(Math.cos(a - 0.15) * r * len * 0.55, Math.sin(a - 0.15) * r * len * 0.55);
+          c.lineTo(Math.cos(a) * r * len, Math.sin(a) * r * len);
+          c.lineTo(Math.cos(a + 0.15) * r * len * 0.55, Math.sin(a + 0.15) * r * len * 0.55);
+        });
+        c.closePath(); c.fill(); c.stroke();
+        c.restore();
+      });
+    },
+
+    // 图1中款：哥特暗夜荆棘玫瑰
+    thorn_rose(c, cx, cy, col) {
+      c.strokeStyle = col; c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(cx - 18, cy - 55);
+      c.bezierCurveTo(cx + 28, cy - 20, cx - 28, cy + 20, cx + 16, cy + 55);
+      c.stroke();
+      // 荆棘小刺
+      for (let y = cy - 40; y <= cy + 40; y += 20) {
+        c.beginPath(); c.moveTo(cx, y); c.lineTo(cx + 10, y - 6); c.stroke();
+      }
+      // 玫瑰旋花
+      [[cx - 6, cy - 22, 16], [cx + 8, cy + 16, 18]].forEach(([rx, ry, rad]) => {
+        c.fillStyle = col; c.strokeStyle = '#A688D4'; c.lineWidth = 1.3;
+        c.beginPath(); c.arc(rx, ry, rad, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.arc(rx, ry, rad * 0.6, 0, Math.PI * 1.6); c.stroke();
+        c.beginPath(); c.arc(rx, ry, rad * 0.28, 0.5, Math.PI * 1.9); c.stroke();
+      });
+    },
+
+    // 图1右二：盘金云龙纹
+    dragon_cloud(c, cx, cy, col) {
+      c.strokeStyle = col; c.lineWidth = 5.5; c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(cx - 16, cy - 48);
+      c.bezierCurveTo(cx + 34, cy - 26, cx - 34, cy + 22, cx + 16, cy + 48);
+      c.stroke();
+      c.strokeStyle = '#FFF5D6'; c.lineWidth = 1.6; c.setLineDash([4, 4]);
+      c.stroke(); c.setLineDash([]);
+    },
+
+    // 图2上部：鞘口朱砂古篆花押与细穗
+    tassel_seal(c, cx, cy, col) {
+      c.strokeStyle = '#F2C97D'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(cx, cy - 52); c.lineTo(cx, cy + 36); c.stroke();
+      // 小梅花顶结
+      c.fillStyle = '#F5B8C4';
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        c.beginPath(); c.arc(cx + Math.cos(a) * 5, cy - 45 + Math.sin(a) * 5, 3.2, 0, Math.PI * 2); c.fill();
+      }
+      // 朱砂古篆符号
+      c.strokeStyle = col; c.lineWidth = 2.2;
+      c.beginPath();
+      c.moveTo(cx - 9, cy - 22); c.lineTo(cx + 9, cy - 22);
+      c.moveTo(cx - 7, cy - 12); c.quadraticCurveTo(cx, cy - 18, cx + 7, cy - 12);
+      c.moveTo(cx - 11, cy); c.lineTo(cx + 11, cy);
+      c.stroke();
+      // 金箍白坠穗
+      c.fillStyle = '#FFF5E4';
+      c.fillRect(cx - 2.5, cy + 12, 5, 28);
+    },
+
+    cloud(c, cx, cy, col) {
+      c.strokeStyle = col; c.lineWidth = 2.4; c.lineCap = 'round';
+      [[-10, -22, 1], [10, 14, -1]].forEach(([ox, oy, dir]) => {
+        c.beginPath();
+        c.arc(cx + ox, cy + oy, 14, 0, Math.PI * 1.45);
+        c.arc(cx + ox + dir * 12, cy + oy - 8, 9, 0.3, Math.PI * 1.6);
+        c.stroke();
+      });
+    },
+
+    thunder(c, cx, cy, col) {
+      c.strokeStyle = col; c.lineWidth = 2;
+      for (let k = -1; k <= 1; k += 2) {
+        const y0 = cy + k * 20;
+        c.strokeRect(cx - 22, y0 - 12, 44, 24);
+        c.strokeRect(cx - 14, y0 - 6, 28, 12);
+      }
+    },
+
+    fret(c, cx, cy, col) {
+      c.strokeStyle = col; c.lineWidth = 2;
+      for (let y = cy - 36; y <= cy + 24; y += 24) {
+        c.beginPath();
+        c.moveTo(cx - 18, y); c.lineTo(cx + 18, y); c.lineTo(cx + 18, y + 16);
+        c.lineTo(cx - 10, y + 16); c.lineTo(cx - 10, y + 6); c.lineTo(cx + 8, y + 6);
+        c.stroke();
+      }
+    },
+
+    water(c, cx, cy, col) {
+      c.strokeStyle = col; c.lineWidth = 2;
+      for (let row = -2; row <= 2; row++) {
+        const yy = cy + row * 14;
+        for (let colIdx = -1; colIdx <= 1; colIdx++) {
+          c.beginPath(); c.arc(cx + colIdx * 18, yy, 11, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+        }
+      }
+    },
+
+    mountain(c, cx, cy, col) {
+      c.fillStyle = col; c.strokeStyle = '#FFF5DC'; c.lineWidth = 1.4;
+      [[0, -18, 28, 42], [-16, 12, 22, 34], [16, 14, 22, 34]].forEach(([ox, oy, w, h]) => {
+        c.beginPath();
+        c.moveTo(cx + ox - w, cy + oy + h * 0.5);
+        c.lineTo(cx + ox, cy + oy - h * 0.5);
+        c.lineTo(cx + ox + w, cy + oy + h * 0.5);
+        c.closePath(); c.fill(); c.stroke();
+      });
+    },
+
+    floral_vine(c, cx, cy, col) {
+      c.strokeStyle = col; c.lineWidth = 2.2;
+      c.beginPath();
+      c.moveTo(cx - 8, cy - 52);
+      c.bezierCurveTo(cx + 26, cy - 20, cx - 26, cy + 20, cx + 10, cy + 52);
+      c.stroke();
+      c.fillStyle = col;
+      for (let i = -2; i <= 2; i++) {
+        c.beginPath(); c.ellipse(cx + (i % 2 === 0 ? 12 : -12), cy + i * 18, 8, 4.5, i * 0.4, 0, Math.PI * 2); c.fill();
+      }
+    }
+  };
+
+  function drawPatterns(c) {
+    if (!Array.isArray(craftState.patterns) || !craftState.patterns.length) return;
+    c.save();
+    traceScabbardBodyPath(c, 3);
+    c.clip();
+
+    craftState.patterns.forEach(pat => {
+      const drawer = PATTERN_DRAWERS[pat.type] || PATTERN_DRAWERS.cloud;
+      const zy = ZONE_Y_MAP[pat.zone] || 455;
+      const m = getScabbardMetricsAtY(zy);
+      c.save();
+      c.translate(m.cx, zy);
+      c.scale(pat.scale || 1.0, pat.scale || 1.0);
+      c.translate(-m.cx, -zy);
+      c.globalAlpha = clamp(pat.opacity ?? 0.92, 0.15, 1);
+      drawer(c, m.cx, zy, pat.color || craftState.colors.secondary);
+      c.restore();
+    });
+    c.restore();
+  }
+
+  // Layer 6: NameplateLayer (装饰铭牌，支持中文竖排镌刻)
+  function drawNameplate(c) {
+    const np = craftState.nameplate;
+    if (!np || !np.enabled) return;
+    const py = 350;
+    const m = getScabbardMetricsAtY(py);
+    const pw = 40, ph = 92;
+
+    c.save();
+    c.translate(m.cx, py);
+    c.shadowColor = 'rgba(0,0,0,0.28)';
+    c.shadowBlur = 8;
+
+    c.fillStyle = np.color || '#2B2420';
+    c.strokeStyle = craftState.colors.secondary;
+    c.lineWidth = 2.2;
+
+    if (np.style === 'cloud') {
+      c.beginPath();
+      c.roundRect(-pw * 0.5, -ph * 0.5, pw, ph, 14);
+      c.fill(); c.stroke();
+      // 上下云头耳
+      c.beginPath(); c.arc(0, -ph * 0.5, 9, Math.PI, 0); c.fill(); c.stroke();
+      c.beginPath(); c.arc(0, ph * 0.5, 9, 0, Math.PI); c.fill(); c.stroke();
+    } else if (np.style === 'rounded' || np.style === 'jade') {
+      c.beginPath(); c.roundRect(-pw * 0.5, -ph * 0.5, pw, ph, 12); c.fill(); c.stroke();
+    } else {
+      c.beginPath(); c.rect(-pw * 0.5, -ph * 0.5, pw, ph); c.fill(); c.stroke();
+      if (np.style === 'bronze') {
+        c.fillStyle = craftState.colors.accent;
+        [[-14, -38], [14, -38], [-14, 38], [14, 38]].forEach(([rx, ry]) => {
+          c.beginPath(); c.arc(rx, ry, 2.2, 0, Math.PI * 2); c.fill();
+        });
+      }
+    }
+
+    // 竖排中文题刻（带系统字体回退）
+    c.shadowBlur = 0;
+    c.fillStyle = np.textColor || '#E8C57B';
+    c.font = '800 20px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const chars = String(np.text || '青云').slice(0, 3).split('');
+    const stepY = chars.length === 1 ? 0 : (chars.length === 2 ? 26 : 22);
+    const startY = -((chars.length - 1) * stepY) * 0.5;
+    chars.forEach((ch, idx) => {
+      c.fillText(ch, 0, startY + idx * stepY);
+    });
+    c.restore();
+  }
+
+  // Layer 7: OrnamentLayer (归一化坐标 {x,y} 存储的华丽挂件：图2珍珠金环穗、图1鞘口蝴蝶结/纸鹤金铃/心形云朵/秘钥紫晶)
+  function drawOrnaments(c, t) {
+    if (!Array.isArray(craftState.ornaments)) return;
+    const breeze = craftState.polish.shimmer ? Math.sin(t * 0.002) * 3.5 : 0;
+
+    craftState.ornaments.forEach(orn => {
+      const ox = clamp(orn.x, 0.1, 0.9) * LOGIC_W;
+      const oy = clamp(orn.y, 0.08, 0.9) * LOGIC_H;
+      drawSingleOrnament(c, orn.type, ox, oy, orn.color || craftState.colors.secondary, breeze);
+    });
+  }
+
+  function drawSingleOrnament(c, type, x, y, col, breeze = 0) {
+    c.save();
+    c.translate(x, y);
+
+    if (type === 'pearl_ring_tassel') {
+      // 参考图2左侧：鎏金圆环内嵌大珍珠 + 玉珠红玛瑙串 + 香槟金长流苏
+      const topM = getScabbardMetricsAtY(135);
+      // 衔接鞘口金链
+      c.strokeStyle = col; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, -24); c.lineTo(topM.cx - topM.halfW - x + 4, 135 - y); c.stroke();
+      // 外金环
+      c.strokeStyle = col; c.lineWidth = 5;
+      c.beginPath(); c.arc(0, 0, 22, 0, Math.PI * 2); c.stroke();
+      // 环内温润白珍珠
+      const pg = c.createRadialGradient(-4, -4, 2, 0, 0, 13);
+      pg.addColorStop(0, '#FFFFFF'); pg.addColorStop(1, '#DFD5C5');
+      c.fillStyle = pg;
+      c.beginPath(); c.arc(0, 0, 13, 0, Math.PI * 2); c.fill();
+      // 垂珠串与红玛瑙珠
+      [[0, 32, 6, '#FAF4E8'], [0, 48, 4.5, col], [0, 64, 7.5, '#B8332A']].forEach(([bx, by, br, bc]) => {
+        c.fillStyle = bc; c.beginPath(); c.arc(bx + breeze * 0.2, by, br, 0, Math.PI * 2); c.fill();
+      });
+      // 香槟金垂顺长流苏
+      c.fillStyle = col;
+      c.beginPath(); c.roundRect(-7 + breeze * 0.3, 74, 14, 9, 4); c.fill();
+      for (let i = -5; i <= 5; i++) {
+        c.strokeStyle = i % 2 === 0 ? col : shadeHex(col, 0.2);
+        c.lineWidth = 2.1;
+        c.beginPath();
+        c.moveTo(i * 1.1 + breeze * 0.3, 83);
+        c.quadraticCurveTo(i * 1.8 + breeze * 0.7, 135, i * 2.4 + breeze, 188);
+        c.stroke();
+      }
+    } else if (type === 'top_ribbon_bow') {
+      // 参考图1五把刀鞘顶部的宽幅双翼蝴蝶结
+      c.fillStyle = col;
+      c.strokeStyle = shadeHex(col, -0.35);
+      c.lineWidth = 1.8;
+      // 左右双层飘带垂尾
+      [-1, 1].forEach(dir => {
+        c.beginPath();
+        c.moveTo(dir * 6, 4);
+        c.quadraticCurveTo(dir * 38, 36, dir * 48 + breeze * 0.4, 86);
+        c.lineTo(dir * 30 + breeze * 0.4, 78);
+        c.quadraticCurveTo(dir * 20, 38, 0, 8);
+        c.closePath(); c.fill(); c.stroke();
+        // 蝴蝶翼
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.bezierCurveTo(dir * 36, -28, dir * 64, -10, dir * 48, 14);
+        c.bezierCurveTo(dir * 34, 24, dir * 14, 10, 0, 4);
+        c.fill(); c.stroke();
+      });
+      // 中心花结心
+      c.fillStyle = shadeHex(col, 0.18);
+      c.beginPath(); c.roundRect(-10, -9, 20, 18, 6); c.fill(); c.stroke();
+    } else if (type === 'origami_crane_bell') {
+      // 参考图1右二：折纸千纸鹤 + 金铃铛 + 流苏
+      c.strokeStyle = '#D4A553'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(0, -45); c.lineTo(0, 58); c.stroke();
+      // 千纸鹤
+      c.fillStyle = col; c.strokeStyle = '#9E6E36'; c.lineWidth = 1.3;
+      c.beginPath();
+      c.moveTo(0, 0); c.lineTo(-26, -16); c.lineTo(-8, 4); c.closePath(); c.fill(); c.stroke();
+      c.beginPath();
+      c.moveTo(0, 0); c.lineTo(26, -14); c.lineTo(10, 5); c.closePath(); c.fill(); c.stroke();
+      c.beginPath();
+      c.moveTo(-8, 4); c.lineTo(0, -12); c.lineTo(10, 5); c.lineTo(0, 12); c.closePath(); c.fill(); c.stroke();
+      // 金铃铛
+      c.fillStyle = '#E6B85C';
+      c.beginPath(); c.arc(breeze * 0.4, 34, 9, Math.PI, 0); c.lineTo(9 + breeze * 0.4, 40); c.lineTo(-9 + breeze * 0.4, 40); c.closePath(); c.fill(); c.stroke();
+    } else if (type === 'heart_cloud_chain') {
+      // 参考图1左一：粉樱爱心与白云吊坠链
+      c.strokeStyle = '#E898AC'; c.lineWidth = 1.5; c.setLineDash([2, 3]);
+      c.beginPath(); c.moveTo(-12, -32); c.lineTo(-12, 26); c.moveTo(12, -32); c.lineTo(12, 38); c.stroke();
+      c.setLineDash([]);
+      // 粉色小爱心
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(-12, 34);
+      c.bezierCurveTo(-22, 24, -18, 14, -12, 20);
+      c.bezierCurveTo(-6, 14, -2, 24, -12, 34);
+      c.fill();
+      // 软萌小白云
+      c.fillStyle = '#FFFFFF'; c.strokeStyle = '#D4B2BC'; c.lineWidth = 1.2;
+      c.beginPath();
+      c.arc(12, 42, 8, 0, Math.PI * 2);
+      c.arc(5, 44, 6, 0, Math.PI * 2);
+      c.arc(19, 44, 6, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+    } else if (type === 'butterfly_pearl_chain') {
+      // 参考图1左二：珍珠弧链与紫蓝灵蝶
+      c.fillStyle = '#FFFDF9';
+      for (let i = -3; i <= 3; i++) {
+        c.beginPath(); c.arc(i * 6, -18 + Math.abs(i) * 3, 2.5, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = col; c.strokeStyle = '#4A3B78'; c.lineWidth = 1.2;
+      [-1, 1].forEach(dir => {
+        c.beginPath();
+        c.moveTo(0, 6);
+        c.bezierCurveTo(dir * 20, -10, dir * 24, 14, 0, 14);
+        c.fill(); c.stroke();
+      });
+    } else if (type === 'key_gem_chain') {
+      // 参考图1右一：古铜钥匙与切面紫水晶坠
+      c.strokeStyle = '#B89E68'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(-12, -30); c.lineTo(-12, 18); c.moveTo(10, -30); c.lineTo(10, 32); c.stroke();
+      // 古钥匙
+      c.strokeStyle = '#C9A86A'; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(-12, 4, 7, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(-12, 11); c.lineTo(-12, 28); c.lineTo(-6, 28); c.stroke();
+      // 切面宝石
+      c.fillStyle = col; c.strokeStyle = '#EAD8FF'; c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(10, 26); c.lineTo(20, 38); c.lineTo(10, 52); c.lineTo(0, 38); c.closePath();
+      c.fill(); c.stroke();
+    } else if (type === 'mini_tassel') {
+      c.fillStyle = '#D4A553'; c.beginPath(); c.arc(0, 0, 6, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = col; c.lineWidth = 2;
+      for (let i = -4; i <= 4; i++) {
+        c.beginPath(); c.moveTo(0, 5); c.quadraticCurveTo(i * 2.5 + breeze * 0.4, 34, i * 4 + breeze, 68); c.stroke();
+      }
+    } else if (type === 'jade_bead_drop') {
+      c.strokeStyle = '#C89B4B'; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(0, -18); c.lineTo(0, 42); c.stroke();
+      [[0, 0, 10], [0, 24, 8]].forEach(([bx, by, br]) => {
+        c.fillStyle = col; c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.arc(bx - 3, by - 3, 2.5, 0, Math.PI * 2); c.fill();
+      });
+    } else if (type === 'red_knot_charm') {
+      c.strokeStyle = col; c.lineWidth = 3.5;
+      c.beginPath();
+      c.moveTo(0, -14); c.lineTo(14, 0); c.lineTo(0, 14); c.lineTo(-14, 0); c.closePath();
+      c.stroke();
+      c.beginPath(); c.arc(-14, 0, 6, 0, Math.PI * 2); c.arc(14, 0, 6, 0, Math.PI * 2); c.stroke();
+    } else if (type === 'cloud_gold_charm') {
+      c.fillStyle = col; c.strokeStyle = '#FFF5D6'; c.lineWidth = 1.4;
+      c.beginPath();
+      c.arc(0, 0, 12, 0, Math.PI * 2);
+      c.arc(-10, 4, 8, 0, Math.PI * 2);
+      c.arc(10, 4, 8, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+    }
+    c.restore();
+  }
+
+  // Layer 8: HighlightLayer (鞘面立体高光弧与动态流光扫掠)
+  function drawHighlights(c, t) {
+    c.save();
+    traceScabbardBodyPath(c, 2);
+    c.clip();
+
+    // 左侧圆柱高光带
+    const specG = c.createLinearGradient(CX - 42, 0, CX + 42, 0);
+    specG.addColorStop(0, 'rgba(255,255,255,0)');
+    specG.addColorStop(0.22, 'rgba(255,255,255,0.18)');
+    specG.addColorStop(0.35, 'rgba(255,255,255,0.03)');
+    specG.addColorStop(1, 'rgba(0,0,0,0.18)');
+    c.fillStyle = specG;
+    c.fillRect(CX - 130, 115, 260, 680);
+
+    // 轻量流光扫过动画（Step 08 可开关，只影响展示不改数据）
+    if (craftState.polish.shimmer) {
+      const sweepY = ((t * 0.14) % 960) - 80;
+      const sg = c.createLinearGradient(0, sweepY - 55, 0, sweepY + 55);
+      sg.addColorStop(0, 'rgba(255, 248, 225, 0)');
+      sg.addColorStop(0.5, 'rgba(255, 248, 225, 0.22)');
+      sg.addColorStop(1, 'rgba(255, 248, 225, 0)');
+      c.fillStyle = sg;
+      c.fillRect(CX - 130, sweepY - 60, 260, 120);
+    }
+    c.restore();
+  }
+
+  // Layer 9: SelectionLayer (当前编辑步骤的区域虚线框与选中挂件光圈)
+  function drawSelection(c) {
+    if (!craftState.polish.showGuides) return;
+    const stepId = (STEPS_CONFIG[craftState.currentStep] || {}).id;
+    c.save();
+
+    if (stepId === 'pattern') {
+      const zy = ZONE_Y_MAP[craftState.selectedPatternZone] || 455;
+      const m = getScabbardMetricsAtY(zy);
+      c.strokeStyle = '#C44741';
+      c.lineWidth = 1.8;
+      c.setLineDash([5, 4]);
+      c.beginPath(); c.roundRect(m.cx - m.halfW - 10, zy - 75, (m.halfW + 10) * 2, 150, 12); c.stroke();
+      c.setLineDash([]);
+    } else if (stepId === 'nameplate' && craftState.nameplate.enabled) {
+      const m = getScabbardMetricsAtY(350);
+      c.strokeStyle = '#C89B4B';
+      c.lineWidth = 1.8;
+      c.setLineDash([4, 3]);
+      c.beginPath(); c.roundRect(m.cx - 28, 350 - 54, 56, 108, 12); c.stroke();
+      c.setLineDash([]);
+    } else if (stepId === 'ornament' && craftState.selectedOrnamentId) {
+      const orn = craftState.ornaments.find(o => o.id === craftState.selectedOrnamentId);
+      if (orn) {
+        const ox = orn.x * LOGIC_W, oy = orn.y * LOGIC_H;
+        c.strokeStyle = '#C44741';
+        c.lineWidth = 1.8;
+        c.setLineDash([4, 3]);
+        c.beginPath(); c.arc(ox, oy, 36, 0, Math.PI * 2); c.stroke();
+        c.setLineDash([]);
+      }
+    }
+    c.restore();
+  }
+
+  // 统一渲染入口
+  let rafId = null;
+  let dirty = true;
+
+  function requestRender() {
+    dirty = true;
+    if (!rafId) rafId = requestAnimationFrame(renderCanvas);
+  }
+
+  function renderFullWorkToContext(targetCtx, t, isExport = false) {
+    targetCtx.save();
+    const b = craftState.polish.brightness ?? 100;
+    const ct = craftState.polish.contrast ?? 100;
+    if (b !== 100 || ct !== 100) {
+      targetCtx.filter = `brightness(${b}%) contrast(${ct}%)`;
+    }
+    drawBackground(targetCtx);
+
+    const z = (!isExport && craftState.polish.zoom) ? craftState.polish.zoom : 1.0;
+    if (z !== 1.0) {
+      targetCtx.translate(CX, 450);
+      targetCtx.scale(z, z);
+      targetCtx.translate(-CX, -450);
+    }
+
+    drawBaseShape(targetCtx);
+    drawMaterialTexture(targetCtx);
+    drawBorderDecoration(targetCtx);
+    drawPatterns(targetCtx);
+    drawNameplate(targetCtx);
+    drawOrnaments(targetCtx, t);
+    drawHighlights(targetCtx, t);
+    if (!isExport) drawSelection(targetCtx);
+    targetCtx.restore();
+  }
+
+  function renderCanvas(t) {
+    rafId = null;
+    if (!dirty && !craftState.polish.shimmer) return;
+    dirty = false;
+
+    const dpr = viewBox.dpr || 1;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(
+      viewBox.scale * dpr, 0,
+      0, viewBox.scale * dpr,
+      viewBox.offsetX * dpr, viewBox.offsetY * dpr
+    );
+    renderFullWorkToContext(ctx, t, false);
+    ctx.restore();
+
+    if (craftState.polish.shimmer) {
+      rafId = requestAnimationFrame(renderCanvas);
+    }
+  }
+
+  /* ============================================================================
+   * 10. Pointer Interaction (点击选中、归一化挂件拖拽、点击切换纹样区、双击编辑铭牌文字)
+   * ============================================================================ */
+  let draggingOrnament = null;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = clientToLogicCoords(e);
+    const stepId = (STEPS_CONFIG[craftState.currentStep] || {}).id;
+
+    // 1) 优先检测是否点击在某个挂件上（支持拖拽调整归一化位置）
+    for (let i = craftState.ornaments.length - 1; i >= 0; i--) {
+      const orn = craftState.ornaments[i];
+      const ox = orn.x * LOGIC_W, oy = orn.y * LOGIC_H;
+      if (Math.hypot(pt.x - ox, pt.y - oy) < 42) {
+        recordHistory();
+        craftState.selectedOrnamentId = orn.id;
+        draggingOrnament = {
+          id: orn.id,
+          dx: ox - pt.x,
+          dy: oy - pt.y
+        };
+        canvas.setPointerCapture(e.pointerId);
+        sfx.chime(1520, 0.12, 0.05);
+        renderDock();
+        requestRender();
+        return;
+      }
+    }
+
+    // 2) 在「纹样」步：点击鞘身上/中/下区域直接切换当前编辑区
+    if (stepId === 'pattern') {
+      if (pt.y < 340) craftState.selectedPatternZone = 'upper';
+      else if (pt.y < 555) craftState.selectedPatternZone = 'middle';
+      else craftState.selectedPatternZone = 'lower';
+      sfx.chime(1380, 0.1, 0.04);
+      renderDock();
+      requestRender();
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!draggingOrnament) return;
+    const pt = clientToLogicCoords(e);
+    const orn = craftState.ornaments.find(o => o.id === draggingOrnament.id);
+    if (!orn) return;
+    orn.x = Number(clamp((pt.x + draggingOrnament.dx) / LOGIC_W, 0.15, 0.85).toFixed(3));
+    orn.y = Number(clamp((pt.y + draggingOrnament.dy) / LOGIC_H, 0.10, 0.88).toFixed(3));
+    requestRender();
+  });
+
+  const stopOrnamentDrag = () => {
+    if (draggingOrnament) {
+      draggingOrnament = null;
+      scheduleSave();
+    }
+  };
+  canvas.addEventListener('pointerup', stopOrnamentDrag);
+  canvas.addEventListener('pointercancel', stopOrnamentDrag);
+
+  // 双击画布铭牌区域，直接聚焦或弹出铭牌文字编辑
+  canvas.addEventListener('dblclick', (e) => {
+    const pt = clientToLogicCoords(e);
+    const m = getScabbardMetricsAtY(350);
+    if (Math.abs(pt.x - m.cx) < 60 && Math.abs(pt.y - 350) < 85) {
+      goToStep(5); // 跳转到 Step 06 铭牌
+      setTimeout(() => {
+        const inp = document.getElementById('plaqueTextInput');
+        if (inp) { inp.focus(); inp.select(); }
+      }, 60);
+    }
+  });
+
+  /* ============================================================================
+   * 11. Step Controller & 12. Dock Renderer (9步校验与底部面板动态渲染)
+   * ============================================================================ */
+  let activeColorSlot = 'primary';
+
+  function goToStep(stepIdx) {
+    const target = clamp(stepIdx, 0, STEPS_CONFIG.length - 1);
+    craftState.currentStep = target;
+    if (!craftState.completedSteps.includes(target)) {
+      craftState.completedSteps.push(target);
+    }
+    syncUI();
+    scheduleSave();
+    if (STEPS_CONFIG[target].id === 'finish') {
+      openFinishModal();
+    }
+  }
+
+  function renderHeaderAndStepper() {
+    const typeLabel = craftState.type === 'sword' ? '剑鞘装饰' : '刀鞘装饰';
+    document.getElementById('headerTitleText').textContent = `云章锦鞘 · ${craftState.name || typeLabel}`;
+
+    document.querySelectorAll('#scabbardTypeTabs .type-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.type === craftState.type);
+    });
+
+    const bar = document.getElementById('stepperBar');
+    bar.innerHTML = '';
+    STEPS_CONFIG.forEach((st, idx) => {
+      const item = document.createElement('span');
+      const isDone = craftState.completedSteps.includes(idx) && idx !== craftState.currentStep;
+      item.className = `step-item ${idx === craftState.currentStep ? 'active' : ''} ${isDone ? 'done' : ''}`;
+      item.textContent = `${isDone ? '✓' : (idx + 1) + '.'}${st.name}`;
+      item.onclick = () => goToStep(idx);
+      bar.appendChild(item);
+    });
+
+    // 浮窗浅色/深色主题同步
+    const sc = SCENE_LIBRARY.find(s => s.id === craftState.scene) || SCENE_LIBRARY[0];
+    const sceneBtn = document.getElementById('sceneCycleBtn');
+    const guideBtn = document.getElementById('guideToggleBtn');
+    const zoomBtn = document.getElementById('zoomToggleBtn');
+    const hud = document.getElementById('stageHud');
+    const hint = document.getElementById('stageHint');
+
+    sceneBtn.textContent = `场景：${sc.name}`;
+    guideBtn.textContent = `辅助线：${craftState.polish.showGuides ? '开' : '关'}`;
+    zoomBtn.textContent = `视角：${craftState.polish.zoom > 1.05 ? '特写' : '全景'}`;
+    [sceneBtn, guideBtn, zoomBtn, hud, hint].forEach(el => el.classList.toggle('light', sc.isLight));
+
+    // HUD 状态更新
+    const presetObj = STYLE_PRESETS.find(p => p.id === craftState.style);
+    const matObj = MATERIAL_LIBRARY.find(m => m.id === craftState.material) || MATERIAL_LIBRARY[0];
+    document.getElementById('hudTypeVal').textContent = `${craftState.type === 'sword' ? '剑鞘' : '刀鞘'}·${presetObj ? presetObj.name : '自定'}`;
+    document.getElementById('hudMatVal').textContent = matObj.name;
+    document.getElementById('hudPatVal').textContent = `${craftState.patterns.length} 处纹样`;
+    document.getElementById('hudPlaqueVal').textContent = craftState.nameplate.enabled ? `「${craftState.nameplate.text || '无'}」` : '未设铭牌';
+  }
+
+  function renderDock() {
+    const dock = document.getElementById('bottomDock');
+    const hintEl = document.getElementById('stageHint');
+    const curStep = STEPS_CONFIG[craftState.currentStep] || STEPS_CONFIG[0];
+    const sid = curStep.id;
+    dock.innerHTML = '';
+
+    // Step 01: 选择作品类型与预设风格
+    if (sid === 'type') {
+      hintEl.textContent = '点击任意风格卡片实时切换造型与华丽花纹，也可随时单独修改每个部件';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>`;
+      dock.appendChild(head);
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      STYLE_PRESETS.forEach(pr => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${craftState.style === pr.id ? 'active' : ''}`;
+        card.innerHTML = `
+          <div style="display:flex;gap:3px;">
+            <span class="color-dot" style="background:${pr.colors.primary};"></span>
+            <span class="color-dot" style="background:${pr.colors.secondary};"></span>
+          </div>
+          <div class="thumb-label">${pr.name}</div>
+          <div class="thumb-sub">${pr.sub}</div>
+        `;
+        card.onclick = () => {
+          recordHistory();
+          const keepStep = craftState.currentStep;
+          const keepDone = [...craftState.completedSteps];
+          craftState = createCraftStateFromPreset(pr.id);
+          craftState.currentStep = keepStep;
+          craftState.completedSteps = keepDone;
+          invalidateTextureCache();
+          sfx.chime(1480, 0.16, 0.06);
+          syncUI(); scheduleSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+    }
+
+    // Step 02: 选择基础配色
+    else if (sid === 'color') {
+      hintEl.textContent = '切换主色（鞘身）、辅助色（边框/金属）、点缀色，全部以 HEX 实时渲染';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab ${activeColorSlot === 'primary' ? 'active' : ''}" data-slot="primary">主色</button>
+          <button type="button" class="sub-tab ${activeColorSlot === 'secondary' ? 'active' : ''}" data-slot="secondary">辅助色</button>
+          <button type="button" class="sub-tab ${activeColorSlot === 'accent' ? 'active' : ''}" data-slot="accent">点缀色</button>
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            HEX <input type="color" id="hexPickerInput" value="${craftState.colors[activeColorSlot]}" style="width:15px;height:15px;border:none;background:none;">
+          </label>
+        </div>`;
+      dock.appendChild(head);
+head.querySelectorAll('[data-slot]').forEach(btn => {
+        btn.onclick = () => { activeColorSlot = btn.dataset.slot; renderDock(); };
+      });
+      head.querySelector('#hexPickerInput').onchange = (e) => {
+        recordHistory();
+        craftState.colors[activeColorSlot] = e.target.value;
+        if (activeColorSlot === 'primary') invalidateTextureCache();
+        sfx.chime(1520, 0.14, 0.05);
+        syncUI(); scheduleSave();
+      };
+
+      const grid = document.createElement('div'); grid.className = 'color-grid';
+      (COLOR_OPTIONS[activeColorSlot] || COLOR_OPTIONS.primary).forEach(cObj => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `color-pill ${craftState.colors[activeColorSlot].toLowerCase() === cObj.hex.toLowerCase() ? 'active' : ''}`;
+        pill.innerHTML = `<span class="color-dot" style="background:${cObj.hex};"></span><span class="color-name">${cObj.name}</span>`;
+        pill.onclick = () => {
+          recordHistory();
+          craftState.colors[activeColorSlot] = cObj.hex;
+          if (activeColorSlot === 'primary') invalidateTextureCache();
+          sfx.chime(1540, 0.12, 0.05);
+          syncUI(); scheduleSave();
+        };
+        grid.appendChild(pill);
+      });
+      dock.appendChild(grid);
+    }
+
+    // Step 03: 选择表面材质
+    else if (sid === 'material') {
+      const curMat = MATERIAL_LIBRARY.find(m => m.id === craftState.material) || MATERIAL_LIBRARY[0];
+      hintEl.textContent = `${curMat.name}：${curMat.desc}（固定随机种子，重绘纹理保持一致）`;
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab" id="reseedTexBtn">换一组纹理脉络 ↻</button>
+        </div>`;
+      dock.appendChild(head);
+      head.querySelector('#reseedTexBtn').onclick = () => {
+        recordHistory();
+        craftState.seed = Math.floor(Math.random() * 90000) + 10000;
+        invalidateTextureCache();
+        sfx.chime(1420, 0.12, 0.05);
+        requestRender(); scheduleSave();
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      MATERIAL_LIBRARY.forEach(mat => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${craftState.material === mat.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${mat.name}</div><div class="thumb-sub">${mat.desc.slice(0, 7)}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          craftState.material = mat.id;
+          invalidateTextureCache();
+          sfx.chime(1480, 0.14, 0.05);
+          syncUI(); scheduleSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+    }
+
+    // Step 04: 设计装饰边框
+    else if (sid === 'border') {
+      hintEl.textContent = '边框作为独立图层渲染，可自由调整样式、边框颜色与粗细';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            边框色 <input type="color" id="borderColorInput" value="${craftState.border.color || craftState.colors.secondary}" style="width:15px;height:15px;border:none;background:none;">
+          </label>
+        </div>`;
+      dock.appendChild(head);
+      head.querySelector('#borderColorInput').onchange = (e) => {
+        recordHistory();
+        craftState.border.color = e.target.value;
+        requestRender(); scheduleSave();
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      BORDER_LIBRARY.forEach(b => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${craftState.border.type === b.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${b.name}</div><div class="thumb-sub">${b.sub}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          craftState.border.type = b.id;
+          sfx.chime(1520, 0.12, 0.05);
+          syncUI(); scheduleSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+
+      const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+      sliders.innerHTML = `
+        <label class="slider-item"><span class="lbl">边框线宽</span><input type="range" id="borderWidthRange" min="1" max="6" step="0.5" value="${craftState.border.width || 3}"><span class="val">${craftState.border.width || 3}px</span></label>
+      `;
+      dock.appendChild(sliders);
+      bindRange(sliders.querySelector('#borderWidthRange'), (v) => { craftState.border.width = v; }, 'px');
+    }
+
+    // Step 05: 添加主体纹样（支持上部/中部/下部独立配置、颜色、缩放、透明度与删除）
+    else if (sid === 'pattern') {
+      const curZone = craftState.selectedPatternZone || 'lower';
+      const curPat = craftState.patterns.find(p => p.zone === curZone);
+      hintEl.textContent = '可点击画布上/中/下区切换部位，每个部位可自由组合不同花纹';
+
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab ${curZone === 'upper' ? 'active' : ''}" data-zone="upper">上部</button>
+          <button type="button" class="sub-tab ${curZone === 'middle' ? 'active' : ''}" data-zone="middle">中部</button>
+          <button type="button" class="sub-tab ${curZone === 'lower' ? 'active' : ''}" data-zone="lower">下部</button>
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            纹色 <input type="color" id="patColorInput" value="${(curPat && curPat.color) || craftState.colors.secondary}" style="width:14px;height:14px;border:none;background:none;">
+          </label>
+          <button type="button" class="sub-tab" id="delZonePatBtn" style="color:var(--cinnabar);">清除此区</button>
+        </div>`;
+      dock.appendChild(head);
+
+      head.querySelectorAll('[data-zone]').forEach(btn => {
+        btn.onclick = () => {
+          craftState.selectedPatternZone = btn.dataset.zone;
+          renderDock(); requestRender();
+        };
+      });
+      head.querySelector('#patColorInput').onchange = (e) => {
+        if (!curPat) return;
+        recordHistory();
+        curPat.color = e.target.value;
+        requestRender(); scheduleSave();
+      };
+      head.querySelector('#delZonePatBtn').onclick = () => {
+        const idx = craftState.patterns.findIndex(p => p.zone === curZone);
+        if (idx >= 0) {
+          recordHistory();
+          craftState.patterns.splice(idx, 1);
+          sfx.chime(1080, 0.12, 0.05);
+          syncUI(); scheduleSave();
+        }
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      Object.values(PATTERN_LIBRARY).forEach(pt => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${curPat && curPat.type === pt.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${pt.name}</div><div class="thumb-sub">${pt.sub}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          const existing = craftState.patterns.find(p => p.zone === curZone);
+          if (existing) {
+            existing.type = pt.id;
+          } else {
+            craftState.patterns.push({
+              id: `pat_${Date.now()}`,
+              type: pt.id,
+              zone: curZone,
+              color: craftState.colors.secondary,
+              scale: 1.05,
+              opacity: 0.94
+            });
+          }
+          sfx.chime(1580, 0.14, 0.06);
+          syncUI(); scheduleSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+
+      if (curPat) {
+        const scVal = Math.round((curPat.scale || 1) * 100);
+        const opVal = Math.round((curPat.opacity ?? 0.92) * 100);
+        const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+        sliders.innerHTML = `
+          <label class="slider-item"><span class="lbl">纹样大小</span><input type="range" id="patScaleRange" min="65" max="145" value="${scVal}"><span class="val">${scVal}%</span></label>
+          <label class="slider-item"><span class="lbl">透明度</span><input type="range" id="patOpacityRange" min="25" max="100" value="${opVal}"><span class="val">${opVal}%</span></label>
+        `;
+        dock.appendChild(sliders);
+        bindRange(sliders.querySelector('#patScaleRange'), (v) => { curPat.scale = v / 100; }, '%');
+        bindRange(sliders.querySelector('#patOpacityRange'), (v) => { curPat.opacity = v / 100; }, '%');
+      }
+    }
+
+    // Step 06: 添加装饰铭牌
+    else if (sid === 'nameplate') {
+      const np = craftState.nameplate;
+      hintEl.textContent = '支持自由编辑中文题刻、切换云头/青铜/玉牌样式，也可选择“不设铭牌”';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab ${np.enabled ? 'active' : ''}" id="togglePlaqueBtn">${np.enabled ? '铭牌：已启用' : '铭牌：不添加'}</button>
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            牌色 <input type="color" id="plaqueBgColor" value="${np.color || '#2B2420'}" style="width:14px;height:14px;border:none;background:none;">
+          </label>
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            字色 <input type="color" id="plaqueTxtColor" value="${np.textColor || '#E8C57B'}" style="width:14px;height:14px;border:none;background:none;">
+          </label>
+        </div>`;
+      dock.appendChild(head);
+
+      head.querySelector('#togglePlaqueBtn').onclick = () => {
+        recordHistory();
+        np.enabled = !np.enabled;
+        sfx.chime(1420, 0.12, 0.05);
+        syncUI(); scheduleSave();
+      };
+      head.querySelector('#plaqueBgColor').onchange = (e) => {
+        recordHistory(); np.color = e.target.value; requestRender(); scheduleSave();
+      };
+      head.querySelector('#plaqueTxtColor').onchange = (e) => {
+        recordHistory(); np.textColor = e.target.value; requestRender(); scheduleSave();
+      };
+
+      const inputRow = document.createElement('div'); inputRow.className = 'inline-input-row';
+      inputRow.innerHTML = `
+        <input type="text" class="inline-input" id="plaqueTextInput" maxlength="3" placeholder="输入1~3个汉字（如：青云）" value="${np.text || '青云'}">
+        ${['青云', '长安', '归鸿', '玄霜', '云间'].map(w => `<button type="button" class="sub-tab preset-word" data-w="${w}">${w}</button>`).join('')}
+      `;
+      dock.appendChild(inputRow);
+
+      const txtInp = inputRow.querySelector('#plaqueTextInput');
+      txtInp.oninput = (e) => {
+        np.enabled = true;
+        np.text = e.target.value.slice(0, 3);
+        renderHeaderAndStepper();
+        requestRender();
+        scheduleSave();
+      };
+      inputRow.querySelectorAll('.preset-word').forEach(btn => {
+        btn.onclick = () => {
+          recordHistory();
+          np.enabled = true;
+          np.text = btn.dataset.w;
+          sfx.chime(1560, 0.12, 0.05);
+          syncUI(); scheduleSave();
+        };
+      });
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      NAMEPLATE_STYLES.forEach(st => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${np.enabled && np.style === st.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${st.name}</div><div class="thumb-sub">${st.sub}</div>`;
+        card.onclick = () => {
+          recordHistory();
+          np.enabled = true;
+          np.style = st.id;
+          sfx.chime(1520, 0.12, 0.05);
+          syncUI(); scheduleSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+    }
+
+    // Step 07: 添加装饰挂件（归一化坐标存储，支持在画布上自由拖拽位置、改色与删除）
+    else if (sid === 'ornament') {
+      const selOrn = craftState.ornaments.find(o => o.id === craftState.selectedOrnamentId) || craftState.ornaments[0];
+      hintEl.textContent = '点击卡片添置挂件，在中央画布上直接用鼠标/手指拖动挂件可任意摆放位置';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title} (已挂 ${craftState.ornaments.length} 件)</div>
+        <div class="dock-tabs">
+          <label class="sub-tab" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+            挂件色 <input type="color" id="ornColorInput" value="${(selOrn && selOrn.color) || craftState.colors.secondary}" style="width:14px;height:14px;border:none;background:none;">
+          </label>
+          <button type="button" class="sub-tab" id="delOrnBtn" style="color:var(--cinnabar);">移除选中</button>
+          <button type="button" class="sub-tab" id="clearOrnBtn">全部清空</button>
+        </div>`;
+      dock.appendChild(head);
+
+      head.querySelector('#ornColorInput').onchange = (e) => {
+        if (!selOrn) return;
+        recordHistory();
+        selOrn.color = e.target.value;
+        requestRender(); scheduleSave();
+      };
+      head.querySelector('#delOrnBtn').onclick = () => {
+        if (!craftState.ornaments.length) return;
+        recordHistory();
+        const idx = craftState.ornaments.findIndex(o => o.id === craftState.selectedOrnamentId);
+        if (idx >= 0) craftState.ornaments.splice(idx, 1);
+        else craftState.ornaments.pop();
+        craftState.selectedOrnamentId = craftState.ornaments[0] ? craftState.ornaments[0].id : null;
+        sfx.chime(1060, 0.12, 0.05);
+        syncUI(); scheduleSave();
+      };
+      head.querySelector('#clearOrnBtn').onclick = () => {
+        if (!craftState.ornaments.length) return;
+        recordHistory();
+        craftState.ornaments = [];
+        craftState.selectedOrnamentId = null;
+        sfx.chime(980, 0.12, 0.05);
+        syncUI(); scheduleSave();
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      ORNAMENT_LIBRARY.forEach(ol => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${selOrn && selOrn.type === ol.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${ol.name}</div><div class="thumb-sub">${ol.sub}</div>`;
+        card.onclick = () => {
+          if (craftState.ornaments.length >= 6) return;
+          recordHistory();
+          const isTopBow = ol.id === 'top_ribbon_bow';
+          const count = craftState.ornaments.length;
+          const newOrn = {
+            id: `orn_${Date.now()}_${Math.floor(Math.random() * 999)}`,
+            type: ol.id,
+            color: craftState.colors.secondary,
+            x: isTopBow ? 0.50 : (count % 2 === 0 ? 0.36 : 0.62),
+            y: isTopBow ? 0.14 : Number(clamp(0.25 + count * 0.08, 0.2, 0.72).toFixed(2))
+          };
+          craftState.ornaments.push(newOrn);
+          craftState.selectedOrnamentId = newOrn.id;
+          sfx.chime(1620, 0.14, 0.06);
+          syncUI(); scheduleSave();
+        };
+        scroll.appendChild(card);
+      });
+      dock.appendChild(scroll);
+    }
+
+    // Step 08: 整体修饰（亮度、对比度、4种背景场景、流光扫掠与辅助线开关）
+    else if (sid === 'polish') {
+      hintEl.textContent = '切换宣纸白/深色木桌/米黄绢布等展示场景，或调节整体亮度与对比度';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          ${SCENE_LIBRARY.map(sc => `<button type="button" class="sub-tab ${craftState.scene === sc.id ? 'active' : ''}" data-sc="${sc.id}">${sc.name}</button>`).join('')}
+        </div>`;
+      dock.appendChild(head);
+      head.querySelectorAll('[data-sc]').forEach(btn => {
+        btn.onclick = () => {
+          recordHistory();
+          craftState.scene = btn.dataset.sc;
+          sfx.chime(1480, 0.12, 0.05);
+          syncUI(); scheduleSave();
+        };
+      });
+
+      const bVal = craftState.polish.brightness ?? 100;
+      const cVal = craftState.polish.contrast ?? 100;
+      const sliders = document.createElement('div'); sliders.className = 'sliders-grid';
+      sliders.innerHTML = `
+        <label class="slider-item"><span class="lbl">整体亮度</span><input type="range" id="brightRange" min="75" max="125" value="${bVal}"><span class="val">${bVal}%</span></label>
+        <label class="slider-item"><span class="lbl">装饰对比</span><input type="range" id="contrastRange" min="80" max="130" value="${cVal}"><span class="val">${cVal}%</span></label>
+      `;
+      dock.appendChild(sliders);
+      bindRange(sliders.querySelector('#brightRange'), (v) => { craftState.polish.brightness = v; }, '%');
+      bindRange(sliders.querySelector('#contrastRange'), (v) => { craftState.polish.contrast = v; }, '%');
+    }
+
+    // Step 09: 完成作品
+    else {
+      hintEl.textContent = '作品已完备！可打开典藏卡弹窗修改题名、导出高清 PNG 或存入博古阁';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-title">${curStep.title}</div>
+        <div class="dock-tabs">
+          <button type="button" class="sub-tab active" id="reopenFinishBtn">打开成品典藏卡 ✦</button>
+        </div>`;
+      dock.appendChild(head);
+      head.querySelector('#reopenFinishBtn').onclick = () => openFinishModal();
+    }
+
+    // 底部通用上一步 / 下一步导航栏
+    const nav = document.createElement('div'); nav.className = 'dock-action-row';
+    if (craftState.currentStep > 0) {
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn';
+      prevBtn.textContent = '‹ 上一步';
+      prevBtn.onclick = () => goToStep(craftState.currentStep - 1);
+      nav.appendChild(prevBtn);
+    }
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn';
+    if (craftState.currentStep < STEPS_CONFIG.length - 1) {
+      const nextSt = STEPS_CONFIG[craftState.currentStep + 1];
+      nextBtn.textContent = `下一步：${nextSt.name} ›`;
+      nextBtn.onclick = () => goToStep(craftState.currentStep + 1);
+    } else {
+      nextBtn.textContent = '生成成品典藏卡 ✦';
+      nextBtn.onclick = () => openFinishModal();
+    }
+    nav.appendChild(nextBtn);
+    dock.appendChild(nav);
+  }
+
+  function bindRange(inputEl, onVal, unit = '') {
+    if (!inputEl) return;
+    let saved = false;
+    inputEl.addEventListener('pointerdown', () => { saved = false; });
+    inputEl.addEventListener('input', (e) => {
+      if (!saved) { recordHistory(); saved = true; }
+      const v = Number(e.target.value);
+      onVal(v);
+      const valEl = inputEl.parentElement.querySelector('.val');
+      if (valEl) valEl.textContent = `${v}${unit}`;
+      requestRender();
+    });
+    inputEl.addEventListener('change', () => scheduleSave());
+  }
+
+  /* ============================================================================
+   * 13. IndexedDB Manager (HanCraftScabbardDB -> crafts / settings / snapshots)
+   * ============================================================================ */
+  const DB_NAME = 'HanCraftScabbardDB';
+  const DB_VER = 1;
+
+  function openScabbardDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('浏览器不支持 IndexedDB'));
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('crafts')) db.createObjectStore('crafts', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
+        if (!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots', { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function setSaveBadge(msg, ok = true) {
+    const txt = document.getElementById('saveStatusText');
+    const dot = document.getElementById('saveDot');
+    if (txt) txt.textContent = msg;
+    if (dot) dot.style.background = ok ? '#75D4B4' : '#E88B74';
+  }
+
+  async function saveCraftToIDB(snapshotBlob = null) {
+    craftState.updatedAt = Date.now();
+    const record = {
+      id: craftState.id || 'default_scabbard',
+      name: craftState.name || '未命名装饰鞘',
+      type: craftState.type,
+      craftState: cloneState(craftState),
+      createdAt: craftState.createdAt || Date.now(),
+      updatedAt: craftState.updatedAt
+    };
+    try {
+      const db = await openScabbardDB();
+      await new Promise((resolve, reject) => {
+        const stores = snapshotBlob ? ['crafts', 'settings', 'snapshots'] : ['crafts', 'settings'];
+        const tx = db.transaction(stores, 'readwrite');
+        tx.objectStore('crafts').put(record);
+        tx.objectStore('settings').put({
+          key: 'user_prefs',
+          lastCraftId: record.id,
+          lastSelectedType: record.type,
+          theme: craftState.scene
+        });
+        if (snapshotBlob) {
+          tx.objectStore('snapshots').put({ id: record.id, blob: snapshotBlob, updatedAt: Date.now() });
+        }
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      setSaveBadge('已自动保存至 IndexedDB', true);
+    } catch (err) {
+      setSaveBadge('数据库暂存受限，已保留内存作品', false);
+    }
+  }
+
+  async function loadLastCraftFromIDB() {
+    try {
+      const db = await openScabbardDB();
+      const pref = await new Promise((resolve) => {
+        const tx = db.transaction('settings', 'readonly');
+        const r = tx.objectStore('settings').get('user_prefs');
+        r.onsuccess = () => resolve(r.result || null);
+        r.onerror = () => resolve(null);
+      });
+      if (!pref || !pref.lastCraftId) return null;
+      return await new Promise((resolve) => {
+        const tx = db.transaction('crafts', 'readonly');
+        const r = tx.objectStore('crafts').get(pref.lastCraftId);
+        r.onsuccess = () => resolve(r.result || null);
+        r.onerror = () => resolve(null);
+      });
+    } catch (_) { return null; }
+  }
+
+  async function listAllCraftsFromIDB() {
+    try {
+      const db = await openScabbardDB();
+      const crafts = await new Promise((resolve) => {
+        const tx = db.transaction('crafts', 'readonly');
+        const r = tx.objectStore('crafts').getAll();
+        r.onsuccess = () => resolve(r.result || []);
+        r.onerror = () => resolve([]);
+      });
+      const snaps = await new Promise((resolve) => {
+        const tx = db.transaction('snapshots', 'readonly');
+        const r = tx.objectStore('snapshots').getAll();
+        r.onsuccess = () => resolve(r.result || []);
+        r.onerror = () => resolve([]);
+      });
+      const snapMap = {};
+      snaps.forEach(s => { if (s.blob) snapMap[s.id] = URL.createObjectURL(s.blob); });
+      return crafts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map(c => ({
+        ...c,
+        thumbUrl: snapMap[c.id] || ''
+      }));
+    } catch (_) { return []; }
+  }
+
+  async function deleteCraftFromIDB(id) {
+    try {
+      const db = await openScabbardDB();
+      await new Promise((resolve) => {
+        const tx = db.transaction(['crafts', 'snapshots'], 'readwrite');
+        tx.objectStore('crafts').delete(id);
+        tx.objectStore('snapshots').delete(id);
+        tx.oncomplete = resolve;
+      });
+    } catch (_) {}
+  }
+
+  let saveTimer = null;
+  function scheduleSave() {
+    setSaveBadge('正在同步更改…', true);
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { saveCraftToIDB(); }, 450);
+  }
+
+  /* ============================================================================
+   * 15. Export Manager (独立 760×1040 高清典藏卡渲染 + Canvas.toBlob 持久化)
+   * ============================================================================ */
+  async function openFinishModal() {
+    document.getElementById('finishNameInput').value = craftState.name || '玄夜鎏金牡丹鞘';
+    await buildHighResPosterCard();
+    document.getElementById('finishModal').classList.add('show');
+    sfx.chord();
+  }
+
+  async function buildHighResPosterCard() {
+    craftState.name = document.getElementById('finishNameInput').value.trim() || '云章锦鞘';
+    renderHeaderAndStepper();
+
+    const poster = document.createElement('canvas');
+    poster.width = 760; poster.height = 1040;
+    const pc = poster.getContext('2d');
+
+    // 1. 宣纸底板与汉风烫金框
+    pc.fillStyle = '#F9F4EA';
+    pc.fillRect(0, 0, 760, 1040);
+    pc.strokeStyle = '#C89B4B'; pc.lineWidth = 3;
+    pc.strokeRect(20, 20, 720, 1000);
+    pc.strokeStyle = 'rgba(200, 155, 75, 0.38)'; pc.lineWidth = 1.2;
+    pc.strokeRect(28, 28, 704, 984);
+
+    // 2. 独立离屏高清重绘完整作品（不含辅助线与编辑按钮）
+    const workCanvas = document.createElement('canvas');
+    workCanvas.width = LOGIC_W; workCanvas.height = LOGIC_H;
+    renderFullWorkToContext(workCanvas.getContext('2d'), performance.now(), true);
+
+    pc.save();
+    pc.beginPath(); pc.roundRect(44, 42, 672, 700, 16); pc.clip();
+    pc.drawImage(workCanvas, 0, 20, 720, 820, 44, 42, 672, 700);
+    pc.restore();
+    pc.strokeStyle = '#DFD1BC'; pc.lineWidth = 2;
+    pc.beginPath(); pc.roundRect(44, 42, 672, 700, 16); pc.stroke();
+
+    // 3. 作品题名、朱砂印章与工艺纪要
+    pc.fillStyle = '#28211E';
+    pc.font = '800 32px "Songti SC", "STSong", serif';
+    pc.textAlign = 'left';
+    pc.fillText(craftState.name, 48, 792);
+
+    // 朱砂方印
+    pc.fillStyle = '#C44741';
+    pc.beginPath(); pc.roundRect(652, 758, 60, 60, 8); pc.fill();
+    pc.fillStyle = '#FFFDF9';
+    pc.font = '800 18px "Songti SC", serif';
+    pc.textAlign = 'center';
+    pc.fillText('云章', 682, 782);
+    pc.fillText('锦鞘', 682, 806);
+
+    const typeName = craftState.type === 'sword' ? '汉风剑鞘装饰' : '汉风刀鞘装饰';
+    const presetObj = STYLE_PRESETS.find(p => p.id === craftState.style);
+    const matObj = MATERIAL_LIBRARY.find(m => m.id === craftState.material) || MATERIAL_LIBRARY[0];
+    const patNames = craftState.patterns.map(p => (PATTERN_LIBRARY[p.type] || {}).name).filter(Boolean).join(' · ') || '素面无纹';
+
+    pc.textAlign = 'left';
+    pc.fillStyle = '#6E5A4F';
+    pc.font = '700 17px "Songti SC", serif';
+    pc.fillText(`形制：${typeName}（${presetObj ? presetObj.name : '自定风格'}）   材质：${matObj.name}`, 48, 832);
+
+    pc.fillStyle = '#8C7A6E';
+    pc.font = '600 15.5px "Songti SC", serif';
+    pc.fillText(`纹样：${patNames}`, 48, 864);
+    pc.fillText(`铭牌：${craftState.nameplate.enabled ? '「' + craftState.nameplate.text + '」' : '无'}   挂饰：${craftState.ornaments.length} 件   主色：${craftState.colors.primary}`, 48, 894);
+
+    // 色卡圆点展示
+    [craftState.colors.primary, craftState.colors.secondary, craftState.colors.accent].forEach((hex, i) => {
+      pc.fillStyle = hex;
+      pc.beginPath(); pc.arc(54 + i * 32, 932, 10, 0, Math.PI * 2); pc.fill();
+      pc.strokeStyle = 'rgba(0,0,0,0.2)'; pc.lineWidth = 1.2; pc.stroke();
+    });
+
+    const d = new Date();
+    const timeStr = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+    // 若有名士手绘落款 SVG，安全栅格化绘制至右下留白区
+    if (window.__scabCoSignatureSvg) {
+      await new Promise((resolve) => {
+        const img = new Image();
+        const timer = setTimeout(resolve, 1200);
+        img.onload = () => {
+          clearTimeout(timer);
+          try { pc.drawImage(img, 486, 898, 220, 64); } catch (_) {}
+          resolve();
+        };
+        img.onerror = () => { clearTimeout(timer); resolve(); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(window.__scabCoSignatureSvg);
+      });
+    }
+
+    pc.fillStyle = '#A6968A';
+    pc.font = '600 13.5px "Songti SC", serif';
+    pc.fillText(`岁次东汉 · ${timeStr} 匠心封存（非功能性文化展示道具）`, 48, 982);
+
+    const dataUrl = poster.toDataURL('image/png');
+    document.getElementById('posterImage').src = dataUrl;
+    document.getElementById('finishSummaryText').textContent =
+      `${typeName} · ${matObj.name} · ${patNames}（完成时间：${timeStr}）`;
+
+    if (typeof window.__scabOnPosterReady === 'function') {
+      try { window.__scabOnPosterReady(dataUrl); } catch (_) {}
+    }
+
+    // 使用 Canvas.toBlob() 将快照存入 IndexedDB snapshots 仓库
+    poster.toBlob((blob) => {
+      saveCraftToIDB(blob);
+    }, 'image/png');
+  }
+
+  async function renderGalleryList() {
+    const listEl = document.getElementById('galleryList');
+    const items = await listAllCraftsFromIDB();
+    if (!items.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:28px 10px;font-size:12px;color:var(--lacquer-light);">藏品阁尚空，设计或封存的刀鞘/剑鞘将自动保存在此。</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    items.forEach(item => {
+      const d = new Date(item.updatedAt || item.createdAt || Date.now());
+      const ts = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const typeStr = item.type === 'sword' ? '剑鞘装饰' : '刀鞘装饰';
+      const card = document.createElement('div'); card.className = 'history-card';
+      card.innerHTML = `
+        ${item.thumbUrl ? `<img class="history-thumb" src="${item.thumbUrl}" alt="${item.name}">` : `<div class="history-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#9A8A80;">锦鞘</div>`}
+        <div class="history-meta">
+          <div class="history-title">${item.name || '未命名锦鞘'}</div>
+          <div class="history-desc">${typeStr} · ${(item.craftState && item.craftState.patterns ? item.craftState.patterns.length : 0)} 处纹饰</div>
+          <div class="history-time">${ts}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <button type="button" class="small-pill-btn load-btn">加载编辑</button>
+          <button type="button" class="small-pill-btn del-btn" style="color:var(--cinnabar);">删去</button>
+        </div>
+      `;
+      card.querySelector('.load-btn').onclick = () => {
+        if (item.craftState) {
+          recordHistory();
+          craftState = cloneState(item.craftState);
+          invalidateTextureCache();
+          syncUI();
+        }
+        document.getElementById('galleryModal').classList.remove('show');
+        sfx.chime(1520, 0.14, 0.06);
+      };
+      card.querySelector('.del-btn').onclick = async () => {
+        await deleteCraftFromIDB(item.id);
+        renderGalleryList();
+      };
+      listEl.appendChild(card);
+    });
+  }
+
+  /* ============================================================================
+   * 16. App Initialization (全局事件绑定、自动恢复与启动)
+   * ============================================================================ */
+  function syncUI() {
+    renderHeaderAndStepper();
+    renderDock();
+    requestRender();
+  }
+
+  function bindGlobalEvents() {
+    // 顶部剑鞘 / 刀鞘类型切换（不丢失已选配色、纹样与铭牌！）
+    document.querySelectorAll('#scabbardTypeTabs .type-tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        const newType = btn.dataset.type;
+        if (craftState.type === newType) return;
+        recordHistory();
+        craftState.type = newType;
+        sfx.chime(1460, 0.14, 0.06);
+        syncUI(); scheduleSave();
+      };
+    });
+
+    // 撤销 / 重做
+    document.getElementById('undoBtn').onclick = undo;
+    document.getElementById('redoBtn').onclick = redo;
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
+      }
+    });
+
+    // 顶部操作栏按钮
+    document.getElementById('openGalleryBtn').onclick = () => {
+      renderGalleryList();
+      document.getElementById('galleryModal').classList.add('show');
+    };
+    document.getElementById('closeGalleryModalBtn').onclick = () => document.getElementById('galleryModal').classList.remove('show');
+
+    document.getElementById('toggleShimmerBtn').onclick = (e) => {
+      craftState.polish.shimmer = !craftState.polish.shimmer;
+      e.currentTarget.style.opacity = craftState.polish.shimmer ? '1' : '0.4';
+      requestRender();
+    };
+
+    document.getElementById('soundToggleBtn').onclick = (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.currentTarget.style.opacity = sfx.enabled ? '1' : '0.4';
+    };
+
+    document.getElementById('resetCraftBtn').onclick = () => {
+      recordHistory();
+      const defaultPreset = craftState.type === 'sword' ? 'black_peony' : 'sakura_dream';
+      craftState = createCraftStateFromPreset(defaultPreset, craftState.type);
+      invalidateTextureCache();
+      sfx.chime(1240, 0.16, 0.06);
+      syncUI(); scheduleSave();
+    };
+
+    // 舞台右上角视角缩放、辅助线、场景快速切换
+    document.getElementById('zoomToggleBtn').onclick = () => {
+      craftState.polish.zoom = craftState.polish.zoom > 1.05 ? 1.0 : 1.28;
+      syncUI();
+    };
+    document.getElementById('guideToggleBtn').onclick = () => {
+      craftState.polish.showGuides = !craftState.polish.showGuides;
+      syncUI();
+    };
+    document.getElementById('sceneCycleBtn').onclick = () => {
+      const idx = SCENE_LIBRARY.findIndex(s => s.id === craftState.scene);
+      craftState.scene = SCENE_LIBRARY[(idx + 1) % SCENE_LIBRARY.length].id;
+      sfx.chime(1580, 0.12, 0.05);
+      syncUI(); scheduleSave();
+    };
+
+    // 完成弹窗事件
+    document.getElementById('closeFinishModalBtn').onclick = () => document.getElementById('finishModal').classList.remove('show');
+    document.getElementById('refreshCardBtn').onclick = () => buildHighResPosterCard();
+    document.getElementById('downloadPngBtn').onclick = () => {
+      const a = document.createElement('a');
+      a.href = document.getElementById('posterImage').src;
+      a.download = `${craftState.name || '云章锦鞘'}.png`;
+      a.click();
+      sfx.chime(1720, 0.15, 0.06);
+    };
+    document.getElementById('backToEditBtn').onclick = () => {
+      document.getElementById('finishModal').classList.remove('show');
+      goToStep(4); // 回到纹样编辑步
+    };
+    document.getElementById('viewCollectionBtn').onclick = () => {
+      document.getElementById('finishModal').classList.remove('show');
+      renderGalleryList();
+      document.getElementById('galleryModal').classList.add('show');
+    };
+
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => resizeCanvas());
+      ro.observe(document.getElementById('stageWrap'));
+    }
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('beforeunload', () => { saveCraftToIDB(); });
+  }
+
+  async function initStudio() {
+    bindGlobalEvents();
+    resizeCanvas();
+
+    // 启动时尝试从 IndexedDB 恢复上次编辑的作品
+    const lastRec = await loadLastCraftFromIDB();
+    if (lastRec && lastRec.craftState) {
+      craftState = lastRec.craftState;
+      invalidateTextureCache();
+      setSaveBadge('已恢复上次制作进度', true);
+    }
+    syncUI();
+  }
+
+  /* ============================================================================
+   * 17. Co-Creation Bridge (东汉工坊宿主桥接 · 三模式共创 · 行囊 · 传讯转发)
+   * ============================================================================ */
+  const inHost = window.parent && window.parent !== window;
+  if (inHost) document.body.classList.add('in-workshop-host');
+
+  const coState = {
+    characters: [],
+    userName: '殿下',
+    hasLLM: false,
+    selectedCharId: '',
+    selectedMode: 'A',
+    active: false,
+    mode: null,        // 'A' | 'B_USER' | 'B_CHAR' | 'C'
+    charId: '',
+    charName: '名士',
+    charAvatar: '',
+    collapsed: false,
+    busy: false,
+    relayStep: 0,      // 0..7
+    relayHistory: [],
+    plan: null,        // Mode C full plan
+    cStepIndex: 0,     // 0..8 manual stepping
+    comment: '',
+    signatureSvg: '',
+    lastPosterDataUrl: '',
+    lastSavedHistorySig: ''
+  };
+
+  let _reqSeq = 1;
+  const _pendingRpc = new Map();
+
+  function rpcCall(type, payload, timeoutMs = 52000) {
+    return new Promise((resolve, reject) => {
+      if (!inHost) { reject(new Error('未在东汉工坊宿主内打开')); return; }
+      const requestId = 'scab_' + (_reqSeq++) + '_' + Date.now();
+      const timer = setTimeout(() => {
+        _pendingRpc.delete(requestId);
+        reject(new Error('宿主响应超时，请稍后重试'));
+      }, timeoutMs);
+      _pendingRpc.set(requestId, { resolve, reject, timer });
+      window.parent.postMessage({ type, requestId, payload: payload || {} }, '*');
+    });
+  }
+
+  let _toastTimer = null;
+  function showCoToast(msg) {
+    const el = document.getElementById('coToast');
+    if (!el) return;
+    el.textContent = String(msg || '');
+    el.classList.add('show');
+    if (_toastTimer) clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+  }
+
+  function getSelectedCharObj(id) {
+    const targetId = id || coState.charId || coState.selectedCharId;
+    return coState.characters.find(c => String(c.id) === String(targetId)) || coState.characters[0] || {
+      id: 'guest', name: '名士', avatar: ''
+    };
+  }
+
+  function buildScabbardSummaryText() {
+    const typeName = craftState.type === 'sword' ? '剑鞘' : '刀鞘';
+    const presetObj = STYLE_PRESETS.find(p => p.id === craftState.style);
+    const matObj = MATERIAL_LIBRARY.find(m => m.id === craftState.material) || MATERIAL_LIBRARY[0];
+    const borderObj = BORDER_LIBRARY.find(b => b.id === craftState.border.type);
+    const sceneObj = SCENE_LIBRARY.find(s => s.id === craftState.scene);
+    const patNames = craftState.patterns.map(p => `${p.zone}:${(PATTERN_LIBRARY[p.type] || {}).name || p.type}`).join('、') || '素面';
+    const ornNames = craftState.ornaments.map(o => (ORNAMENT_LIBRARY.find(x => x.id === o.type) || {}).name || o.type).join('、') || '无挂件';
+    return [
+      `题名：《${craftState.name || '云章锦鞘'}》`,
+      `器型与风格：${typeName} · ${presetObj ? presetObj.name : craftState.style}`,
+      `三色配色：主色 ${craftState.colors.primary} / 辅色 ${craftState.colors.secondary} / 点缀 ${craftState.colors.accent}`,
+      `鞘面材质：${matObj ? matObj.name : craftState.material}`,
+      `鞘缘边框：${borderObj ? borderObj.name : craftState.border.type}（${craftState.border.color}）`,
+      `三段纹样：${patNames}`,
+      `铭牌题字：${craftState.nameplate.enabled ? craftState.nameplate.style + ' · 「' + craftState.nameplate.text + '」' : '未启用'}`,
+      `挂件缀饰：${ornNames}`,
+      `展示场景：${sceneObj ? sceneObj.name : craftState.scene}`
+    ].join('\n');
+  }
+
+  function captureStageSnapshotDataUrl() {
+    try {
+      const tmp = document.createElement('canvas');
+      tmp.width = 360; tmp.height = 450;
+      const tc = tmp.getContext('2d');
+      tc.fillStyle = '#F9F4EA';
+      tc.fillRect(0, 0, 360, 450);
+      tc.drawImage(canvas, 0, 0, 360, 450);
+      return tmp.toDataURL('image/jpeg', 0.78);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function applyStepDecisionToCraft(stepIdx, d) {
+    if (!d || typeof d !== 'object') return;
+    recordHistory();
+    if (stepIdx === 0) {
+      const nextType = d.type === 'knife' ? 'knife' : 'sword';
+      const nextStyle = STYLE_PRESETS.some(p => p.id === d.style) ? d.style : 'black_peony';
+      craftState = createCraftStateFromPreset(nextStyle, nextType);
+      invalidateTextureCache();
+      goToStep(0);
+    } else if (stepIdx === 1 && d.colors) {
+      craftState.colors = {
+        primary: d.colors.primary || craftState.colors.primary,
+        secondary: d.colors.secondary || craftState.colors.secondary,
+        accent: d.colors.accent || craftState.colors.accent
+      };
+      invalidateTextureCache();
+      goToStep(1);
+    } else if (stepIdx === 2 && d.material) {
+      craftState.material = d.material;
+      invalidateTextureCache();
+      goToStep(2);
+    } else if (stepIdx === 3) {
+      if (d.borderType) craftState.border.type = d.borderType;
+      if (d.borderColor) craftState.border.color = d.borderColor;
+      goToStep(3);
+    } else if (stepIdx === 4 && Array.isArray(d.patterns)) {
+      const now = Date.now();
+      craftState.patterns = d.patterns.map((p, idx) => ({
+        id: 'co_pat_' + idx + '_' + now,
+        type: p.type,
+        zone: p.zone || ['upper', 'middle', 'lower'][idx % 3],
+        color: p.color || craftState.colors.accent,
+        scale: p.scale || 1.05,
+        opacity: p.opacity || 0.95
+      }));
+      goToStep(4);
+    } else if (stepIdx === 5) {
+      craftState.nameplate.enabled = true;
+      if (d.nameplateStyle) craftState.nameplate.style = d.nameplateStyle;
+      if (d.nameplateText) craftState.nameplate.text = String(d.nameplateText).slice(0, 4);
+      craftState.nameplate.color = craftState.colors.primary;
+      craftState.nameplate.textColor = craftState.colors.accent;
+      goToStep(5);
+    } else if (stepIdx === 6 && Array.isArray(d.ornaments)) {
+      const now = Date.now();
+      craftState.ornaments = d.ornaments.map((o, idx) => ({
+        id: 'co_orn_' + idx + '_' + now,
+        type: o.type,
+        color: o.color || craftState.colors.accent,
+        x: typeof o.x === 'number' ? o.x : (o.type === 'top_ribbon_bow' ? 0.49 : 0.35),
+        y: typeof o.y === 'number' ? o.y : (o.type === 'top_ribbon_bow' ? 0.14 : 0.26)
+      }));
+      craftState.selectedOrnamentId = craftState.ornaments[0] ? craftState.ornaments[0].id : null;
+      goToStep(6);
+    } else if (stepIdx >= 7) {
+      if (d.scene) craftState.scene = d.scene;
+      if (d.name) craftState.name = String(d.name).slice(0, 14);
+      if (d.signatureSvg) {
+        coState.signatureSvg = d.signatureSvg;
+        window.__scabCoSignatureSvg = d.signatureSvg;
+      }
+      goToStep(7);
+    }
+    syncUI();
+    scheduleSave();
+    sfx.chime(1420 + stepIdx * 45, 0.14, 0.05);
+  }
+
+  function applyFullPlanStep(plan, stepIdx) {
+    if (!plan) return;
+    if (stepIdx === 0) applyStepDecisionToCraft(0, { type: plan.type, style: plan.style });
+    else if (stepIdx === 1) applyStepDecisionToCraft(1, { colors: plan.colors });
+    else if (stepIdx === 2) applyStepDecisionToCraft(2, { material: plan.material });
+    else if (stepIdx === 3) applyStepDecisionToCraft(3, { borderType: plan.borderType, borderColor: plan.borderColor });
+    else if (stepIdx === 4) applyStepDecisionToCraft(4, { patterns: plan.patterns });
+    else if (stepIdx === 5) applyStepDecisionToCraft(5, { nameplateStyle: plan.nameplateStyle, nameplateText: plan.nameplateText });
+    else if (stepIdx === 6) applyStepDecisionToCraft(6, { ornaments: plan.ornaments });
+    else if (stepIdx === 7) applyStepDecisionToCraft(7, { scene: plan.scene, name: plan.name, signatureSvg: plan.signatureSvg });
+  }
+
+  function renderCoCapsule() {
+    const root = document.getElementById('coCapsuleRoot');
+    if (!root) return;
+    root.classList.toggle('active', coState.active);
+    root.classList.toggle('collapsed', coState.collapsed);
+    if (!coState.active) return;
+
+    const pillText = document.getElementById('coCapsulePillText');
+    const nameEl = document.getElementById('coCapsuleName');
+    const avatarEl = document.getElementById('coCapsuleAvatar');
+    const lineEl = document.getElementById('coCapsuleLine');
+    const actionsEl = document.getElementById('coCapsuleActions');
+
+    const modeNames = { A: '我做 · TA鉴赏', B_USER: '接力共创', B_CHAR: '接力共创', C: 'TA做 · 我鉴赏' };
+    pillText.textContent = `${coState.charName} · ${modeNames[coState.mode] || '共创'}${coState.collapsed ? '（展开）' : '（收起）'}`;
+    nameEl.textContent = `${coState.charName}（${modeNames[coState.mode] || ''}）`;
+    if (coState.charAvatar) {
+      avatarEl.src = coState.charAvatar;
+      avatarEl.style.display = 'block';
+    } else {
+      avatarEl.style.display = 'none';
+    }
+    lineEl.textContent = coState.comment || '正陪你一同装点锦鞘。';
+    actionsEl.innerHTML = '';
+
+    if (coState.mode === 'A') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'co-cap-btn primary';
+      btn.disabled = coState.busy;
+      btn.textContent = coState.busy ? '鉴赏中…' : '成鞘请 TA 鉴赏';
+      btn.onclick = async () => {
+        await openFinishModal();
+        switchFinishTab('heart');
+        requestCharTaste();
+      };
+      actionsEl.appendChild(btn);
+    } else if (coState.mode === 'B_USER' || coState.mode === 'B_CHAR') {
+      const done = coState.relayStep >= 8;
+      if (!done) {
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'co-cap-btn primary';
+        nextBtn.disabled = coState.busy;
+        nextBtn.textContent = coState.busy ? 'TA 构思中…' : `请 TA 接第 ${coState.relayStep + 1}/8 步`;
+        nextBtn.onclick = () => triggerRelayStep();
+        actionsEl.appendChild(nextBtn);
+      }
+      const finBtn = document.createElement('button');
+      finBtn.type = 'button';
+      finBtn.className = 'co-cap-btn' + (done ? ' primary' : '');
+      finBtn.disabled = coState.busy;
+      finBtn.textContent = '封存典藏卡';
+      finBtn.onclick = () => openFinishModal();
+      actionsEl.appendChild(finBtn);
+    } else if (coState.mode === 'C') {
+      const total = 8;
+      if (coState.cStepIndex < total) {
+        const stepBtn = document.createElement('button');
+        stepBtn.type = 'button';
+        stepBtn.className = 'co-cap-btn primary';
+        stepBtn.disabled = coState.busy || !coState.plan;
+        stepBtn.textContent = coState.busy ? '构思中…' : `看下一步 (${coState.cStepIndex + 1}/${total})`;
+        stepBtn.onclick = () => advanceModeCStep();
+        actionsEl.appendChild(stepBtn);
+
+        const skipBtn = document.createElement('button');
+        skipBtn.type = 'button';
+        skipBtn.className = 'co-cap-btn';
+        skipBtn.disabled = coState.busy || !coState.plan;
+        skipBtn.textContent = '直达成品';
+        skipBtn.onclick = () => finishModeCImmediately();
+        actionsEl.appendChild(skipBtn);
+      } else {
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'co-cap-btn primary';
+        openBtn.textContent = '查看典藏卡与心意';
+        openBtn.onclick = async () => {
+          await openFinishModal();
+          switchFinishTab('heart');
+        };
+        actionsEl.appendChild(openBtn);
+      }
+    }
+  }
+
+  function renderHeartPanel() {
+    const labelEl = document.getElementById('coHeartCharLabel');
+    const textEl = document.getElementById('coHeartCommentText');
+    const sigBox = document.getElementById('coSigPreviewBox');
+    const cObj = getSelectedCharObj();
+    if (labelEl) labelEl.textContent = `${cObj.name || '名士'} 的制鞘心意`;
+    if (textEl) {
+      textEl.textContent = coState.comment || '尚未邀请名士鉴赏，点击「重新鉴赏」聆听 TA 的点评。';
+    }
+    if (sigBox) {
+      if (coState.signatureSvg) {
+        sigBox.innerHTML = coState.signatureSvg;
+        sigBox.classList.add('show');
+      } else {
+        sigBox.innerHTML = '';
+        sigBox.classList.remove('show');
+      }
+    }
+  }
+
+  function switchFinishTab(tabName) {
+    const cardPane = document.getElementById('finishTabCard');
+    const heartPane = document.getElementById('finishTabHeart');
+    document.querySelectorAll('#finishModalTabs .co-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    if (cardPane) cardPane.style.display = tabName === 'card' ? 'flex' : 'none';
+    if (heartPane) heartPane.style.display = tabName === 'heart' ? 'flex' : 'none';
+    if (tabName === 'heart') renderHeartPanel();
+  }
+
+  async function requestCharTaste() {
+    if (!inHost) { showCoToast('请从东汉工坊打开以使用名士鉴赏'); return; }
+    const cObj = getSelectedCharObj();
+    coState.charId = cObj.id;
+    coState.charName = cObj.name;
+    coState.charAvatar = cObj.avatar || '';
+    coState.busy = true;
+    const textEl = document.getElementById('coHeartCommentText');
+    if (textEl) textEl.textContent = `${cObj.name} 正在端详这具锦鞘…`;
+    renderCoCapsule();
+    try {
+      const res = await rpcCall('WORKSHOP_SCAB_TASTE_REQUEST', {
+        charId: cObj.id,
+        summaryText: buildScabbardSummaryText(),
+        imageDataUrl: coState.lastPosterDataUrl || captureStageSnapshotDataUrl()
+      });
+      coState.comment = (res && res.comment) || '此鞘风雅，颇合我意。';
+      renderHeartPanel();
+      renderCoCapsule();
+      saveToHostHistorySilently();
+    } catch (e) {
+      if (textEl) textEl.textContent = '鉴赏未能完成：' + (e && e.message ? e.message : e);
+      showCoToast('鉴赏失败：' + (e && e.message ? e.message : e));
+    } finally {
+      coState.busy = false;
+      renderCoCapsule();
+    }
+  }
+
+  async function triggerRelayStep() {
+    if (coState.busy || coState.relayStep >= 8) return;
+    coState.busy = true;
+    coState.comment = `${coState.charName} 正在思量第 ${coState.relayStep + 1} 步装点…`;
+    renderCoCapsule();
+    try {
+      const decision = await rpcCall('WORKSHOP_SCAB_STEP_RELAY_REQUEST', {
+        charId: coState.charId,
+        relayStep: coState.relayStep,
+        summaryText: buildScabbardSummaryText(),
+        relayHistory: coState.relayHistory.slice(-6).join('\n'),
+        imageDataUrl: captureStageSnapshotDataUrl()
+      });
+      applyStepDecisionToCraft(coState.relayStep, decision);
+      const line = (decision && (decision.finalComment || decision.line)) || '这一步且交给我。';
+      coState.relayHistory.push(`第${coState.relayStep + 1}步(${coState.charName})：${line}`);
+      coState.comment = line;
+      coState.relayStep += 1;
+      if (coState.relayStep >= 8) {
+        if (decision && decision.finalComment) coState.comment = decision.finalComment;
+        renderHeartPanel();
+        showCoToast('八道工序已成，可封存典藏卡');
+      }
+    } catch (e) {
+      coState.comment = '接力暂时中断：' + (e && e.message ? e.message : e);
+      showCoToast('接力失败：' + (e && e.message ? e.message : e));
+    } finally {
+      coState.busy = false;
+      renderCoCapsule();
+    }
+  }
+
+  function advanceModeCStep() {
+    if (!coState.plan || coState.cStepIndex >= 8) return;
+    const idx = coState.cStepIndex;
+    applyFullPlanStep(coState.plan, idx);
+    const stepLine = (coState.plan.stepLines && coState.plan.stepLines[idx]) || `第 ${idx + 1} 步已完成。`;
+    coState.cStepIndex = idx + 1;
+    coState.comment = coState.cStepIndex >= 8 ? (coState.plan.finalComment || stepLine) : stepLine;
+    renderHeartPanel();
+    renderCoCapsule();
+    if (coState.cStepIndex >= 8) {
+      showCoToast(`${coState.charName} 已完成全部八道工序`);
+    }
+  }
+
+  async function finishModeCImmediately() {
+    if (!coState.plan) return;
+    for (let i = coState.cStepIndex; i < 8; i++) {
+      applyFullPlanStep(coState.plan, i);
+    }
+    coState.cStepIndex = 8;
+    coState.comment = coState.plan.finalComment || coState.plan.introNote || '锦鞘已成，请君赏玩。';
+    renderHeartPanel();
+    renderCoCapsule();
+    await openFinishModal();
+    switchFinishTab('heart');
+  }
+
+  async function startCoCreation() {
+    const cObj = getSelectedCharObj(coState.selectedCharId);
+    coState.active = true;
+    coState.mode = coState.selectedMode;
+    coState.charId = cObj.id;
+    coState.charName = cObj.name;
+    coState.charAvatar = cObj.avatar || '';
+    coState.collapsed = false;
+    coState.relayStep = 0;
+    coState.relayHistory = [];
+    coState.plan = null;
+    coState.cStepIndex = 0;
+    coState.signatureSvg = '';
+    window.__scabCoSignatureSvg = '';
+    document.getElementById('coCreateModal').classList.remove('show');
+
+    if (coState.mode === 'A') {
+      coState.comment = `我先在旁看着你装点，成鞘后定为你细细品评。`;
+      renderCoCapsule();
+    } else if (coState.mode === 'B_USER') {
+      coState.comment = `你先起手择型或配色，改好后点「请 TA 接下一步」，我来续作。`;
+      goToStep(0);
+      renderCoCapsule();
+    } else if (coState.mode === 'B_CHAR') {
+      coState.comment = `既是由我先手，那便由我来定下这具锦鞘的形制罢。`;
+      renderCoCapsule();
+      await triggerRelayStep();
+    } else if (coState.mode === 'C') {
+      coState.busy = true;
+      coState.comment = `${coState.charName} 正在为你构思专属锦鞘蓝图…`;
+      renderCoCapsule();
+      try {
+        const wish = (document.getElementById('coUserWishInput').value || '').trim();
+        const plan = await rpcCall('WORKSHOP_SCAB_FULL_MAKE_REQUEST', {
+          charId: coState.charId,
+          userWish: wish
+        });
+        coState.plan = plan;
+        coState.comment = (plan && plan.introNote) || '蓝图已定，请点「看下一步」逐道赏玩。';
+        if (plan && plan.signatureSvg) {
+          coState.signatureSvg = plan.signatureSvg;
+          window.__scabCoSignatureSvg = plan.signatureSvg;
+        }
+      } catch (e) {
+        coState.comment = '蓝图生成失败：' + (e && e.message ? e.message : e);
+        showCoToast('构思失败：' + (e && e.message ? e.message : e));
+      } finally {
+        coState.busy = false;
+        renderCoCapsule();
+      }
+    }
+  }
+
+  function renderCoCharSelectors() {
+    const listEl = document.getElementById('coCharList');
+    const fwdSel = document.getElementById('forwardCharSelect');
+    const chars = coState.characters.length ? coState.characters : [{ id: 'guest', name: '名士', avatar: '' }];
+    if (!coState.selectedCharId || !chars.some(c => String(c.id) === String(coState.selectedCharId))) {
+      coState.selectedCharId = chars[0].id;
+    }
+    if (listEl) {
+      listEl.innerHTML = '';
+      chars.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'co-char-chip' + (String(c.id) === String(coState.selectedCharId) ? ' active' : '');
+        btn.innerHTML = `${c.avatar ? `<img src="${escapeHtml(c.avatar)}" alt="">` : ''}<span>${escapeHtml(c.name)}</span>`;
+        btn.onclick = () => {
+          coState.selectedCharId = c.id;
+          renderCoCharSelectors();
+        };
+        listEl.appendChild(btn);
+      });
+    }
+    if (fwdSel) {
+      const prev = fwdSel.value;
+      fwdSel.innerHTML = '';
+      chars.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `发给 ${c.name}`;
+        fwdSel.appendChild(opt);
+      });
+      if (prev && chars.some(c => String(c.id) === String(prev))) fwdSel.value = prev;
+      else if (coState.charId) fwdSel.value = coState.charId;
+    }
+  }
+
+  async function saveToHostHistorySilently() {
+    if (!inHost || !coState.lastPosterDataUrl) return;
+    const sig = `${craftState.name}_${craftState.style}_${craftState.material}_${coState.comment.slice(0, 16)}`;
+    if (coState.lastSavedHistorySig === sig) return;
+    coState.lastSavedHistorySig = sig;
+    try {
+      await rpcCall('WORKSHOP_SCAB_SAVE_HISTORY', {
+        id: 'scab_' + Date.now(),
+        name: craftState.name || '云章锦鞘',
+        type: craftState.type,
+        summaryText: buildScabbardSummaryText(),
+        charId: coState.charId || coState.selectedCharId,
+        charName: coState.charName || '',
+        mode: coState.mode || 'solo',
+        comment: coState.comment || '',
+        signatureSvg: coState.signatureSvg || '',
+        posterDataUrl: coState.lastPosterDataUrl,
+        craftState: cloneState(craftState)
+      }, 15000);
+    } catch (_) {}
+  }
+
+  window.__scabOnPosterReady = function (dataUrl) {
+    coState.lastPosterDataUrl = dataUrl;
+    if (inHost) saveToHostHistorySilently();
+  };
+
+  async function openHostHistoryModal() {
+    const modal = document.getElementById('hostHistoryModal');
+    const listEl = document.getElementById('hostHistoryList');
+    modal.classList.add('show');
+    listEl.innerHTML = '<div style="text-align:center;padding:24px;font-size:12px;color:var(--lacquer-light);">正在读取往期锦鞘典藏…</div>';
+    try {
+      const res = await rpcCall('WORKSHOP_SCAB_LIST_HISTORY', {}, 15000);
+      const records = (res && Array.isArray(res.records)) ? res.records : [];
+      if (!records.length) {
+        listEl.innerHTML = '<div style="text-align:center;padding:28px 10px;font-size:12px;color:var(--lacquer-light);">尚无往期锦鞘记录，封存典藏卡后将自动归档于此。</div>';
+        return;
+      }
+      listEl.innerHTML = '';
+      records.forEach(rec => {
+        const d = new Date(rec.createdAt || Date.now());
+        const ts = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        card.innerHTML = `
+          ${rec.thumb ? `<img class="history-thumb" src="${rec.thumb}" alt="">` : `<div class="history-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#9A8A80;">锦鞘</div>`}
+          <div class="history-meta">
+            <div class="history-title">${escapeHtml(rec.name || '云章锦鞘')}</div>
+            <div class="history-desc">${escapeHtml(rec.charName ? ('共创名士：' + rec.charName) : '独制典藏')}${rec.comment ? ' · ' + escapeHtml(rec.comment.slice(0, 26)) : ''}</div>
+            <div class="history-time">${ts}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button type="button" class="small-pill-btn load-btn">载入</button>
+            <button type="button" class="small-pill-btn del-btn" style="color:var(--cinnabar);">删去</button>
+          </div>
+        `;
+        card.querySelector('.load-btn').onclick = () => {
+          if (rec.craftState) {
+            recordHistory();
+            craftState = cloneState(rec.craftState);
+            invalidateTextureCache();
+            syncUI();
+            scheduleSave();
+          }
+          if (rec.comment) coState.comment = rec.comment;
+          if (rec.signatureSvg) {
+            coState.signatureSvg = rec.signatureSvg;
+            window.__scabCoSignatureSvg = rec.signatureSvg;
+          }
+          modal.classList.remove('show');
+          showCoToast('已载入往期锦鞘');
+        };
+        card.querySelector('.del-btn').onclick = async () => {
+          await rpcCall('WORKSHOP_SCAB_DELETE_HISTORY', { id: rec.id }, 15000);
+          openHostHistoryModal();
+        };
+        listEl.appendChild(card);
+      });
+    } catch (e) {
+      listEl.innerHTML = `<div style="text-align:center;padding:24px;font-size:12px;color:var(--cinnabar);">读取失败：${escapeHtml(e && e.message ? e.message : e)}</div>`;
+    }
+  }
+
+  function bindCoCreationBridge() {
+    window.addEventListener('message', (ev) => {
+      const data = ev && ev.data;
+      if (!data || typeof data !== 'object' || !data.type) return;
+
+      if (data.type === 'WORKSHOP_SCAB_HOST_SYNC') {
+        const p = data.payload || {};
+        coState.characters = Array.isArray(p.characters) ? p.characters : [];
+        coState.userName = p.userName || '殿下';
+        coState.hasLLM = Boolean(p.hasLLM);
+        renderCoCharSelectors();
+        return;
+      }
+
+      if (data.requestId && _pendingRpc.has(data.requestId)) {
+        const entry = _pendingRpc.get(data.requestId);
+        _pendingRpc.delete(data.requestId);
+        clearTimeout(entry.timer);
+        if (data.error) entry.reject(new Error(data.error));
+        else entry.resolve(data.result);
+      }
+    });
+
+    const hostBackBtn = document.getElementById('hostBackBtn');
+    if (hostBackBtn) {
+      hostBackBtn.onclick = () => {
+        if (inHost) window.parent.postMessage({ type: 'WORKSHOP_SCAB_CLOSE' }, '*');
+      };
+    }
+
+    const coOpenBtn = document.getElementById('coCreateOpenBtn');
+    if (coOpenBtn) {
+      coOpenBtn.onclick = () => {
+        renderCoCharSelectors();
+        document.getElementById('coCreateModal').classList.add('show');
+      };
+    }
+    const closeCoBtn = document.getElementById('closeCoCreateModalBtn');
+    if (closeCoBtn) closeCoBtn.onclick = () => document.getElementById('coCreateModal').classList.remove('show');
+
+    document.querySelectorAll('#coModeGrid .co-mode-card').forEach(btn => {
+      btn.onclick = () => {
+        coState.selectedMode = btn.dataset.mode || 'A';
+        document.querySelectorAll('#coModeGrid .co-mode-card').forEach(b => b.classList.toggle('active', b === btn));
+        const wishRow = document.getElementById('coWishRow');
+        if (wishRow) wishRow.style.display = coState.selectedMode === 'C' ? 'flex' : 'none';
+      };
+    });
+
+    const coStartBtn = document.getElementById('coStartBtn');
+    if (coStartBtn) coStartBtn.onclick = () => startCoCreation();
+
+    const capToggle = document.getElementById('coCapsuleToggleBtn');
+    if (capToggle) {
+      capToggle.onclick = () => {
+        coState.collapsed = !coState.collapsed;
+        renderCoCapsule();
+      };
+    }
+    const capExit = document.getElementById('coCapsuleExitBtn');
+    if (capExit) {
+      capExit.onclick = () => {
+        coState.active = false;
+        renderCoCapsule();
+      };
+    }
+
+    document.querySelectorAll('#finishModalTabs .co-tab-btn').forEach(btn => {
+      btn.onclick = () => switchFinishTab(btn.dataset.tab || 'card');
+    });
+
+    const askTasteBtn = document.getElementById('askCharTasteBtn');
+    if (askTasteBtn) {
+      askTasteBtn.onclick = () => {
+        switchFinishTab('heart');
+        requestCharTaste();
+      };
+    }
+    const heartRefreshBtn = document.getElementById('coHeartRefreshBtn');
+    if (heartRefreshBtn) heartRefreshBtn.onclick = () => requestCharTaste();
+
+    const saveBpBtn = document.getElementById('saveBackpackBtn');
+    if (saveBpBtn) {
+      saveBpBtn.onclick = async () => {
+        try {
+          saveBpBtn.disabled = true;
+          const res = await rpcCall('WORKSHOP_SCAB_SAVE_BACKPACK', {
+            name: craftState.name || '云章锦鞘',
+            summaryText: buildScabbardSummaryText(),
+            comment: coState.comment || '',
+            posterDataUrl: coState.lastPosterDataUrl || document.getElementById('posterImage').src
+          }, 15000);
+          showCoToast((res && res.message) || '已存入随身行囊');
+        } catch (e) {
+          showCoToast('存入失败：' + (e && e.message ? e.message : e));
+        } finally {
+          saveBpBtn.disabled = false;
+        }
+      };
+    }
+
+    const fwdBtn = document.getElementById('forwardChatBtn');
+    if (fwdBtn) {
+      fwdBtn.onclick = async () => {
+        const sel = document.getElementById('forwardCharSelect');
+        const targetId = sel ? sel.value : coState.selectedCharId;
+        const cObj = getSelectedCharObj(targetId);
+        try {
+          fwdBtn.disabled = true;
+          const res = await rpcCall('WORKSHOP_SCAB_SEND_CHAT', {
+            charId: cObj.id,
+            charName: cObj.name,
+            name: craftState.name || '云章锦鞘',
+            note: coState.comment ? coState.comment.slice(0, 32) : '',
+            posterDataUrl: coState.lastPosterDataUrl || document.getElementById('posterImage').src
+          }, 15000);
+          showCoToast((res && res.message) || '已发送至传讯');
+        } catch (e) {
+          showCoToast('转发失败：' + (e && e.message ? e.message : e));
+        } finally {
+          fwdBtn.disabled = false;
+        }
+      };
+    }
+
+    const fbSendBtn = document.getElementById('coFeedbackSendBtn');
+    if (fbSendBtn) {
+      fbSendBtn.onclick = async () => {
+        const inp = document.getElementById('coFeedbackInput');
+        const replyEl = document.getElementById('coFeedbackReplyText');
+        const txt = (inp && inp.value || '').trim();
+        if (!txt) { showCoToast('请先写一句想对 TA 说的话'); return; }
+        const cObj = getSelectedCharObj();
+        try {
+          fbSendBtn.disabled = true;
+          if (replyEl) replyEl.textContent = `${cObj.name} 正在听你诉说…`;
+          const res = await rpcCall('WORKSHOP_SCAB_FEEDBACK_REQUEST', {
+            charId: cObj.id,
+            name: craftState.name || '云章锦鞘',
+            feedback: txt
+          });
+          if (replyEl) replyEl.textContent = `${cObj.name}：${(res && res.reply) || '能合你心意便好。'}`;
+          if (inp) inp.value = '';
+        } catch (e) {
+          if (replyEl) replyEl.textContent = '回应失败：' + (e && e.message ? e.message : e);
+        } finally {
+          fbSendBtn.disabled = false;
+        }
+      };
+    }
+
+    const histBtn = document.getElementById('hostHistoryBtn');
+    if (histBtn) histBtn.onclick = () => openHostHistoryModal();
+    const closeHistBtn = document.getElementById('closeHostHistoryModalBtn');
+    if (closeHistBtn) closeHistBtn.onclick = () => document.getElementById('hostHistoryModal').classList.remove('show');
+
+    if (inHost) {
+      window.parent.postMessage({ type: 'WORKSHOP_SCAB_REQUEST_SYNC' }, '*');
+    }
+  }
+
+  bindCoCreationBridge();
+  initStudio();
+})();
+</script>
+</body>
+</html>
+      
