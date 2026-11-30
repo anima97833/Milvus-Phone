@@ -103,7 +103,7 @@
   // ==========================================
   // 1. Prompt 指令块构建（克制触发原则）
   // ==========================================
-  function buildPromptBlock(chatData) {
+  function buildPromptBlock(chatData, opts) {
     const cid = chatData && chatData.id;
     const prefs = getPrefsSync(cid);
     const lines = [];
@@ -145,9 +145,24 @@
     lines.push(
       "10. 主动赠送心意礼物：当对方喊饿、生病、疲惫、过节，或你想送出特产/点心/信物表达心意时，可在句末附带 [送礼:礼物名|附言]（如：[送礼:桂花糖蒸栗粉糕|方才路过东市买的，趁热吃]），系统会生成精致礼物卡片送达对方。"
     );
-    lines.push(
-      "11. 拟真语音条发声：当深夜哄睡、情绪浓烈、懒得打字或想让对方亲耳听见你语气时，可用 <语音>想亲口说的话</语音> 或 [语音:想亲口说的话] 发送真实语音条（单轮最多 2 条，日常对话仍以文字为主）。"
-    );
+    if (global.ChatVoiceBubbleEngine && typeof global.ChatVoiceBubbleEngine.buildVoicePromptInstruction === "function") {
+      const recent = (opts && Array.isArray(opts.recentMessages)) ? opts.recentMessages : [];
+      const lastMsg = recent.length > 0 ? recent[recent.length - 1] : null;
+      const userJustSentVoice = Boolean(lastMsg && lastMsg.isMe && lastMsg.type === "voice");
+      const voiceRule = global.ChatVoiceBubbleEngine.buildVoicePromptInstruction({
+        userJustSentVoice,
+        hasVoiceConfigured: typeof global.ChatVoiceBubbleEngine.isVoiceConfiguredForChar === "function"
+          ? global.ChatVoiceBubbleEngine.isVoiceConfiguredForChar(cid)
+          : false
+      });
+      if (voiceRule) {
+        lines.push(`11. ${voiceRule}`);
+      }
+    } else {
+      lines.push(
+        "11. 拟真语音条发声：当深夜哄睡、情绪浓烈、懒得打字或想让对方亲耳听见你语气时，可用 <语音>想亲口说的话</语音> 或 [语音:想亲口说的话] 发送真实语音条（单轮最多 2 条，日常对话仍以文字为主）。"
+      );
+    }
     lines.push(
       "12. 构造状态卡片：当你想用一张精致视觉状态卡定格此刻心境、氛围或仪式感瞬间（如深夜听雨、品茗、馋嘴、警报、美好碎片），可在句末附带 [构造状态:简短状态描述]（如：[构造状态:窗外细雨微凉，案头温着一壶碧螺春]），单轮最多 1 张。"
     );
