@@ -664,7 +664,16 @@
       try {
         var latest = (typeof store.getPetById === "function" ? await store.getPetById(petRecord.id) : null) || petRecord;
         var nextMeta = Object.assign({}, latest.meta || {}, {
-          spinePenMap: Object.assign({}, draftPen, { version: 3, refAspect: STAGE_W / STAGE_H, updatedAt: Date.now() }),
+          spinePenMap: Object.assign({}, draftPen, {
+            version: 3,
+            refAspect: STAGE_W / STAGE_H,
+            imgAspect: (function () {
+              var stEl = overlay.querySelector("#spine-mapper-stage");
+              var im = stEl ? stEl.querySelector("img") : null;
+              return im && im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0;
+            })(),
+            updatedAt: Date.now()
+          }),
           spineRigMap: Object.assign({}, (latest.meta && latest.meta.spineRigMap) || {}, { version: 3, autoGuessed: false, updatedAt: Date.now() })
         });
         var updated = Object.assign({}, latest, { meta: nextMeta });

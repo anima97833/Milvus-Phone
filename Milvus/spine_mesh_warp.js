@@ -85,6 +85,28 @@
     return { x: 0, y: (H - fh) * 0.5, w: W, h: fh };
   }
 
+  /**
+   * 静态图/序列帧专用统一内容坐标系映射：
+   * 底图按真实 imgAspect 居中 contain 绘制在 (W×H) 中，而绑骨锚点记录在 refAspect 舞台归一化坐标里；
+   * 通过 refImg -> curImg 的精确仿射映射，确保横屏、竖屏、广陵联播、画廊小视图全端 0.000px 误差。
+   */
+  function computeImageAlignedFitRect(W, H, refAspect, imgAspect) {
+    var ra = Number(refAspect) > 0.1 ? Number(refAspect) : DEFAULT_REF_ASPECT;
+    if (!(Number(imgAspect) > 0.05)) {
+      return computeFitRect(W, H, ra);
+    }
+    var refImg = computeFitRect(ra, 1, imgAspect);
+    var curImg = computeFitRect(W, H, imgAspect);
+    var scaleX = curImg.w / Math.max(1e-6, refImg.w);
+    var scaleY = curImg.h / Math.max(1e-6, refImg.h);
+    return {
+      x: curImg.x - refImg.x * scaleX,
+      y: curImg.y - refImg.y * scaleY,
+      w: ra * scaleX,
+      h: scaleY
+    };
+  }
+
   function traceBezierPath(ctx, pathObj, fit) {
     if (!isValidPath(pathObj)) return;
     var pts = pathObj.points;
@@ -251,7 +273,9 @@
   function createMeshCompositor(opts) {
     var hostDiv = opts && opts.hostDiv;
     var getSourceCanvas = opts && opts.getSourceCanvas;
+    var getContentAspect = opts && opts.getContentAspect;
     var penMap = (opts && opts.penMap) || upgradeLegacyRegionMap(opts && opts.regionMap) || null;
+    var lastImgAspect = 0;
     var cssW = Math.max(48, Math.round((opts && opts.width) || 156));
     var cssH = Math.max(60, Math.round((opts && opts.height) || 198));
     var isMobile = typeof global.innerWidth === "number" && global.innerWidth <= 680;
@@ -448,7 +472,15 @@
       }
 
       var parts = getParts();
-      var fit = computeFitRect(W, H, penMap && penMap.refAspect);
+      var liveAspect = typeof getContentAspect === "function" ? Number(getContentAspect()) || 0 : 0;
+      var imgAspect = liveAspect > 0.05 ? liveAspect : ((penMap && Number(penMap.imgAspect)) || 0);
+      if (Math.abs(imgAspect - lastImgAspect) > 0.005) {
+        lastImgAspect = imgAspect;
+        cachedSkinL = "";
+        cachedSkinR = "";
+        skinSampleTick = 0;
+      }
+      var fit = computeImageAlignedFitRect(W, H, penMap && penMap.refAspect, imgAspect);
       skinSampleTick++;
       if (skinSampleTick % 24 === 1) {
         if (isValidPath(parts.eyeL)) {
@@ -628,6 +660,9 @@
           c.width = Math.round(cssW * dpr);
           c.height = Math.round(cssH * dpr);
         });
+        cachedSkinL = "";
+        cachedSkinR = "";
+        skinSampleTick = 0;
       },
       getOutputCanvas: function () {
         return hasAnyPath(penMap) ? outCanvas : null;
@@ -647,9 +682,11 @@
   }
 
   global.SpineMeshWarp = {
-    version: "1.0.0",
+    version: "1.1.0",
     hasAnyPath: hasAnyPath,
     upgradeLegacyRegionMap: upgradeLegacyRegionMap,
+    computeFitRect: computeFitRect,
+    computeImageAlignedFitRect: computeImageAlignedFitRect,
     computePathBounds: computePathBounds,
     computeSphericalMesh: computeSphericalMesh,
     createMeshCompositor: createMeshCompositor

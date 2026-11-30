@@ -1495,9 +1495,39 @@ const chatCharacterStore = {
   },
 };
 
+// 聊天消息顺序解析辅助：优先使用保存时记录的严格展示序 _seq / _orderTs，避免表情包与中间气泡重载后漂移到底部
+const getChatMsgRawTs = (m) => {
+  if (!m) return 0;
+  if (m.id !== undefined && m.id !== null) {
+    if (typeof m.id === "number" && Number.isFinite(m.id)) return m.id;
+    const num = Number(m.id);
+    if (Number.isFinite(num) && num > 0) return num;
+    const match = String(m.id).match(/(\d{13,})/);
+    if (match) return Number(match[1]);
+  }
+  return Number(m.timestamp || m.createdAt || 0) || 0;
+};
+
+const getChatMsgSortableTs = (m) => {
+  if (!m) return 0;
+  if (typeof m._orderTs === "number" && Number.isFinite(m._orderTs) && m._orderTs > 0) {
+    return m._orderTs;
+  }
+  return getChatMsgRawTs(m);
+};
+
+const sortChatMessages = (list) => {
+  if (!Array.isArray(list) || list.length <= 1) return Array.isArray(list) ? list : [];
+  const allHaveSeq = list.every((m) => m && typeof m._seq === "number" && Number.isFinite(m._seq));
+  if (allHaveSeq) {
+    return list.sort((a, b) => (a._seq - b._seq) || (getChatMsgSortableTs(a) - getChatMsgSortableTs(b)));
+  }
+  return list.sort((a, b) => getChatMsgSortableTs(a) - getChatMsgSortableTs(b));
+};
+
 // 聊天历史存储操作
 const chatHistoryStore = {
-  // 保存单条聊天消息
+  // 保存单条聊天消息（自动继承或顺延 _seq / _orderTs，防止插入后顺序漂移）
   saveMessage: async (characterId, message) => {
     const db = await openDB();
     return new Promise((resolve, reject) => {
@@ -1506,19 +1536,74 @@ const chatHistoryStore = {
         "readwrite",
       );
       const store = transaction.objectStore(STORES.CHAT_HISTORY);
-      // 添加characterId到消息对象
-      const messageWithCharacterId = {
-        ...message,
-        characterId,
-      };
-      const request = store.put(messageWithCharacterId);
+      const index = store.index("by_character");
+      const range = IDBKeyRange.only(characterId);
+      const existingReq = index.getAll(range);
 
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject("保存聊天消息失败");
+      existingReq.onsuccess = () => {
+        const existingList = existingReq.result || [];
+        const targetIdStr = message && message.id !== undefined && message.id !== null ? String(message.id) : "";
+        let matched = null;
+        let maxSeq = -1;
+        let hasAnySeq = false;
+        let maxOrderTs = 0;
+
+        for (let i = 0; i < existingList.length; i++) {
+          const item = existingList[i];
+          if (!item) continue;
+          if (targetIdStr && String(item.id) === targetIdStr) {
+            matched = item;
+          }
+          if (typeof item._seq === "number" && Number.isFinite(item._seq)) {
+            hasAnySeq = true;
+            if (item._seq > maxSeq) maxSeq = item._seq;
+          }
+          const ts = getChatMsgSortableTs(item);
+          if (ts > maxOrderTs) maxOrderTs = ts;
+        }
+
+        const rawTs = getChatMsgRawTs(message) || Date.now();
+        const messageWithCharacterId = {
+          ...message,
+          characterId,
+        };
+
+        if (matched) {
+          if (typeof messageWithCharacterId._seq !== "number" && typeof matched._seq === "number") {
+            messageWithCharacterId._seq = matched._seq;
+          }
+          if (typeof messageWithCharacterId._orderTs !== "number" && typeof matched._orderTs === "number") {
+            messageWithCharacterId._orderTs = matched._orderTs;
+          }
+        } else {
+          if (hasAnySeq && typeof messageWithCharacterId._seq !== "number") {
+            messageWithCharacterId._seq = maxSeq + 1;
+          }
+          if (typeof messageWithCharacterId._orderTs !== "number") {
+            messageWithCharacterId._orderTs = maxOrderTs > 0 && rawTs <= maxOrderTs
+              ? maxOrderTs + 0.001
+              : rawTs;
+          }
+        }
+
+        const request = store.put(messageWithCharacterId);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject("保存聊天消息失败");
+      };
+
+      existingReq.onerror = () => {
+        const messageWithCharacterId = {
+          ...message,
+          characterId,
+        };
+        const request = store.put(messageWithCharacterId);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject("保存聊天消息失败");
+      };
     });
   },
 
-  // 批量保存聊天消息 (安全增量更新，杜绝误删未加载历史)
+  // 批量保存聊天消息 (安全增量更新 + 持久化严格展示顺序 _seq / _orderTs)
   saveMessages: async (characterId, messages) => {
     const db = await openDB();
     return new Promise((resolve, reject) => {
@@ -1530,9 +1615,10 @@ const chatHistoryStore = {
       const index = store.index("by_character");
       const range = IDBKeyRange.only(characterId);
 
+      const list = Array.isArray(messages) ? messages : [];
       const newMsgMap = new Map();
-      (messages || []).forEach(m => {
-        if (m && m.id) newMsgMap.set(String(m.id), m);
+      list.forEach((m) => {
+        if (m && m.id !== undefined && m.id !== null) newMsgMap.set(String(m.id), m);
       });
 
       const cursorRequest = index.openCursor(range);
@@ -1547,22 +1633,36 @@ const chatHistoryStore = {
           }
           cursor.continue();
         } else {
-          // 写入/更新当前传入的所有消息
-          if (!messages || messages.length === 0) {
+          // 写入/更新当前传入的所有消息，严格按当前数组顺序赋予 _seq 与单调递增 _orderTs
+          if (list.length === 0) {
             resolve();
             return;
           }
+          let prevOrderTs = 0;
           let count = 0;
           let hasError = false;
-          messages.forEach((message) => {
+          list.forEach((message, idx) => {
+            const rawTs = getChatMsgRawTs(message);
+            const existingOrderTs =
+              typeof message._orderTs === "number" && Number.isFinite(message._orderTs) && message._orderTs > 0
+                ? message._orderTs
+                : 0;
+            let orderTs = existingOrderTs || rawTs || (prevOrderTs > 0 ? prevOrderTs + 0.001 : Date.now());
+            if (prevOrderTs > 0 && orderTs <= prevOrderTs) {
+              orderTs = prevOrderTs + 0.001;
+            }
+            prevOrderTs = orderTs;
+
             const messageWithCharacterId = {
               ...message,
               characterId,
+              _seq: idx,
+              _orderTs: orderTs,
             };
             const request = store.put(messageWithCharacterId);
             request.onsuccess = () => {
               count++;
-              if (count === messages.length && !hasError) {
+              if (count === list.length && !hasError) {
                 resolve();
               }
             };
@@ -1581,7 +1681,7 @@ const chatHistoryStore = {
     });
   },
 
-  // 获取全部聊天历史 (无截断)
+  // 获取全部聊天历史 (无截断，严格按展示序恢复)
   getAllMessages: async (characterId) => {
     const db = await openDB();
     return new Promise((resolve, reject) => {
@@ -1592,19 +1692,10 @@ const chatHistoryStore = {
       const request = index.getAll(range);
 
       request.onsuccess = () => {
-        const getSortableTs = (m) => {
-          if (!m || m.id === undefined || m.id === null) return 0;
-          if (typeof m.id === "number" && Number.isFinite(m.id)) return m.id;
-          const num = Number(m.id);
-          if (Number.isFinite(num) && num > 0) return num;
-          const match = String(m.id).match(/(\d{13,})/);
-          if (match) return Number(match[1]);
-          return Number(m.timestamp || m.createdAt || 0) || 0;
-        };
-        const msgs = (request.result || []).sort((a, b) => getSortableTs(a) - getSortableTs(b));
+        const msgs = sortChatMessages(request.result || []);
         resolve({
           messages: msgs,
-          totalCount: msgs.length
+          totalCount: msgs.length,
         });
       };
       request.onerror = () => {
@@ -1613,7 +1704,7 @@ const chatHistoryStore = {
     });
   },
 
-  // 分页获取聊天历史
+  // 分页获取聊天历史（基于完整排序后切片，杜绝字符串主键游标乱序与表情包/中间气泡掉底）
   getMessages: async (characterId, page = 1, pageSize = 999999) => {
     const db = await openDB();
     return new Promise((resolve, reject) => {
@@ -1621,61 +1712,38 @@ const chatHistoryStore = {
       const store = transaction.objectStore(STORES.CHAT_HISTORY);
       const index = store.index("by_character");
       const range = IDBKeyRange.only(characterId);
+      const request = index.getAll(range);
 
-      // 先获取总数
-      const countRequest = index.count(range);
-
-      countRequest.onsuccess = () => {
-        const totalCount = countRequest.result;
-        const totalPages = Math.ceil(totalCount / pageSize);
-        const offset = (page - 1) * pageSize;
-
-        // 逆序获取（最新的消息在后面）
-        const request = index.openCursor(range, "prev");
-        const messages = [];
-        let cursorCount = 0;
-
-        request.onsuccess = (event) => {
-          const cursor = event.target.result;
-          if (cursor && cursorCount < offset + pageSize) {
-            if (cursorCount >= offset) {
-              messages.unshift(cursor.value);
-            }
-            cursorCount++;
-            cursor.continue();
-          } else {
-            const getSortableTs = (m) => {
-              if (!m || m.id === undefined || m.id === null) return 0;
-              if (typeof m.id === "number" && Number.isFinite(m.id)) return m.id;
-              const num = Number(m.id);
-              if (Number.isFinite(num) && num > 0) return num;
-              const match = String(m.id).match(/(\d{13,})/);
-              if (match) return Number(match[1]);
-              return Number(m.timestamp || m.createdAt || 0) || 0;
-            };
-            messages.sort((a, b) => getSortableTs(a) - getSortableTs(b));
-            resolve({
-              messages,
-              page,
-              pageSize,
-              totalCount,
-              totalPages,
-            });
-          }
-        };
-
-        request.onerror = () => {
-          reject("获取聊天历史失败");
-        };
+      request.onsuccess = () => {
+        const allSorted = sortChatMessages(request.result || []);
+        const totalCount = allSorted.length;
+        const safePageSize = Math.max(1, Number(pageSize) || 999999);
+        const safePage = Math.max(1, Number(page) || 1);
+        const totalPages = Math.ceil(totalCount / safePageSize);
+        let messages;
+        if (safePage === 1 && safePageSize >= totalCount) {
+          messages = allSorted;
+        } else {
+          const end = Math.max(0, totalCount - (safePage - 1) * safePageSize);
+          const start = Math.max(0, end - safePageSize);
+          messages = allSorted.slice(start, end);
+        }
+        resolve({
+          messages,
+          page: safePage,
+          pageSize: safePageSize,
+          totalCount,
+          totalPages,
+        });
       };
 
-      countRequest.onerror = () => {
-        reject("获取聊天历史计数失败");
+      request.onerror = () => {
+        reject("获取聊天历史失败");
       };
     });
   },
 
-  // 获取最近的聊天消息
+  // 获取最近的聊天消息（按严格展示序取末尾 limit 条）
   getRecentMessages: async (characterId, limit = 10) => {
     const db = await openDB();
     return new Promise((resolve, reject) => {
@@ -1683,20 +1751,12 @@ const chatHistoryStore = {
       const store = transaction.objectStore(STORES.CHAT_HISTORY);
       const index = store.index("by_character");
       const range = IDBKeyRange.only(characterId);
+      const request = index.getAll(range);
 
-      const request = index.openCursor(range, "prev");
-      const messages = [];
-      let count = 0;
-
-      request.onsuccess = (event) => {
-        const cursor = event.target.result;
-        if (cursor && count < limit) {
-          messages.unshift(cursor.value);
-          count++;
-          cursor.continue();
-        } else {
-          resolve(messages);
-        }
+      request.onsuccess = () => {
+        const allSorted = sortChatMessages(request.result || []);
+        const safeLimit = Math.max(0, Number(limit) || 10);
+        resolve(safeLimit > 0 ? allSorted.slice(-safeLimit) : []);
       };
 
       request.onerror = () => {

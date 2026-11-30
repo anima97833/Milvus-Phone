@@ -730,7 +730,7 @@
           return imgBackingCanvas;
         }
 
-        function attachMeshWarp(hostEl, getSrcFn) {
+        function attachMeshWarp(hostEl, getSrcFn, getAspectFn) {
           if (!global.SpineMeshWarp || typeof global.SpineMeshWarp.createMeshCompositor !== "function") return;
           meshWarp = global.SpineMeshWarp.createMeshCompositor({
             hostDiv: hostEl,
@@ -738,7 +738,8 @@
             height: cssH,
             penMap: (petRecord && petRecord.meta && petRecord.meta.spinePenMap) || null,
             regionMap: (petRecord && petRecord.meta && petRecord.meta.spineRegionMap) || null,
-            getSourceCanvas: getSrcFn
+            getSourceCanvas: getSrcFn,
+            getContentAspect: getAspectFn
           });
         }
 
@@ -750,14 +751,22 @@
           imgEl.src = u;
           imgEl.style.cssText = "display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;will-change:transform;";
           containerEl.appendChild(imgEl);
-          attachMeshWarp(containerEl, function () {
-            var c = syncBackingCanvasFromImg();
-            if (c && imgEl) {
-              var active = Boolean(meshWarp && meshWarp.getOutputCanvas && meshWarp.getOutputCanvas());
-              imgEl.style.opacity = active ? "0.001" : "1";
+          attachMeshWarp(
+            containerEl,
+            function () {
+              var c = syncBackingCanvasFromImg();
+              if (c && imgEl) {
+                var active = Boolean(meshWarp && meshWarp.getOutputCanvas && meshWarp.getOutputCanvas());
+                imgEl.style.opacity = active ? "0.001" : "1";
+              }
+              return c;
+            },
+            function () {
+              return imgEl && imgEl.naturalWidth && imgEl.naturalHeight
+                ? imgEl.naturalWidth / imgEl.naturalHeight
+                : 0;
             }
-            return c;
-          });
+          );
           paused = false;
           startLoop();
           return;
@@ -904,7 +913,11 @@
         ctx = canvas.getContext("2d", { willReadFrequently: true });
         this.resize(cssW, cssH, dpr);
         drawCurrentFrame();
-        attachMeshWarp(containerEl, function () { return canvas; });
+        attachMeshWarp(containerEl, function () { return canvas; }, function () {
+          var arr = loadedFrames[curFolder] || loadedFrames[idleFolder];
+          var im = arr && arr[0];
+          return im && im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0;
+        });
         paused = false;
         startLoop();
       },

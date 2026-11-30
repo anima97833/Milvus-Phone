@@ -386,7 +386,8 @@
     let emittedCount = 0;
     const emittedSenders = new Set();
 
-    for (const msg of msgs) {
+    for (let i = 0; i < msgs.length; i++) {
+      const msg = msgs[i];
       if (!msg || typeof msg.text !== "string" || !STICKER_TAG_RE.test(msg.text)) {
         STICKER_TAG_RE.lastIndex = 0;
         out.push(msg);
@@ -404,7 +405,7 @@
           emittedCount += 1;
           emittedSenders.add(senderName);
           spawnedStickers.push({
-            id: Date.now() + Math.random(),
+            id: 0,
             type: "image",
             text: `[表情包: ${matched.name || rawTag.trim()}]`,
             content: matched.url,
@@ -415,6 +416,29 @@
         }
         return "";
       }).trim();
+
+      // 将表情包 ID 精准锚定在父消息与下一条消息之间，杜绝因 Date.now() 滞后导致重载后掉到最底
+      if (spawnedStickers.length > 0) {
+        const baseNumId = Number(msg.id);
+        let nextNumId = NaN;
+        if (Number.isFinite(baseNumId) && baseNumId > 0) {
+          for (let j = i + 1; j < msgs.length; j++) {
+            const cand = Number(msgs[j] && msgs[j].id);
+            if (Number.isFinite(cand) && cand > baseNumId) {
+              nextNumId = cand;
+              break;
+            }
+          }
+        }
+        const gap = Number.isFinite(nextNumId) ? Math.min(1, nextNumId - baseNumId) : 0.5;
+        spawnedStickers.forEach((stMsg, k) => {
+          if (Number.isFinite(baseNumId) && baseNumId > 0) {
+            stMsg.id = baseNumId + gap * ((k + 1) / (spawnedStickers.length + 1));
+          } else {
+            stMsg.id = Date.now() + Math.random();
+          }
+        });
+      }
 
       if (cleanedText) {
         out.push({ ...msg, text: cleanedText });
