@@ -998,6 +998,31 @@
       border: 1px solid var(--border-warm);
       flex-shrink: 0;
     }
+
+    button, select, .option-card, .sub-tab, .float-pill, .btn-primary, .btn-secondary {
+      touch-action: manipulation;
+    }
+
+    .custom-color-card {
+      position: relative;
+    }
+
+    .custom-color-swatch {
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #5c7a6c;
+    }
+
+    .custom-color-swatch input[type="color"] {
+      position: absolute;
+      inset: -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 12px);
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
   </style>
 </head>
 
@@ -5087,6 +5112,17 @@
               optionsScrollEl.appendChild(card);
             });
           } else {
+            optionsScrollEl.appendChild(createCustomColorCard(
+              '自选底釉',
+              state.fillingCream && state.fillingCream.jam,
+              state.fillingCream && state.fillingCream.id === 'custom_slip',
+              (hex, done) => {
+                state.fillingCream = { id: 'custom_slip', name: '自选底釉', cream: hexShade(hex, 0.72), jam: hex };
+                state.topSurface.fillBaseColor(hex, 0.22);
+                state.sideSurface.fillBaseColor(hex, 0.22);
+                if (done) { sfx.playPop(520); updateUI(); }
+              }
+            ));
             FILLING_CREAMS.forEach(fc => {
               const card = createSwatchCard(fc.name, fc.jam, state.fillingCream.id === fc.id, () => {
                 state.fillingCream = fc;
@@ -5109,6 +5145,23 @@
           renderTabPills(tabs);
 
           if (state.subTab === 'frostColor') {
+            optionsScrollEl.appendChild(createCustomColorCard(
+              '自选釉色',
+              state.frostingColor && state.frostingColor.mid,
+              state.frostingColor && state.frostingColor.id === 'custom_glaze',
+              (hex, done) => {
+                state.frostingColor = {
+                  id: 'custom_glaze',
+                  name: '自选釉色',
+                  light: hexShade(hex, 0.36),
+                  mid: hex,
+                  dark: hexShade(hex, -0.24),
+                  shade: hexShade(hex, -0.16)
+                };
+                state.isFired = false;
+                if (done) { sfx.playPop(520); updateUI(); }
+              }
+            ));
             FROSTING_COLORS.forEach(fc => {
               const gradStr = `radial-gradient(circle at 35% 35%, ${fc.light}, ${fc.mid} 65%, ${fc.dark})`;
               const card = createSwatchCard(fc.name, gradStr, state.frostingColor.id === fc.id, () => {
@@ -5130,6 +5183,15 @@
               optionsScrollEl.appendChild(card);
             });
           } else if (state.subTab === 'sauce') {
+            optionsScrollEl.appendChild(createCustomColorCard(
+              '自选绘笔',
+              state.saucePen && state.saucePen.color,
+              state.saucePen && state.saucePen.id === 'custom_brush',
+              (hex, done) => {
+                state.saucePen = { id: 'custom_brush', name: '自选绘笔', color: hex, highlight: hexShade(hex, 0.36) };
+                if (done) { sfx.playPop(540); updateUI(); }
+              }
+            ));
             DRIP_GLAZES.filter(d => d.color).forEach(sg => {
               const card = createSwatchCard(sg.name, sg.color, state.saucePen && state.saucePen.id === sg.id, () => {
                 state.saucePen = sg;
@@ -5139,6 +5201,18 @@
               optionsScrollEl.appendChild(card);
             });
           } else {
+            optionsScrollEl.appendChild(createCustomColorCard(
+              '自选流釉',
+              state.dripGlaze && state.dripGlaze.color,
+              state.dripGlaze && state.dripGlaze.id === 'custom_drip',
+              (hex, done) => {
+                state.dripGlaze = { id: 'custom_drip', name: '自选流釉', color: hex, highlight: hexShade(hex, 0.36) };
+                if (state.drips.every(v => v === 0)) {
+                  for (let i = 0; i < state.drips.length; i++) state.drips[i] = 18 + Math.sin(i * 1.3) * 14 + Math.random() * 26;
+                }
+                if (done) { sfx.playPop(550); updateUI(); }
+              }
+            ));
             DRIP_GLAZES.forEach(dg => {
               const card = createSwatchCard(dg.name, dg.color || '#E8E3D9', state.dripGlaze.id === dg.id, () => {
                 state.dripGlaze = dg;
@@ -5292,6 +5366,58 @@
         label.textContent = name;
         card.append(swatch, label);
         card.onclick = onClick;
+        return card;
+      }
+
+      function hexShade(hex, pct) {
+        const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+        if (!m) return '#7E9E91';
+        const num = parseInt(m[1], 16);
+        let r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+        if (pct >= 0) {
+          r = Math.round(r + (255 - r) * pct);
+          g = Math.round(g + (255 - g) * pct);
+          b = Math.round(b + (255 - b) * pct);
+        } else {
+          const k = 1 + pct;
+          r = Math.round(r * k);
+          g = Math.round(g * k);
+          b = Math.round(b * k);
+        }
+        const clamp = v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0');
+        return `#${clamp(r)}${clamp(g)}${clamp(b)}`;
+      }
+
+      function createCustomColorCard(labelText, currentHex, isActive, onPickHex) {
+        const safeHex = /^#[0-9a-f]{6}$/i.test(String(currentHex || '')) ? currentHex : '#6F988C';
+        const card = document.createElement('label');
+        card.className = `option-card custom-color-card ${isActive ? 'active' : ''}`;
+        const swatch = document.createElement('div');
+        swatch.className = 'swatch-circle custom-color-swatch';
+        swatch.style.background = isActive
+          ? safeHex
+          : 'conic-gradient(#ff6b6b, #feca57, #1dd1a1, #54a0ff, #5f27cd, #ff6b6b)';
+        const input = document.createElement('input');
+        input.type = 'color';
+        input.value = safeHex;
+        input.setAttribute('aria-label', labelText);
+        const apply = (hex, finalize) => {
+          swatch.style.background = hex;
+          if (card.parentElement) {
+            card.parentElement.querySelectorAll('.option-card.active').forEach(el => {
+              if (el !== card) el.classList.remove('active');
+            });
+          }
+          card.classList.add('active');
+          onPickHex(hex, finalize);
+        };
+        input.addEventListener('input', () => apply(input.value, false));
+        input.addEventListener('change', () => apply(input.value, true));
+        swatch.appendChild(input);
+        const label = document.createElement('span');
+        label.className = 'option-name';
+        label.textContent = labelText;
+        card.append(swatch, label);
         return card;
       }
 
@@ -6067,8 +6193,9 @@
             coop.relayHistory.push(`第${stepIdx + 1}步(${res.charName})：${res.spokenLine}`);
             recordMakingNote(stepIdx, res.charName, res.stepAction, res.spokenLine);
             showBubble(res.charName, res.moodTag || '接力完成', res.spokenLine, false);
-          } catch (err) { showBubble(getSelectedCharName(), '网络波动', `接力失败：${err.message || err}`, false); }
-          coop.busy = false; syncCoopBarUI();
+          } catch (err) { showBubble(getSelectedCharName(), '网络波动', `接力失败：${err.message || err}`, false); } finally {
+            coop.busy = false; syncCoopBarUI();
+          }
         }
 
         async function runCharacterFullMake() {
@@ -6099,8 +6226,9 @@
             applyCharacterStepToCanvas(0, stepActions[0]);
             recordMakingNote(0, res.charName, stepActions[0], stepLines[0] || '先选一件合心意的素胎器型。');
             showBubble(res.charName, '第 1/6 步', stepLines[0] || '先选一件合心意的素胎器型。', true, '看下一步 (2/6)');
-          } catch (err) { showBubble(getSelectedCharName(), '制作中断', `生成失败：${err.message || err}`, false); }
-          coop.busy = false; syncCoopBarUI();
+          } catch (err) { showBubble(getSelectedCharName(), '制作中断', `生成失败：${err.message || err}`, false); } finally {
+            coop.busy = false; syncCoopBarUI();
+          }
         }
 
         nextStepBtnEl.onclick = () => {
@@ -6167,9 +6295,10 @@
         };
 
         document.getElementById('backToWorkshopBtn').onclick = () => window.parent.postMessage({ type: 'WORKSHOP_CAKE_CLOSE' }, '*');
-        charSelectEl.onchange = () => { coop.selectedCharId = charSelectEl.value; forwardCharSelectEl.value = coop.selectedCharId; syncCoopBarUI(); };
+        charSelectEl.onchange = () => { coop.selectedCharId = charSelectEl.value; coop.busy = false; forwardCharSelectEl.value = coop.selectedCharId; syncCoopBarUI(); };
         modeSelectEl.onchange = () => {
           coop.mode = modeSelectEl.value;
+          coop.busy = false;
           coop.relayHistory = [];
           hideBubble();
           syncCoopBarUI();
@@ -6198,8 +6327,9 @@
             posterReviewBoxEl.style.display = 'block';
             posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:#425D4F;margin-bottom:4px;">${res.charName} 的赏器评语（${res.reactionTag}）</div><div>${res.comment}</div><div style="font-weight:700;margin-top:4px;">${res.dialogue}</div>`;
             saveCurrentToHistory(posterImgEl.src);
-          } catch (err) { showToast(`品鉴失败：${err.message || err}`); }
-          coop.busy = false; syncCoopBarUI();
+          } catch (err) { showToast(`品鉴失败：${err.message || err}`); } finally {
+            coop.busy = false; syncCoopBarUI();
+          }
         };
 
         sendUserFeedbackBtnEl.onclick = async () => {
@@ -6220,9 +6350,11 @@
             posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:#425D4F;margin-bottom:4px;">${res.charName} 的回响（${res.reactionTag}）</div><div>${res.comment}</div><div style="font-weight:700;margin-top:4px;">${res.dialogue}</div>`;
             userFeedbackInputEl.value = '';
             saveCurrentToHistory(posterImgEl.src);
-          } catch (err) { showToast(`回应失败：${err.message || err}`); }
-          coop.busy = false;
-          sendUserFeedbackBtnEl.textContent = '发给TA';
+          } catch (err) { showToast(`回应失败：${err.message || err}`); } finally {
+            coop.busy = false;
+            sendUserFeedbackBtnEl.textContent = '发给TA';
+            syncCoopBarUI();
+          }
         };
 
         saveBackpackBtnEl.onclick = async () => {

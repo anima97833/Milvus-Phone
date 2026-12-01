@@ -14,14 +14,19 @@
 
   var SETTING_LS_KEY = "tjc_builtin_img_ondemand_v1";
   var IMG_API_CFG_KEY = "image_generation_api_config";
+  var IMG_IDB_CACHE_KEY = "tjc_img_cache_v1";
+  var IMG_IDB_MAX_ENTRIES = 160;
+  var IMG_DATAURL_MAX_CHARS = 260000;
   var LOAD_TIMEOUT_MS = 28000;
 
-  // 串行生图队列与状态订阅
+  // 串行生图队列、状态订阅与独立 IndexedDB 图片缓存镜像
   var _queue = [];
   var _isProcessing = false;
   var _itemStatusMap = {}; // key -> { status: "idle"|"queued"|"loading"|"error"|"done", error?: string }
   var _inFlightPromises = {}; // key -> Promise
   var _listeners = new Set();
+  var _idbImgMap = null;
+  var _idbLoadPromise = null;
 
   function notifyListeners() {
     _listeners.forEach(function (fn) {
@@ -76,12 +81,100 @@
     return isUsingBuiltinImageMode() && isOnDemandEnabled();
   }
 
+  function getItemAliasKey(item) {
+    if (!item || typeof item !== "object") return "";
+    var s = String(item.shopName || "").trim();
+    var n = String(item.productName || item.foodName || item.name || "").trim();
+    if (!s && !n) return "";
+    return s + "::" + n;
+  }
+
   function getItemKey(item) {
     if (!item || typeof item !== "object") return "";
     if (item.id !== undefined && item.id !== null && String(item.id).trim()) {
       return String(item.id);
     }
-    return String(item.shopName || "") + "::" + String(item.productName || item.foodName || item.name || "");
+    return getItemAliasKey(item);
+  }
+
+  async function ensureIdbImgMapLoaded() {
+    if (_idbImgMap && typeof _idbImgMap === "object") return _idbImgMap;
+    if (_idbLoadPromise) return _idbLoadPromise;
+    _idbLoadPromise = (async function () {
+      var map = {};
+      try {
+        if (global.tjcStore && typeof global.tjcStore.get === "function") {
+          var saved = await global.tjcStore.get(IMG_IDB_CACHE_KEY);
+          if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+            map = saved;
+          }
+        }
+      } catch (_) {}
+      _idbImgMap = map;
+      return _idbImgMap;
+    })();
+    return _idbLoadPromise;
+  }
+
+  function lookupCachedImageSync(item) {
+    if (!_idbImgMap || !item) return "";
+    var k1 = getItemKey(item);
+    var k2 = getItemAliasKey(item);
+    var rec = (k1 && _idbImgMap[k1]) || (k2 && _idbImgMap[k2]);
+    return (rec && rec.url) ? String(rec.url) : "";
+  }
+
+  async function saveItemImageToIdb(item, imageVal) {
+    if (!item || !imageVal) return;
+    var map = await ensureIdbImgMapLoaded();
+    var k1 = getItemKey(item);
+    var k2 = getItemAliasKey(item);
+    var now = Date.now();
+    if (k1) map[k1] = { url: imageVal, ts: now };
+    if (k2 && k2 !== k1) map[k2] = { url: imageVal, ts: now };
+
+    // LRU 限额清理，避免 IndexedDB 无限膨胀
+    var keys = Object.keys(map);
+    if (keys.length > IMG_IDB_MAX_ENTRIES) {
+      keys.sort(function (a, b) {
+        return ((map[a] && map[a].ts) || 0) - ((map[b] && map[b].ts) || 0);
+      });
+      var dropCount = keys.length - IMG_IDB_MAX_ENTRIES;
+      for (var i = 0; i < dropCount; i++) {
+        delete map[keys[i]];
+      }
+    }
+
+    try {
+      if (global.tjcStore && typeof global.tjcStore.set === "function") {
+        await global.tjcStore.set(IMG_IDB_CACHE_KEY, map);
+      }
+    } catch (_) {}
+  }
+
+  async function hydrateItemsWithIdbImages(items, cacheKey) {
+    if (!Array.isArray(items) || items.length === 0) return items || [];
+    var map = await ensureIdbImgMapLoaded();
+    return items.map(function (it) {
+      if (!it || typeof it !== "object") return it;
+      var k1 = getItemKey(it);
+      var k2 = getItemAliasKey(it);
+      var rec = (k1 && map[k1]) || (k2 && map[k2]);
+      var nextCacheKey = it._tjcCacheKey || cacheKey || "";
+      if (rec && rec.url) {
+        if (!it.image || (isUnverifiedPollinationsUrl(it.image) && !it._builtinImgReady)) {
+          return Object.assign({}, it, {
+            image: rec.url,
+            _builtinImgReady: true,
+            _tjcCacheKey: nextCacheKey
+          });
+        }
+      }
+      if (nextCacheKey && !it._tjcCacheKey) {
+        return Object.assign({}, it, { _tjcCacheKey: nextCacheKey });
+      }
+      return it;
+    });
   }
 
   function getItemStatus(item) {
@@ -128,56 +221,99 @@
     );
   }
 
-  function preloadImageUrl(url, timeoutMs) {
-    return new Promise(function (resolve, reject) {
-      if (typeof Image === "undefined") {
-        resolve(url);
-        return;
-      }
-      var settled = false;
-      var img = new Image();
-      var timer = setTimeout(function () {
-        if (settled) return;
-        settled = true;
-        try { img.src = ""; } catch (_) {}
-        reject(new Error("IMAGE_TIMEOUT"));
-      }, timeoutMs || LOAD_TIMEOUT_MS);
+  function compressImgToDataUrl(img) {
+    try {
+      if (typeof document === "undefined" || !img || !img.naturalWidth || !img.naturalHeight) return "";
+      var maxSide = 600;
+      var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      var cw = Math.max(1, Math.round(img.naturalWidth * scale));
+      var ch = Math.max(1, Math.round(img.naturalHeight * scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return "";
+      ctx.drawImage(img, 0, 0, cw, ch);
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      if (dataUrl && dataUrl.length <= IMG_DATAURL_MAX_CHARS) return dataUrl;
+      var dataUrlLow = canvas.toDataURL("image/jpeg", 0.65);
+      return (dataUrlLow && dataUrlLow.length <= IMG_DATAURL_MAX_CHARS) ? dataUrlLow : "";
+    } catch (_) {
+      return "";
+    }
+  }
 
-      img.onload = function () {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (img.naturalWidth > 0) {
+  function preloadImageUrl(url, timeoutMs) {
+    var loadOnce = function (useCors) {
+      return new Promise(function (resolve, reject) {
+        if (typeof Image === "undefined") {
           resolve(url);
-        } else {
-          reject(new Error("IMAGE_EMPTY"));
+          return;
         }
-      };
-      img.onerror = function () {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        reject(new Error("IMAGE_LOAD_ERROR"));
-      };
-      img.src = url;
+        var settled = false;
+        var img = new Image();
+        if (useCors) img.crossOrigin = "anonymous";
+        var timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          try { img.src = ""; } catch (_) {}
+          reject(new Error("IMAGE_TIMEOUT"));
+        }, timeoutMs || LOAD_TIMEOUT_MS);
+
+        img.onload = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (img.naturalWidth > 0) {
+            var localDataUrl = useCors ? compressImgToDataUrl(img) : "";
+            resolve(localDataUrl || url);
+          } else {
+            reject(new Error("IMAGE_EMPTY"));
+          }
+        };
+        img.onerror = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(new Error(useCors ? "IMAGE_CORS_OR_LOAD_ERROR" : "IMAGE_LOAD_ERROR"));
+        };
+        img.src = url;
+      });
+    };
+
+    // 先尝试 CORS 加载以转存本地 DataURL 持久化；若远端不支持 CORS 则立即无损回退普通加载
+    return loadOnce(true).catch(function (err) {
+      if (err && err.message === "IMAGE_CORS_OR_LOAD_ERROR") {
+        return loadOnce(false);
+      }
+      throw err;
     });
   }
 
   async function persistGeneratedImageToCache(item, loadedUrl) {
+    // 1. 始终写入独立 IndexedDB 持久表（不依赖 item._tjcCacheKey，彻底杜绝默认菜品/搜索项丢图）
+    await saveItemImageToIdb(item, loadedUrl);
+
     if (!global.tjcStore || typeof global.tjcStore.get !== "function" || typeof global.tjcStore.set !== "function") {
       return;
     }
     var cacheKey = item && item._tjcCacheKey;
     if (!cacheKey) return;
     var targetKey = getItemKey(item);
+    var targetAlias = getItemAliasKey(item);
+    var isMatch = function (it) {
+      var k = getItemKey(it);
+      var a = getItemAliasKey(it);
+      return (targetKey && k === targetKey) || (targetAlias && a === targetAlias);
+    };
     try {
       var cached = await global.tjcStore.get(cacheKey);
       if (Array.isArray(cached)) {
         var changed = false;
         var next = cached.map(function (it) {
-          if (getItemKey(it) === targetKey) {
+          if (isMatch(it)) {
             changed = true;
-            return Object.assign({}, it, { image: loadedUrl, _builtinImgReady: true });
+            return Object.assign({}, it, { image: loadedUrl, _builtinImgReady: true, _tjcCacheKey: cacheKey });
           }
           return it;
         });
@@ -185,9 +321,9 @@
       } else if (cached && Array.isArray(cached.items)) {
         var changed2 = false;
         var nextItems = cached.items.map(function (it) {
-          if (getItemKey(it) === targetKey) {
+          if (isMatch(it)) {
             changed2 = true;
-            return Object.assign({}, it, { image: loadedUrl, _builtinImgReady: true });
+            return Object.assign({}, it, { image: loadedUrl, _builtinImgReady: true, _tjcCacheKey: cacheKey });
           }
           return it;
         });
@@ -273,14 +409,24 @@
     if (typeof orig !== "function" || orig.__tjcOnDemandWrapped) return;
 
     var wrapped = async function (items, category, cacheKey, onUpdate, fallbackSize) {
-      if (!shouldUseOnDemand()) {
-        return orig.call(this, items, category, cacheKey, onUpdate, fallbackSize);
-      }
       if (!Array.isArray(items) || items.length === 0) return items;
+      var hydrated = await hydrateItemsWithIdbImages(items, cacheKey);
+      if (!shouldUseOnDemand()) {
+        var resList = await orig.call(this, hydrated, category, cacheKey, onUpdate, fallbackSize);
+        if (Array.isArray(resList)) {
+          for (var ri = 0; ri < resList.length; ri++) {
+            var rit = resList[ri];
+            if (rit && rit.image && (!isUnverifiedPollinationsUrl(rit.image) || rit._builtinImgReady)) {
+              saveItemImageToIdb(rit, rit.image).catch(function () {});
+            }
+          }
+        }
+        return resList;
+      }
 
       var w = (fallbackSize && fallbackSize.w) || 512;
       var h = (fallbackSize && fallbackSize.h) || 512;
-      var working = items.map(function (it) {
+      var working = hydrated.map(function (it) {
         var prompt = typeof global.getTjcItemPrompt === "function"
           ? global.getTjcItemPrompt(it, category)
           : "masterpiece, exquisite ancient Chinese commodity, studio product photography, 8k, no text, no watermark";
@@ -288,7 +434,7 @@
         return Object.assign({}, it, {
           _resolvedImgPrompt: prompt,
           _onDemandBuiltin: true,
-          _tjcCacheKey: cacheKey || "",
+          _tjcCacheKey: cacheKey || it._tjcCacheKey || "",
           _tjcImgW: w,
           _tjcImgH: h,
           image: keepExisting ? it.image : ""
@@ -599,11 +745,13 @@
     return React.createElement(TjcOnDemandImgSlot, props);
   }
 
-  // 立即尝试包装 window.generateTjcImagesProgressive
+  // 立即尝试包装 window.generateTjcImagesProgressive 并预热 IndexedDB 图片缓存
   installProgressiveHook();
+  ensureIdbImgMapLoaded().catch(function () {});
 
   global.TjcBuiltinImgEngine = {
     SETTING_LS_KEY: SETTING_LS_KEY,
+    IMG_IDB_CACHE_KEY: IMG_IDB_CACHE_KEY,
     isUsingBuiltinImageMode: isUsingBuiltinImageMode,
     isOnDemandEnabled: isOnDemandEnabled,
     setOnDemandEnabled: setOnDemandEnabled,
@@ -611,6 +759,9 @@
     shouldShowOnDemandSlot: shouldShowOnDemandSlot,
     getItemStatus: getItemStatus,
     generateSingleItem: generateSingleItem,
+    saveItemImageToIdb: saveItemImageToIdb,
+    hydrateItemsWithIdbImages: hydrateItemsWithIdbImages,
+    lookupCachedImageSync: lookupCachedImageSync,
     installProgressiveHook: installProgressiveHook,
     renderSettingsToggle: renderSettingsToggle,
     renderOnDemandSlot: renderOnDemandSlot

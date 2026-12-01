@@ -1,0 +1,3722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>清风月魄 · 中国传统扇艺工坊</title>
+<style>
+  :root {
+    --bg-sky: #F3F7FC;
+    --bg-card: #FFFFFF;
+    --bg-soft: #F9FBFF;
+    --ink-main: #3C4D6B;
+    --ink-sub: #6F82A3;
+    --ink-muted: #9BAAC4;
+    --blue-primary: #5D87D6;
+    --blue-light: #E8F1FC;
+    --pink-accent: #E89BB2;
+    --pink-soft: #FDF2F5;
+    --purple-mist: #B6A4DF;
+    --cream-moon: #FFF7D6;
+    --border-blue: #DCE6F5;
+    --border-active: #7B90D2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+    background: radial-gradient(circle at 50% 15%, #FAFDFE 0%, #DCE8F7 100%);
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", -apple-system, BlinkMacSystemFont, "PingFang SC", serif;
+    color: var(--ink-main);
+  }
+  #app {
+    display: flex; flex-direction: column; width: 100%; max-width: 1200px; height: 100%;
+    margin: 0 auto; position: relative;
+    background: var(--bg-sky);
+    box-shadow: 0 0 56px rgba(74, 108, 168, 0.14);
+  }
+
+  /* 顶部清透蓝月导航栏 */
+  .top-header {
+    flex-shrink: 0; padding: 8px 14px 7px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 250, 255, 0.94) 100%);
+    border-bottom: 1px solid var(--border-blue);
+    box-shadow: 0 2px 12px rgba(92, 122, 173, 0.06);
+    z-index: 25;
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
+  .brand-title { font-size: 15.5px; font-weight: 800; color: var(--ink-main); letter-spacing: 0.6px; display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .brand-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .icon-btn {
+    width: 29px; height: 29px; border-radius: 50%; border: 1px solid var(--border-blue);
+    background: var(--bg-card); color: var(--ink-sub);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-family: inherit; transition: all 0.18s;
+    box-shadow: 0 2px 5px rgba(92, 122, 173, 0.05);
+  }
+  .icon-btn:hover { border-color: var(--blue-primary); color: var(--blue-primary); }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.text-pill { width: auto; padding: 0 11px; border-radius: 15px; font-size: 11.5px; font-weight: 700; }
+
+  .coop-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; overflow-x: auto; scrollbar-width: none; }
+  .coop-bar::-webkit-scrollbar { display: none; }
+  .coop-select { flex: 0 0 auto; max-width: 126px; padding: 3px 8px; border-radius: 10px; border: 1px solid var(--border-blue); background: var(--bg-card); color: var(--ink-main); font-size: 11px; font-weight: 700; font-family: inherit; }
+  .coop-btn { flex: 0 0 auto; padding: 3px 10px; border-radius: 10px; border: 1px solid var(--blue-primary); background: var(--blue-light); color: var(--blue-primary); font-size: 11px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .coop-btn.primary { background: linear-gradient(135deg, #6E92DF 0%, #B499DC 100%); color: #FFF; border-color: transparent; }
+
+  /* 6 步制扇工艺导航条 */
+  .stepper {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+    background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border-blue);
+    border-radius: 14px; padding: 3px; font-size: 11px; font-weight: 700; color: var(--ink-muted);
+  }
+  .step-item {
+    text-align: center; cursor: pointer; padding: 4px 2px; border-radius: 10px;
+    transition: all 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .step-item.active {
+    color: #FFF;
+    background: linear-gradient(135deg, #688EE2 0%, #C29AD8 100%);
+    box-shadow: 0 2px 8px rgba(104, 142, 226, 0.28);
+  }
+  .step-item.done { color: var(--blue-primary); background: var(--blue-light); }
+
+  /* 主体三栏工作区 */
+  .workspace-body {
+    flex: 1 1 0; min-height: 0;
+    display: flex; position: relative; overflow: hidden;
+  }
+
+  /* 左侧：14 款扇型与素材库 */
+  .side-library {
+    width: 248px; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.94);
+    border-right: 1px solid var(--border-blue);
+    display: flex; flex-direction: column; overflow: hidden;
+    z-index: 15;
+  }
+  .panel-header {
+    padding: 10px 12px 8px; border-bottom: 1px solid var(--border-blue);
+    font-size: 12.5px; font-weight: 800; color: var(--ink-main);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cat-tabs {
+    display: flex; gap: 4px; padding: 7px 10px; border-bottom: 1px solid var(--border-blue);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    padding: 4px 8px; border-radius: 11px; border: 1px solid var(--border-blue);
+    background: var(--bg-soft); color: var(--ink-sub); font-size: 10.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; font-family: inherit;
+  }
+  .cat-tab.active { background: var(--blue-primary); color: #FFF; border-color: var(--blue-primary); }
+
+  .library-grid {
+    flex: 1; overflow-y: auto; padding: 10px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    align-content: start;
+  }
+  .fan-type-card {
+    background: var(--bg-card); border: 1.5px solid var(--border-blue);
+    border-radius: 14px; padding: 7px 5px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; transition: all 0.16s;
+    box-shadow: 0 2px 6px rgba(92, 122, 173, 0.03);
+  }
+  .fan-type-card:hover { border-color: var(--blue-primary); transform: translateY(-1px); }
+  .fan-type-card.active {
+    border-color: var(--blue-primary); background: var(--blue-light);
+    box-shadow: 0 3px 10px rgba(93, 135, 214, 0.16);
+  }
+  .fan-type-name { font-size: 11px; font-weight: 800; color: var(--ink-main); text-align: center; }
+  .fan-type-sub { font-size: 9px; color: var(--ink-muted); text-align: center; }
+
+  /* 中央扇艺工作台 */
+  .stage-wrap {
+    flex: 1 1 0; min-width: 0; min-height: 0; position: relative;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #E7F0FA 100%);
+  }
+  #fanCanvas {
+    width: 100%; height: 100%;
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; touch-action: none; display: block;
+  }
+
+  /* 右侧属性与细节编辑器 */
+  .side-inspector {
+    width: 262px; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.94);
+    border-left: 1px solid var(--border-blue);
+    display: flex; flex-direction: column; overflow-y: auto;
+    padding: 10px 12px; gap: 10px; z-index: 15;
+  }
+  .insp-group {
+    background: var(--bg-soft); border: 1px solid var(--border-blue);
+    border-radius: 13px; padding: 9px 10px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .insp-title { font-size: 11.5px; font-weight: 800; color: var(--ink-main); display: flex; justify-content: space-between; align-items: center; }
+  .insp-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--ink-sub); }
+  .insp-slider { flex: 1; accent-color: var(--blue-primary); cursor: pointer; }
+  .palette-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .pal-card {
+    padding: 4px 5px; border-radius: 9px; border: 1.2px solid var(--border-blue);
+    background: var(--bg-card); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .pal-card.active, .pal-card:hover { border-color: var(--blue-primary); background: var(--blue-light); }
+  .pal-dots { display: flex; gap: 2px; }
+  .pal-dots span { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.08); }
+  .pal-lbl { font-size: 9.5px; font-weight: 700; color: var(--ink-main); white-space: nowrap; }
+
+  /* 舞台右上悬浮按钮与左下雅韵指标 */
+  .stage-top-tools {
+    position: absolute; top: 10px; right: 10px; z-index: 12;
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .scene-pill {
+    padding: 5px 11px; border-radius: 15px;
+    background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+    border: 1px solid var(--border-blue); color: var(--ink-main);
+    font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 10px rgba(92, 122, 173, 0.08);
+    transition: all 0.18s;
+  }
+  .scene-pill:active { transform: scale(0.94); }
+  .scene-pill.fold-highlight {
+    background: linear-gradient(135deg, #688EE2 0%, #E89BB2 100%);
+    color: #FFF; border-color: transparent;
+  }
+
+  .aura-hud {
+    position: absolute; left: 10px; bottom: 10px; z-index: 12;
+    background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+    border: 1px solid var(--border-blue); border-radius: 13px;
+    padding: 6px 9px; color: var(--ink-main); font-size: 10px;
+    display: flex; flex-direction: column; gap: 3.5px; min-width: 116px;
+    box-shadow: 0 4px 14px rgba(92, 122, 173, 0.08);
+    pointer-events: none;
+  }
+  .aura-row { display: flex; align-items: center; gap: 5px; }
+  .aura-lbl { width: 24px; color: var(--ink-sub); font-weight: 700; }
+  .aura-bar { flex: 1; height: 4.5px; background: rgba(92, 122, 173, 0.12); border-radius: 3px; overflow: hidden; }
+  .aura-fill { height: 100%; border-radius: 3px; transition: width 0.25s ease; }
+
+  .stage-hint-pill {
+    position: absolute; right: 10px; bottom: 10px; z-index: 12;
+    padding: 5px 11px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px);
+    border: 1px solid var(--border-blue); color: var(--ink-main);
+    font-size: 10.5px; font-weight: 700; pointer-events: none;
+    max-width: 62%; text-align: right;
+    box-shadow: 0 3px 10px rgba(92, 122, 173, 0.07);
+  }
+
+  /* 底部清透星月控制坞 */
+  .bottom-dock {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F0F5FC 100%);
+    border-top: 1.5px solid var(--border-blue);
+    border-radius: 20px 20px 0 0;
+    padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 24px rgba(92, 122, 173, 0.08);
+    z-index: 20; display: flex; flex-direction: column; gap: 7px;
+  }
+  .dock-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .dock-instruction { font-size: 12.5px; font-weight: 800; color: var(--ink-main); letter-spacing: 0.3px; }
+  .dock-sub-tabs { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .sub-tab {
+    padding: 3.5px 10px; border-radius: 12px; border: 1px solid var(--border-blue);
+    background: var(--bg-card); color: var(--ink-sub); font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: all 0.16s; white-space: nowrap;
+  }
+  .sub-tab.active { background: var(--blue-primary); color: #FFF; border-color: var(--blue-primary); }
+
+  .options-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; align-items: stretch; }
+  .options-scroll::-webkit-scrollbar { display: none; }
+  .thumb-card {
+    flex: 0 0 auto; min-width: 74px; padding: 6px 8px; border-radius: 14px;
+    background: var(--bg-card); border: 1.5px solid var(--border-blue);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .thumb-card:active { transform: scale(0.95); }
+  .thumb-card.active {
+    border-color: var(--blue-primary); background: var(--blue-light);
+    box-shadow: 0 3px 10px rgba(93, 135, 214, 0.18);
+  }
+  .thumb-card canvas { display: block; }
+  .thumb-label { font-size: 11px; font-weight: 800; color: var(--ink-main); white-space: nowrap; }
+  .thumb-sub { font-size: 9.5px; color: var(--ink-muted); white-space: nowrap; }
+
+  .dock-action-row { display: flex; justify-content: space-between; align-items: center; gap: 7px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .dock-color-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 9px; border-radius: 12px; background: rgba(93, 135, 214, 0.07); border: 1px solid var(--border-blue); font-size: 10.5px; font-weight: 700; color: var(--ink-sub); }
+  .dock-color-item { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  .dock-color-item input[type="color"] { width: 22px; height: 22px; padding: 0; border: 1.5px solid var(--border-blue); border-radius: 50%; background: none; cursor: pointer; overflow: hidden; }
+  .dock-action-row::-webkit-scrollbar { display: none; }
+  .small-pill-btn {
+    padding: 6px 11px; border-radius: 14px; border: 1.2px solid var(--border-blue);
+    background: var(--bg-card); color: var(--ink-sub);
+    font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .small-pill-btn:active { transform: scale(0.95); }
+  .small-pill-btn.active { border-color: var(--blue-primary); background: var(--blue-light); color: var(--blue-primary); }
+  .primary-next-btn {
+    margin-left: auto; padding: 7px 16px; border-radius: 16px;
+    border: none;
+    background: linear-gradient(135deg, #688EE2 0%, #D694B8 100%);
+    color: #FFF; font-size: 12px; font-weight: 800; letter-spacing: 0.5px;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(104, 142, 226, 0.28);
+  }
+  .primary-next-btn:active { transform: scale(0.96); }
+
+  /* 名士气泡 */
+  .coop-speaker-pill { position: absolute; left: 10px; top: 10px; z-index: 18; display: none; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--blue-primary); background: rgba(255, 255, 255, 0.94); color: var(--blue-primary); font-size: 11px; font-weight: 700; cursor: pointer; }
+  .coop-speaker-pill.show { display: inline-flex; }
+  .coop-bubble { position: absolute; left: 12px; right: 12px; top: 10px; max-width: 520px; margin: 0 auto; z-index: 19; background: rgba(255, 255, 255, 0.97); border: 1.5px solid var(--blue-primary); border-radius: 16px; padding: 9px 12px; box-shadow: 0 10px 28px rgba(60, 77, 107, 0.16); display: none; flex-direction: column; gap: 5px; }
+  .coop-bubble.show { display: flex; }
+
+  /* 弹窗系统 */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(42, 56, 82, 0.48); backdrop-filter: blur(6px); z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .modal-overlay.show { display: flex; }
+  .card-modal { width: 100%; max-width: 410px; background: var(--bg-sky); border-radius: 22px; border: 1.5px solid var(--border-blue); padding: 16px; box-shadow: 0 22px 54px rgba(42, 56, 82, 0.25); display: flex; flex-direction: column; gap: 9px; max-height: 92dvh; overflow-y: auto; align-items: center; }
+  .card-input, .card-textarea { width: 100%; border: 1px solid var(--border-blue); background: var(--bg-card); border-radius: 10px; padding: 7px 10px; font-size: 12.5px; color: var(--ink-main); font-family: inherit; outline: none; }
+  .card-textarea { resize: none; height: 54px; }
+  .sig-pad-wrap { width: 100%; border: 1px dashed var(--ink-muted); border-radius: 10px; background: var(--bg-card); position: relative; height: 70px; overflow: hidden; }
+  #sigCanvas { width: 100%; height: 100%; touch-action: none; display: block; }
+  .sig-hint { position: absolute; top: 5px; left: 8px; font-size: 10px; color: var(--ink-muted); pointer-events: none; }
+  .sig-clear { position: absolute; top: 4px; right: 6px; font-size: 10px; padding: 2px 7px; border-radius: 7px; background: var(--bg-sky); border: 1px solid var(--border-blue); color: var(--ink-sub); cursor: pointer; }
+  .poster-img { width: 100%; max-width: 315px; border-radius: 14px; border: 1.5px solid var(--border-blue); box-shadow: 0 10px 26px rgba(60, 77, 107, 0.14); }
+  .poster-view-tabs { display: none; width: 100%; gap: 6px; padding: 3px; background: rgba(92, 122, 173, 0.08); border-radius: 12px; }
+  .poster-view-tabs.show { display: flex; }
+  .poster-tab-btn { flex: 1; border: none; background: transparent; color: var(--ink-sub); font-size: 11.5px; font-weight: 700; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-family: inherit; transition: all 0.18s; }
+  .poster-tab-btn.active { background: var(--bg-card); color: var(--blue-primary); box-shadow: 0 2px 6px rgba(92, 122, 173, 0.1); }
+  .poster-notes-page { display: none; width: 100%; max-height: 350px; overflow-y: auto; flex-direction: column; gap: 7px; padding: 4px 2px; }
+  .poster-notes-page.show { display: flex; }
+  .poster-note-item { background: var(--bg-card); border: 1px solid var(--border-blue); border-left: 3px solid var(--blue-primary); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+  .poster-note-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--blue-primary); }
+  .poster-note-choice { font-size: 10.5px; color: var(--ink-muted); }
+  .poster-note-line { font-size: 12px; line-height: 1.55; color: var(--ink-main); }
+  .poster-feedback-row { display: none; width: 100%; gap: 6px; align-items: center; }
+  .poster-feedback-row.show { display: flex; }
+  .btn-blue-large { width: 100%; padding: 10px; border-radius: 14px; border: none; background: linear-gradient(135deg, #688EE2 0%, #C695D6 100%); color: #FFF; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 0 4px 14px rgba(104, 142, 226, 0.25); }
+  .btn-outline-large { width: 100%; padding: 9px; border-radius: 14px; border: 1.2px solid var(--border-blue); background: var(--bg-card); color: var(--ink-main); font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .history-list { width: 100%; display: flex; flex-direction: column; gap: 9px; max-height: 60dvh; overflow-y: auto; }
+  .history-card { display: flex; gap: 9px; align-items: center; background: var(--bg-card); border: 1.2px solid var(--border-blue); border-radius: 13px; padding: 8px; }
+  .history-thumb { width: 56px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-blue); flex-shrink: 0; }
+  .history-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .history-title { font-size: 12.5px; font-weight: 800; color: var(--ink-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-desc { font-size: 10.5px; color: var(--ink-sub); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .history-time { font-size: 9.5px; color: var(--ink-muted); }
+  .history-ops { display: flex; flex-direction: column; gap: 4px; }
+
+  @media (max-width: 920px) {
+    .side-library, .side-inspector { display: none; }
+    #app { max-width: 540px; }
+  }
+  @media (max-height: 760px) {
+    .top-header { padding: 5px 10px 5px; }
+    .header-row { margin-bottom: 4px; }
+    .brand-title { font-size: 13.5px; }
+    .coop-bar { margin-bottom: 4px; }
+    .stepper { font-size: 9.5px; padding: 2px; }
+    .step-item { padding: 2.5px 1px; }
+    .bottom-dock { padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); gap: 5px; }
+    .dock-instruction { font-size: 11.5px; }
+    .thumb-card { min-width: 64px; padding: 4px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- 顶部导航栏 -->
+  <header class="top-header">
+    <div class="header-row">
+      <div class="brand-title">
+        <button class="icon-btn" id="backToWorkshopBtn" title="返回择坊" style="width:26px;height:26px;font-size:13px;font-weight:800;">‹</button>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M3 16C5.5 8.5 18.5 8.5 21 16L12 20L3 16Z" fill="#E1EEF9" stroke="#5D87D6" stroke-width="1.6"/>
+          <path d="M12 20L7 11M12 20V10M12 20L17 11" stroke="#80A9F3" stroke-width="1.2"/>
+          <circle cx="12" cy="20" r="1.8" fill="#E89BB2"/>
+        </svg>
+        <span>清风月魄 · 中国传统扇艺工坊</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="undoBtn" title="撤销 (Ctrl+Z)">↶</button>
+        <button class="icon-btn" id="redoBtn" title="重做 (Ctrl+Y)">↷</button>
+        <button class="icon-btn text-pill" id="openHistoryBtn">扇谱</button>
+        <button class="icon-btn" id="soundToggleBtn" title="古风声效开关">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        </button>
+        <button class="icon-btn" id="resetGameBtn" title="重制新扇">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 名士共创栏 -->
+    <div class="coop-bar" id="coopBar">
+      <select class="coop-select" id="coopCharSelect"><option value="">同步名士中…</option></select>
+      <select class="coop-select" id="coopModeSelect" style="max-width:124px;">
+        <option value="user_make_char_eat">我制·赠TA</option>
+        <option value="relay_coop">你一笔·TA一笔</option>
+        <option value="char_make_user_eat">TA制·赠我</option>
+      </select>
+      <button class="coop-btn" id="coopSwapTurnBtn" style="display:none;">我先手</button>
+      <button class="coop-btn primary" id="coopActionBtn" style="display:none;">请TA制扇</button>
+    </div>
+
+    <!-- 6 步制扇工艺进度条 -->
+    <div class="stepper" id="stepperBar">
+      <span class="step-item active" data-step="0">择扇型</span>
+      <span class="step-item" data-step="1">制骨架</span>
+      <span class="step-item" data-step="2">染扇面</span>
+      <span class="step-item" data-step="3">绘丹青</span>
+      <span class="step-item" data-step="4">缀流苏</span>
+      <span class="step-item" data-step="5">展扇匣</span>
+    </div>
+  </header>
+
+  <!-- 中央三栏工作台 -->
+  <div class="workspace-body">
+    <!-- 左侧：图一全系 14 种中国传统扇子库 -->
+    <aside class="side-library">
+      <div class="panel-header">
+        <span>中华十四扇谱</span>
+        <span style="font-size:10.5px;color:var(--ink-muted);font-weight:700;" id="curFanArchBadge">放射开合</span>
+      </div>
+      <div class="cat-tabs" id="fanCatTabs">
+        <button type="button" class="cat-tab active" data-cat="all">全部(14)</button>
+        <button type="button" class="cat-tab" data-cat="radial">折扇系</button>
+        <button type="button" class="cat-tab" data-cat="contour">团扇系</button>
+        <button type="button" class="cat-tab" data-cat="composite">羽/蝶/叶/编</button>
+      </div>
+      <div class="library-grid" id="fanLibraryGrid"></div>
+    </aside>
+
+    <!-- 中央扇艺 Canvas 舞台 -->
+    <div class="stage-wrap">
+      <canvas id="fanCanvas" width="760" height="760"></canvas>
+      <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/webp" style="display:none;">
+
+      <!-- 右上角开合动画与微风摆动控制 -->
+      <div class="stage-top-tools">
+        <button type="button" class="scene-pill fold-highlight" id="foldToggleBtn">收拢折扇 ▾</button>
+        <button type="button" class="scene-pill" id="swayToggleBtn">微风拂扇：开</button>
+        <button type="button" class="scene-pill" id="sceneThemeBtn">画境：浪漫星月</button>
+      </div>
+
+      <!-- 左下角扇艺四韵 HUD -->
+      <div class="aura-hud">
+        <div class="aura-row"><span class="aura-lbl">清透</span><div class="aura-bar"><div class="aura-fill" id="barClarity" style="width:86%;background:#80A9F3;"></div></div></div>
+        <div class="aura-row"><span class="aura-lbl">骨韵</span><div class="aura-bar"><div class="aura-fill" id="barRibs" style="width:78%;background:#7B90D2;"></div></div></div>
+        <div class="aura-row"><span class="aura-lbl">丹青</span><div class="aura-bar"><div class="aura-fill" id="barArt" style="width:65%;background:#E89BB2;"></div></div></div>
+        <div class="aura-row"><span class="aura-lbl">雅饰</span><div class="aura-bar"><div class="aura-fill" id="barDecor" style="width:72%;background:#B6A4DF;"></div></div></div>
+      </div>
+
+      <!-- 右下角操作提示 -->
+      <div class="stage-hint-pill" id="stageHintPill">支持十四种传统扇制，折扇系可真实以扇轴为中心展开与收拢</div>
+
+      <!-- 名士气泡 -->
+      <button class="coop-speaker-pill" id="coopSpeakerPill" type="button">
+        <span id="coopPillName">名士</span><span style="font-size:10px;">▸</span>
+      </button>
+      <div class="coop-bubble" id="coopBubble">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:12px;font-weight:800;color:var(--blue-primary);" id="coopBubbleName">名士</span>
+            <span style="font-size:10px;padding:1px 7px;border-radius:999px;background:var(--blue-light);color:var(--blue-primary);font-weight:700;" id="coopBubbleTag">制扇中</span>
+          </div>
+          <button type="button" id="coopBubbleCollapseBtn" style="border:none;background:transparent;color:var(--ink-sub);font-size:11px;font-weight:700;cursor:pointer;">收起 ▴</button>
+        </div>
+        <div id="coopBubbleText" style="font-size:12px;line-height:1.55;color:var(--ink-main);"></div>
+        <div id="coopBubbleActions" style="display:none;gap:8px;margin-top:2px;">
+          <button type="button" class="coop-btn primary" id="coopNextStepBtn" style="flex:1;padding:5px 10px;">看下一步</button>
+          <button type="button" class="coop-btn" id="coopSkipAnimBtn" style="padding:5px 10px;">直达成品</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧属性与细节编辑器 -->
+    <aside class="side-inspector">
+      <div class="insp-group">
+        <div class="insp-title">
+          <span>图二 · 浪漫清透蓝配色</span>
+          <span id="curPaletteName" style="color:var(--blue-primary);font-size:10.5px;">月光星云</span>
+        </div>
+        <div class="palette-grid" id="paletteGridBox"></div>
+      </div>
+
+      <div class="insp-group" id="inspSkeletonGroup">
+        <div class="insp-title"><span>骨架 / 轮廓 / 部件参数</span></div>
+        <div class="insp-row" id="rowRibCount">
+          <span>扇骨/羽片数</span>
+          <input type="range" class="insp-slider" id="inspRibCountSlider" min="7" max="24" step="1" value="16">
+          <span id="inspRibCountVal" style="width:24px;text-align:right;">16</span>
+        </div>
+        <div class="insp-row" id="rowOpenAngle">
+          <span>展开进度</span>
+          <input type="range" class="insp-slider" id="inspOpenSlider" min="0.08" max="1" step="0.02" value="1">
+          <span id="inspOpenVal" style="width:32px;text-align:right;">100%</span>
+        </div>
+        <div class="insp-row" id="rowContourShape">
+          <span>团扇外廓</span>
+          <select class="coop-select" id="inspContourSelect" style="max-width:135px;flex:1;">
+            <option value="plum">梅花六瓣</option>
+            <option value="circle">满月正圆</option>
+            <option value="oval">凝露椭圆</option>
+            <option value="sunflower">葵花八瓣</option>
+            <option value="teardrop">水滴海棠</option>
+            <option value="hex">六角菱花</option>
+            <option value="custom">自定义贝塞尔(可拖点)</option>
+          </select>
+        </div>
+        <div class="insp-row">
+          <span>骨/柄材质</span>
+          <select class="coop-select" id="inspRibMatSelect" style="max-width:135px;flex:1;">
+            <option value="jade_bamboo">冰透青玉竹</option>
+            <option value="sandalwood">星月浅檀木</option>
+            <option value="ivory">温润象牙白</option>
+            <option value="lacquer_gold">描金蓝漆骨</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="insp-group">
+        <div class="insp-title"><span>扇面材质与丹青工具</span></div>
+        <div class="insp-row">
+          <span>扇面肌理</span>
+          <select class="coop-select" id="inspSurfMatSelect" style="max-width:135px;flex:1;">
+            <option value="organdy">蝉翼冰透纱</option>
+            <option value="silk">云母流光绢</option>
+            <option value="xuan">洒金冰雪宣</option>
+            <option value="weave">细篾编织纹</option>
+          </select>
+        </div>
+        <div class="insp-row">
+          <span>笔刷色彩</span>
+          <input type="color" id="inspBrushColor" value="#5C7AAD" style="width:28px;height:24px;border:none;background:none;cursor:pointer;">
+          <span>粗细</span>
+          <input type="range" class="insp-slider" id="inspBrushSize" min="2" max="24" value="6">
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="small-pill-btn" id="btnUploadImg" style="flex:1;padding:5px;">上传扇面图</button>
+          <button type="button" class="small-pill-btn" id="btnClearDraw" style="padding:5px 8px;">清笔迹</button>
+        </div>
+      </div>
+
+      <div class="insp-group">
+        <div class="insp-title">
+          <span>当前选中纹样/羽片</span>
+          <span id="inspLayerName" style="color:var(--pink-accent);font-size:10.5px;">无</span>
+        </div>
+        <div class="insp-row">
+          <span>缩放</span>
+          <input type="range" class="insp-slider" id="inspLayerScale" min="0.4" max="2.2" step="0.05" value="1">
+        </div>
+        <div class="insp-row">
+          <span>旋转</span>
+          <input type="range" class="insp-slider" id="inspLayerRot" min="-3.14" max="3.14" step="0.05" value="0">
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="small-pill-btn" id="btnLayerUp" style="flex:1;padding:4px;">上移一层</button>
+          <button type="button" class="small-pill-btn" id="btnLayerDel" style="padding:4px 10px;color:#D66B8A;">删除</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 底部操作面板 -->
+  <div class="bottom-dock" id="bottomDock"></div>
+</div>
+
+<!-- 题写扇名与毛笔落款弹窗 -->
+<div class="modal-overlay" id="cardModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--ink-main);">兰台题扇 · 封存扇匣</h3>
+      <button class="icon-btn" id="closeCardModalBtn">×</button>
+    </div>
+    <input type="text" class="card-input" id="fanTitleInput" maxlength="16" placeholder="为这把雅扇题名" value="月魄流云 · 冰绡折扇">
+    <input type="text" class="card-input" id="fanToInput" maxlength="18" placeholder="敬赠知音" value="致：清风知音">
+    <textarea class="card-textarea" id="fanMsgInput" maxlength="68" placeholder="写下一句题扇诗...">裁作合欢扇，团团似明月。愿携一缕星河清风，长伴君侧。</textarea>
+    <div class="sig-pad-wrap">
+      <span class="sig-hint">在此处挥毫落款（随笔速呈现真实毛笔粗细）</span>
+      <button class="sig-clear" id="clearSigBtn">重书</button>
+      <canvas id="sigCanvas" width="340" height="70"></canvas>
+    </div>
+    <button type="button" class="btn-blue-large" id="saveCardBtn">生成唯美扇艺典藏卡并入谱</button>
+  </div>
+</div>
+
+<!-- 典藏扇卡导出弹窗 -->
+<div class="modal-overlay" id="posterModal">
+  <div class="card-modal">
+    <div class="poster-view-tabs" id="posterViewTabs">
+      <button type="button" class="poster-tab-btn active" id="tabPosterImg">清风扇笺</button>
+      <button type="button" class="poster-tab-btn" id="tabPosterNotes">TA 的制扇心意</button>
+    </div>
+    <img id="posterImage" class="poster-img" alt="专属中国扇艺典藏卡">
+    <div class="poster-notes-page" id="posterNotesPage"></div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--ink-main);text-align:center;" id="posterAuraLine">雅扇已成，清风自来。</div>
+    <div id="posterReviewBox" style="display:none;width:100%;background:var(--pink-soft);border:1.2px solid #F2C6D2;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.55;"></div>
+    <div class="poster-feedback-row" id="posterUserFeedbackRow">
+      <input type="text" class="card-input" id="userFeedbackInput" maxlength="80" placeholder="轻摇雅扇，告诉 TA 你对这把扇子的心意…" style="flex:1;">
+      <button type="button" class="coop-btn primary" id="sendUserFeedbackBtn" style="padding:7px 11px;white-space:nowrap;">告诉TA</button>
+    </div>
+    <button type="button" class="btn-blue-large" id="downloadPosterBtn">导出高清 PNG 扇谱图 ↓</button>
+    <div style="display:flex;gap:7px;width:100%;">
+      <button type="button" class="btn-outline-large" id="askCharTasteBtn" style="flex:1;font-size:11.5px;padding:8px 6px;">请名士品鉴</button>
+      <button type="button" class="btn-outline-large" id="saveBackpackBtn" style="flex:0.85;font-size:11.5px;padding:8px 6px;">收入行囊</button>
+      <button type="button" class="btn-outline-large" id="openForwardModalBtn" style="flex:0.95;font-size:11.5px;padding:8px 6px;">赠予好友</button>
+    </div>
+    <div style="display:flex;gap:9px;width:100%;">
+      <button type="button" class="btn-outline-large" id="continueDecorBtn" style="flex:1;">继续微调</button>
+      <button type="button" class="btn-outline-large" id="remakeFanBtn" style="flex:1;">再制一扇</button>
+    </div>
+    <div id="posterActionToast" style="font-size:11px;color:var(--blue-primary);font-weight:700;min-height:14px;"></div>
+  </div>
+</div>
+
+<!-- 扇谱手账弹窗（IndexedDB 持久化） -->
+<div class="modal-overlay" id="historyModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--ink-main);">清风扇谱 · 历次佳作</h3>
+      <button class="icon-btn" id="closeHistoryModalBtn">×</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<!-- 赠予好友弹窗 -->
+<div class="modal-overlay" id="forwardModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--ink-main);">飞鸽传书 · 敬赠雅扇</h3>
+      <button class="icon-btn" id="closeForwardModalBtn">×</button>
+    </div>
+    <select class="card-input" id="forwardCharSelect"><option value="">选择传讯名士</option></select>
+    <input type="text" class="card-input" id="forwardNoteInput" maxlength="40" placeholder="附上一句赠言（选填）" value="新制了一把清透星月雅扇，愿为君拂去暑气。">
+    <button type="button" class="btn-blue-large" id="confirmForwardBtn">送出雅扇</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+   * 0. 基础数学工具与古风折扇开合/竹骨声学引擎 (Web Audio API)
+   * ============================================================================ */
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function hexToRgb(hex) {
+    const h = String(hex || '#80A9F3').replace('#', '');
+    const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    return [
+      parseInt(full.slice(0, 2), 16) || 128,
+      parseInt(full.slice(2, 4), 16) || 169,
+      parseInt(full.slice(4, 6), 16) || 243
+    ];
+  }
+  function rgbCss(r, g, b, a = 1) {
+    return `rgba(${Math.round(clamp(r, 0, 255))},${Math.round(clamp(g, 0, 255))},${Math.round(clamp(b, 0, 255))},${clamp(a, 0, 1).toFixed(3)})`;
+  }
+
+  class FanSoundEngine {
+    constructor() { this.ctx = null; this.enabled = true; }
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+    // 折扇“唰”地展开与竹骨轻叩声
+    playFanSnap(opening = true) {
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const bufSize = Math.floor(this.ctx.sampleRate * 0.22);
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        const env = Math.sin((i / bufSize) * Math.PI);
+        d[i] = (Math.random() * 2 - 1) * env * 0.35;
+      }
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3.2;
+      bp.frequency.setValueAtTime(opening ? 620 : 1280, now);
+      bp.frequency.exponentialRampToValueAtTime(opening ? 1480 : 540, now + 0.2);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+      src.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+      src.start(now);
+
+      // 尾音清脆竹骨卡扣声
+      setTimeout(() => this.playWoodClick(opening ? 1420 : 980), 130);
+    }
+    playWoodClick(freq = 1260) {
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.055);
+      g.gain.setValueAtTime(0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.06);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.065);
+    }
+    playChime() {
+      if (!this.enabled) return;
+      [587.33, 783.99, 987.77, 1174.66].forEach((f, i) => {
+        setTimeout(() => {
+          this.init(); if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.055, now);
+          g.gain.exponentialRampToValueAtTime(0.0006, now + 0.28);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.3);
+        }, i * 80);
+      });
+    }
+  }
+  const sfx = new FanSoundEngine();
+
+  /* ============================================================================
+   * 1. 图二 9 组「ロマンティックなブルー配色」(浪漫清透蓝粉紫月光色卡) 精确色值
+   * ============================================================================ */
+  const ROMANTIC_BLUE_PALETTES = [
+    { id: 'moon_pastel', name: '月光星露', colors: ['#FFF9C4', '#80A9F3', '#F9D0DE'], accent: '#5D87D6' },
+    { id: 'star_periwinkle', name: '十字星芒', colors: ['#7B90D2', '#E1F5FE', '#FFF3E0'], accent: '#5A70B8' },
+    { id: 'galaxy_pink', name: '星环粉紫', colors: ['#4A90E2', '#FFCDD2', '#E1BEE7'], accent: '#4A90E2' },
+    { id: 'orbit_sky', name: '天体晴空', colors: ['#D2EAF7', '#FFECB3', '#64ADF4'], accent: '#4992DC' },
+    { id: 'twilight_lilac', name: '暮星丁香', colors: ['#5C7AAD', '#F5F5DC', '#D1C4E9'], accent: '#5C7AAD' },
+    { id: 'crescent_mint', name: '新月薄荷', colors: ['#FFE0B2', '#6482A3', '#D0ECE7'], accent: '#6482A3' },
+    { id: 'frost_rose', name: '雾银粉晶', colors: ['#CFD8DC', '#8294B5', '#FBD2DE'], accent: '#6E81A6' },
+    { id: 'dusk_firework', name: '花火烟蓝', colors: ['#6A7B9B', '#BCAAA4', '#F2CBCD'], accent: '#6A7B9B' },
+    { id: 'aurora_violet', name: '极光淡紫', colors: ['#F0F4C3', '#5887B1', '#D2B4DE'], accent: '#5887B1' }
+  ];
+
+  /* ============================================================================
+   * 2. 图一全系 14 种中国传统扇子几何配置库 (5大底层架构：绝不共用同一套模板)
+   *    - radial   : 折扇、檀香扇、象牙扇 (放射状扇骨 + 围绕扇轴真实开合 + 扇面分区)
+   *    - contour  : 团扇、宫扇、腰扇、户扇、障扇 (独立外轮廓 + 内部骨线 + 独立柄部)
+   *    - leaf     : 蒲扇、芭蕉扇 (自然植物叶片不对称轮廓 + 主副叶脉)
+   *    - feather  : 羽扇、比翼扇 (独立可拖拽/旋转/缩放/排布的羽毛或蝴蝶双翼部件)
+   *    - weave    : 篾丝扇、麦秆扇 (参数化竹丝交错编织 / 同心麦秆色块拼接)
+   * ============================================================================ */
+  const FAN_CATALOG = [
+    { id: 'folding', name: '折扇', pinyin: 'zhé shàn', arch: 'radial', cat: 'radial', canFold: true, ribCount: 16, innerR: 48, outerR: 256, spreadDeg: 132, carved: false, sub: '放射扇骨·可开合' },
+    { id: 'circular', name: '团扇', pinyin: 'tuán shàn', arch: 'contour', cat: 'contour', canFold: false, contour: 'plum', rx: 162, ry: 166, handleStyle: 'classic', sub: '梅瓣轮廓·花鸟绢面' },
+    { id: 'sandalwood', name: '檀香扇', pinyin: 'tán xiāng', arch: 'radial', cat: 'radial', canFold: true, ribCount: 22, innerR: 38, outerR: 245, spreadDeg: 140, carved: true, sub: '拉花镂空·满扇幽香' },
+    { id: 'palm', name: '蒲扇', pinyin: 'pú shàn', arch: 'leaf', cat: 'composite', canFold: false, leafType: 'palm', rx: 165, ry: 170, sub: '葵叶天然放射脉' },
+    { id: 'hushan', name: '户扇', pinyin: 'hù shàn', arch: 'contour', cat: 'contour', canFold: false, contour: 'single_door', rx: 122, ry: 175, handleStyle: 'side_pole', sub: '单门朱漆·回纹锦面' },
+    { id: 'bamboo_silk', name: '篾丝扇', pinyin: 'miè sī', arch: 'weave', cat: 'composite', canFold: false, weaveType: 'hex_bamboo', rx: 158, ry: 168, sub: '六角细竹丝交错编织' },
+    { id: 'straw', name: '麦秆扇', pinyin: 'mài gǎn', arch: 'weave', cat: 'composite', canFold: false, weaveType: 'concentric_straw', rx: 162, ry: 162, sub: '同心麦秆编绳镶边' },
+    { id: 'waist', name: '腰扇', pinyin: 'yāo shàn', arch: 'contour', cat: 'contour', canFold: false, contour: 'sunflower', rx: 156, ry: 156, handleStyle: 'through_axis', sub: '长轴贯顶·八瓣葵花' },
+    { id: 'butterfly', name: '比翼扇', pinyin: 'bǐ yì', arch: 'feather', cat: 'composite', canFold: false, compType: 'butterfly_wings', sub: '双翼对称·可调翅片' },
+    { id: 'feather', name: '羽扇', pinyin: 'yǔ shàn', arch: 'feather', cat: 'composite', canFold: false, compType: 'plume_feathers', ribCount: 11, sub: '独立羽片层叠组合' },
+    { id: 'plantain', name: '芭蕉扇', pinyin: 'bā jiāo', arch: 'leaf', cat: 'composite', canFold: false, leafType: 'plantain', rx: 142, ry: 182, sub: '阔叶曲柄·主副叶脉' },
+    { id: 'parade', name: '障扇', pinyin: 'zhàng shàn', arch: 'contour', cat: 'contour', canFold: false, contour: 'double_parade', rx: 185, ry: 165, handleStyle: 'double_long', sub: '双扇仪仗·长柄礼器' },
+    { id: 'ivory', name: '象牙扇', pinyin: 'xiàng yá', arch: 'radial', cat: 'radial', canFold: true, ribCount: 20, innerR: 40, outerR: 242, spreadDeg: 136, carved: true, sub: '牙白雕花·丝带穿连' },
+    { id: 'gong', name: '龚扇', pinyin: 'gōng shàn', arch: 'contour', cat: 'contour', canFold: false, contour: 'peach_oval', rx: 158, ry: 168, handleStyle: 'jade_short', sub: '极细竹丝·薄如蝉翼' }
+  ];
+
+  // 图二风格清透中式与星月纹样库
+  const STAMP_CATALOG = [
+    { id: 'crescent_moon', name: '星月流辉', cat: 'celestial' },
+    { id: 'four_star', name: '十字星芒', cat: 'celestial' },
+    { id: 'ring_planet', name: '星环轨迹', cat: 'celestial' },
+    { id: 'distant_mountain', name: '远山云岚', cat: 'landscape' },
+    { id: 'plum_blossom', name: '寒梅吐蕊', cat: 'flora' },
+    { id: 'orchid_sprig', name: '幽兰清芬', cat: 'flora' },
+    { id: 'bamboo_leaves', name: '修竹清影', cat: 'flora' },
+    { id: 'lotus_pond', name: '荷塘清露', cat: 'flora' },
+    { id: 'flying_crane', name: '云鹤凌霄', cat: 'fauna' },
+    { id: 'flutter_butterfly', name: '双蝶翩跹', cat: 'fauna' },
+    { id: 'auspicious_cloud', name: '流云如意', cat: 'classic' },
+    { id: 'cinnabar_seal', name: '朱砂闲章', cat: 'classic' }
+  ];
+
+  const TASSEL_STYLES = [
+    { id: 'none', name: '素雅无坠' },
+    { id: 'jade_tassel', name: '冰玉双穗流苏' },
+    { id: 'star_pearl', name: '星月珍珠垂坠' },
+    { id: 'knot_bell', name: '盘长结小银铃' }
+  ];
+
+  const BORDER_STYLES = [
+    { id: 'soft_blue', name: '冰蓝素绢边' },
+    { id: 'gold_trim', name: '描金云纹边' },
+    { id: 'pearl_lace', name: '珠光花牙边' }
+  ];
+
+  /* ============================================================================
+   * 3. 全局状态管理与统一扇面逻辑坐标系
+   * ============================================================================ */
+  const canvas = document.getElementById('fanCanvas');
+  const ctx = canvas.getContext('2d');
+  const STAGE_W = 760, STAGE_H = 760;
+
+  const state = {
+    step: 0, // 0:择扇型 1:制骨架 2:染扇面 3:绘丹青 4:缀流苏 5:展扇匣
+    catFilter: 'all',
+    fanTypeId: 'folding',
+    paletteIdx: 0,
+    customPalette: null,
+    ribMaterial: 'jade_bamboo',
+    surfaceMaterial: 'organdy',
+    ribCount: 16,
+    contourShape: 'plum',
+    customContourPts: [
+      { angle: 0, r: 162 }, { angle: Math.PI * 0.25, r: 174 },
+      { angle: Math.PI * 0.5, r: 162 }, { angle: Math.PI * 0.75, r: 174 },
+      { angle: Math.PI, r: 162 }, { angle: Math.PI * 1.25, r: 174 },
+      { angle: Math.PI * 1.5, r: 162 }, { angle: Math.PI * 1.75, r: 174 }
+    ],
+    // 折扇真实开合动画参数 (1 = 完全展开, 0.08 = 收拢合拢)
+    openProgress: 1.0,
+    targetOpenProgress: 1.0,
+    isFoldingAnim: false,
+    swayEnabled: true,
+    sceneIdx: 0,
+    // 羽扇 / 比翼扇 独立可编辑部件数组
+    featherItems: [],
+    selectedFeatherId: null,
+    // 扇面绘画与图层系统（存储在扇面中心逻辑坐标 [-260..260] 中，折扇收拢时按扇骨分区映射）
+    drawTool: 'stamp', // 'brush' | 'eraser' | 'fill' | 'stamp'
+    paintScope: 'all', // 'all' | 'single_sector' (折扇单扇骨分区绘画)
+    activeSectorIdx: 7,
+    brushColor: '#5C7AAD',
+    brushSize: 6,
+    strokes: [], // { points:[{x,y}], color, size, eraser, sectorIdx }
+    currentStroke: null,
+    stamps: [],  // { id, stampId, x, y, scale, rot, color }
+    selectedStampId: null,
+    uploadedImage: null, // { img, x, y, scale, rot, opacity }
+    // 装饰系统
+    tasselId: 'jade_tassel',
+    borderId: 'gold_trim',
+    inscribedText: '清风明月',
+    drag: { mode: null, targetId: null, cpIdx: -1, ox: 0, oy: 0 },
+    undoStack: [],
+    redoStack: [],
+    card: {
+      title: '月魄流云 · 冰绡折扇',
+      to: '致：清风知音',
+      msg: '裁作合欢扇，团团似明月。愿携一缕星河清风，长伴君侧。',
+      sigDataUrl: ''
+    }
+  };
+
+  function getCurrentFanConfig() {
+    return FAN_CATALOG.find(f => f.id === state.fanTypeId) || FAN_CATALOG[0];
+  }
+  function getCurrentPalette() {
+    if (state.customPalette && Array.isArray(state.customPalette.colors) && state.customPalette.colors.length >= 3) {
+      return state.customPalette;
+    }
+    return ROMANTIC_BLUE_PALETTES[state.paletteIdx] || ROMANTIC_BLUE_PALETTES[0];
+  }
+
+  // 初始化羽扇独立羽片对象 & 比翼扇左右翅片对象
+  function rebuildCompositeParts() {
+    const cfg = getCurrentFanConfig();
+    const pal = getCurrentPalette();
+    state.featherItems = [];
+    if (cfg.arch !== 'feather') return;
+
+    if (cfg.compType === 'plume_feathers') {
+      const count = state.ribCount || 11;
+      for (let i = 0; i < count; i++) {
+        const t = count > 1 ? i / (count - 1) : 0.5;
+        const ang = lerp(-0.78, 0.78, t);
+        const distFromMid = Math.abs(t - 0.5) * 2;
+        const len = lerp(248, 175, distFromMid * distFromMid);
+        const colIdx = i % 3;
+        state.featherItems.push({
+          id: `plume_${i}`,
+          kind: 'feather',
+          x: 0,
+          y: 85,
+          rotation: ang,
+          length: len,
+          width: 44 - distFromMid * 10,
+          scale: 1.0,
+          color: pal.colors[colIdx],
+          tipColor: pal.colors[(colIdx + 1) % 3],
+          layer: i
+        });
+      }
+    } else if (cfg.compType === 'butterfly_wings') {
+      // 比翼扇：左右对称但可独立微调的 4 片蝶翼部件
+      state.featherItems = [
+        { id: 'wing_ul', kind: 'wing_upper', side: -1, x: -12, y: 15, rotation: -0.18, scale: 1.0, color: pal.colors[1], subColor: pal.colors[0], edgeColor: pal.colors[2] },
+        { id: 'wing_ur', kind: 'wing_upper', side: 1,  x: 12,  y: 15, rotation: 0.18,  scale: 1.0, color: pal.colors[1], subColor: pal.colors[0], edgeColor: pal.colors[2] },
+        { id: 'wing_ll', kind: 'wing_lower', side: -1, x: -10, y: 65, rotation: -0.08, scale: 1.0, color: pal.colors[2], subColor: pal.colors[0] },
+        { id: 'wing_lr', kind: 'wing_lower', side: 1,  x: 10,  y: 65, rotation: 0.08,  scale: 1.0, color: pal.colors[2], subColor: pal.colors[0] }
+      ];
+    }
+    if (state.featherItems.length) state.selectedFeatherId = state.featherItems[state.featherItems.length - 1].id;
+  }
+
+  // 预设初始唯美扇面纹样
+  function seedDefaultFanArt() {
+    const pal = getCurrentPalette();
+    state.stamps = [
+      { id: 'st_1', stampId: 'distant_mountain', x: 0, y: -55, scale: 1.35, rot: 0, color: pal.colors[1] },
+      { id: 'st_2', stampId: 'crescent_moon', x: -75, y: -105, scale: 0.95, rot: -0.15, color: pal.colors[0] },
+      { id: 'st_3', stampId: 'four_star', x: 78, y: -95, scale: 0.85, rot: 0.1, color: pal.colors[2] },
+      { id: 'st_4', stampId: 'flutter_butterfly', x: 35, y: -48, scale: 0.88, rot: -0.2, color: pal.accent }
+    ];
+    state.selectedStampId = 'st_2';
+  }
+
+  /* ============================================================================
+   * 4. 多扇型几何与结构渲染引擎 (FanGeometryEngine)
+   * ============================================================================ */
+  const FAN_CX = 380;
+  const FAN_CY = 365; // 团扇/叶片/编织扇的几何中心
+  const FOLD_PIVOT_X = 380;
+  const FOLD_PIVOT_Y = 515; // 折扇扇轴旋转中心
+
+  function getRibColorPalette(mat) {
+    if (mat === 'sandalwood') return { main: '#8C7A8B', light: '#C8B8C8', dark: '#5E4F5E', pin: '#E8C27E' };
+    if (mat === 'ivory') return { main: '#F4F1EA', light: '#FFFFFF', dark: '#C8C2B4', pin: '#96A8C8' };
+    if (mat === 'lacquer_gold') return { main: '#4E6E9E', light: '#80A9F3', dark: '#2E466E', pin: '#F5D488' };
+    // 默认冰透青玉竹
+    return { main: '#9AB8C8', light: '#E1F5FE', dark: '#6482A3', pin: '#E89BB2' };
+  }
+
+  // 绘制图二风格的唯美矢量纹样 (0 Emoji)
+  function drawStampGraphic(c, stamp, pal) {
+    c.save();
+    c.translate(stamp.x, stamp.y);
+    c.rotate(stamp.rot || 0);
+    const sc = stamp.scale || 1;
+    c.scale(sc, sc);
+    const col = stamp.color || pal.accent || '#5D87D6';
+    const id = stamp.stampId;
+
+    if (id === 'crescent_moon') {
+      // 图二标志性浪漫弦月与四角星
+      c.fillStyle = pal.colors[0] || '#FFF9C4';
+      c.strokeStyle = pal.accent || '#7B90D2';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(0, 0, 32, -Math.PI * 0.45, Math.PI * 0.65);
+      c.quadraticCurveTo(12, 4, 4, -30);
+      c.closePath();
+      c.fill(); c.stroke();
+      // 伴月小菱星
+      [[-24, -12, 8], [-14, 14, 6]].forEach(([sx, sy, sr]) => {
+        c.beginPath();
+        c.moveTo(sx, sy - sr); c.lineTo(sx + sr * 0.45, sy);
+        c.lineTo(sx, sy + sr); c.lineTo(sx - sr * 0.45, sy);
+        c.closePath();
+        c.fillStyle = '#FFF'; c.fill(); c.stroke();
+      });
+    } else if (id === 'four_star') {
+      // 图二十字芒星
+      c.fillStyle = col;
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 - Math.PI * 0.5;
+        const r = i % 2 === 0 ? 34 : 7;
+        if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#FFFFFF';
+      c.beginPath(); c.arc(0, 0, 4, 0, Math.PI * 2); c.fill();
+    } else if (id === 'ring_planet') {
+      // 图二星环轨迹
+      c.strokeStyle = pal.accent || '#64ADF4';
+      c.lineWidth = 1.8;
+      c.beginPath(); c.ellipse(0, 0, 38, 14, -0.45, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.ellipse(0, 0, 38, 14, 0.45, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = pal.colors[2] || '#F9D0DE';
+      c.beginPath(); c.arc(0, 0, 11, 0, Math.PI * 2); c.fill();
+    } else if (id === 'distant_mountain') {
+      // 远山云岚水墨渐变
+      const g1 = c.createLinearGradient(0, -35, 0, 35);
+      g1.addColorStop(0, rgbCss(...hexToRgb(pal.colors[1]), 0.72));
+      g1.addColorStop(1, rgbCss(...hexToRgb(pal.colors[0]), 0.1));
+      c.fillStyle = g1;
+      c.beginPath();
+      c.moveTo(-115, 28);
+      c.quadraticCurveTo(-65, -34, -18, 6);
+      c.quadraticCurveTo(36, -42, 85, 10);
+      c.quadraticCurveTo(105, -10, 125, 28);
+      c.closePath();
+      c.fill();
+      // 流云丝线
+      c.strokeStyle = 'rgba(255,255,255,0.82)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(-75, 16); c.quadraticCurveTo(-35, 8, 5, 18); c.quadraticCurveTo(45, 26, 85, 16);
+      c.stroke();
+    } else if (id === 'plum_blossom') {
+      c.strokeStyle = '#6482A3'; c.lineWidth = 2.5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-36, 24); c.quadraticCurveTo(-5, 2, 32, -22); c.stroke();
+      [[-10, 8, 1], [16, -12, 0.82], [-22, -8, 0.65]].forEach(([fx, fy, fs]) => {
+        c.save(); c.translate(fx, fy); c.scale(fs, fs);
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * Math.PI * 2;
+          c.fillStyle = pal.colors[2] || '#F9D0DE';
+          c.beginPath(); c.arc(Math.cos(a) * 8, Math.sin(a) * 8, 6.5, 0, Math.PI * 2); c.fill();
+        }
+        c.fillStyle = '#FFF9C4'; c.beginPath(); c.arc(0, 0, 3.5, 0, Math.PI * 2); c.fill();
+        c.restore();
+      });
+    } else if (id === 'orchid_sprig' || id === 'bamboo_leaves') {
+      const isBamboo = id === 'bamboo_leaves';
+      c.strokeStyle = col; c.lineWidth = 2.2; c.fillStyle = col;
+      if (isBamboo) {
+        c.beginPath(); c.moveTo(-25, 32); c.lineTo(22, -32); c.stroke();
+        [[0, 0, -0.4], [10, -14, 0.5], [-8, 12, 0.65]].forEach(([lx, ly, la]) => {
+          c.save(); c.translate(lx, ly); c.rotate(la);
+          c.beginPath(); c.ellipse(14, 0, 16, 4.2, 0, 0, Math.PI * 2); c.fill();
+          c.restore();
+        });
+      } else {
+        for (let i = -2; i <= 2; i++) {
+          c.beginPath(); c.moveTo(0, 28);
+          c.quadraticCurveTo(i * 16, -5, i * 26, -26 + Math.abs(i) * 6);
+          c.stroke();
+        }
+      }
+    } else if (id === 'lotus_pond') {
+      // 清透荷花
+      for (let i = -2; i <= 2; i++) {
+        c.save(); c.rotate(i * 0.28);
+        const lg = c.createLinearGradient(0, -28, 0, 10);
+        lg.addColorStop(0, pal.colors[2] || '#F9D0DE');
+        lg.addColorStop(1, 'rgba(255,255,255,0.85)');
+        c.fillStyle = lg;
+        c.beginPath(); c.ellipse(0, -12, 7.5, 20, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+    } else if (id === 'flying_crane' || id === 'flutter_butterfly') {
+      const isCrane = id === 'flying_crane';
+      c.fillStyle = col; c.strokeStyle = '#FFF'; c.lineWidth = 1.2;
+      if (isCrane) {
+        c.beginPath();
+        c.moveTo(-34, -8); c.quadraticCurveTo(-10, -26, 0, -4);
+        c.quadraticCurveTo(10, -26, 34, -8);
+        c.quadraticCurveTo(12, 4, 0, 14);
+        c.quadraticCurveTo(-12, 4, -34, -8);
+        c.fill(); c.stroke();
+      } else {
+        [-1, 1].forEach(dir => {
+          c.fillStyle = pal.colors[2] || '#E1BEE7';
+          c.beginPath(); c.ellipse(dir * 13, -6, 15, 10, dir * 0.4, 0, Math.PI * 2); c.fill();
+          c.fillStyle = pal.colors[1] || '#80A9F3';
+          c.beginPath(); c.ellipse(dir * 10, 9, 11, 8, -dir * 0.3, 0, Math.PI * 2); c.fill();
+        });
+      }
+    } else if (id === 'auspicious_cloud') {
+      c.strokeStyle = col; c.lineWidth = 2.4; c.fillStyle = 'rgba(255,255,255,0.65)';
+      c.beginPath();
+      c.arc(-12, 0, 12, Math.PI * 0.8, Math.PI * 2.1);
+      c.arc(4, -6, 15, Math.PI * 1.1, Math.PI * 2.2);
+      c.arc(20, 2, 11, Math.PI * 1.2, Math.PI * 2.4);
+      c.quadraticCurveTo(0, 18, -22, 8);
+      c.closePath();
+      c.fill(); c.stroke();
+    } else if (id === 'cinnabar_seal') {
+      c.fillStyle = '#D96B82';
+      c.beginPath(); c.roundRect(-14, -22, 28, 44, 4); c.fill();
+      c.strokeStyle = '#FFF'; c.lineWidth = 1.2;
+      c.strokeRect(-11, -19, 22, 38);
+      c.fillStyle = '#FFF'; c.font = '700 12px "Songti SC", serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('清', 0, -8); c.fillText('风', 0, 9);
+    }
+    c.restore();
+  }
+
+  // 在当前裁剪好的扇面区域内绘制：渐变基底 + 材质肌理 + 上传图片 + 预设纹样 + 手绘笔迹 + 题字
+  function renderClippedFanSurfaceContent(c, centerX, centerY, radX, radY, sectorClipInfo = null) {
+    const pal = getCurrentPalette();
+    const [r0, g0, b0] = hexToRgb(pal.colors[0]);
+    const [r1, g1, b1] = hexToRgb(pal.colors[1]);
+    const [r2, g2, b2] = hexToRgb(pal.colors[2]);
+
+    const mat = state.surfaceMaterial;
+    const baseAlpha = mat === 'organdy' ? 0.78 : (mat === 'silk' ? 0.90 : 0.96);
+
+    // 1. 图二清透三色晕染扇面底色
+    const bgGrad = c.createLinearGradient(centerX - radX, centerY - radY, centerX + radX, centerY + radY * 0.6);
+    bgGrad.addColorStop(0, rgbCss(r0, g0, b0, baseAlpha));
+    bgGrad.addColorStop(0.52, rgbCss(r1, g1, b1, baseAlpha));
+    bgGrad.addColorStop(1, rgbCss(r2, g2, b2, baseAlpha));
+    c.fillStyle = bgGrad;
+    c.fillRect(centerX - radX - 80, centerY - radY - 80, (radX + 80) * 2, (radY + 80) * 2);
+
+    // 2. 扇面材质纹理 (蝉翼纱经纬 / 洒金宣纸 / 细篾编纹)
+    c.save();
+    if (mat === 'organdy' || mat === 'silk') {
+      c.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      c.lineWidth = 0.7;
+      const step = mat === 'organdy' ? 9 : 14;
+      for (let x = centerX - radX; x <= centerX + radX; x += step) {
+        c.beginPath(); c.moveTo(x, centerY - radY); c.lineTo(x, centerY + radY); c.stroke();
+      }
+      for (let y = centerY - radY; y <= centerY + radY; y += step) {
+        c.beginPath(); c.moveTo(centerX - radX, y); c.lineTo(centerX + radX, y); c.stroke();
+      }
+    } else if (mat === 'xuan') {
+      // 洒金宣纸星点
+      for (let i = 0; i < 42; i++) {
+        const sx = centerX + Math.sin(i * 17.3) * radX * 0.85;
+        const sy = centerY + Math.cos(i * 23.1) * radY * 0.75;
+        c.fillStyle = i % 2 === 0 ? 'rgba(255, 243, 190, 0.75)' : 'rgba(255, 255, 255, 0.65)';
+        c.beginPath(); c.arc(sx, sy, 1.4 + (i % 3) * 0.8, 0, Math.PI * 2); c.fill();
+      }
+    } else if (mat === 'weave') {
+      c.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+      c.lineWidth = 1.6;
+      for (let d = -radX * 1.5; d <= radX * 1.5; d += 12) {
+        c.beginPath(); c.moveTo(centerX + d - 120, centerY - 220); c.lineTo(centerX + d + 120, centerY + 220); c.stroke();
+        c.beginPath(); c.moveTo(centerX + d + 120, centerY - 220); c.lineTo(centerX + d - 120, centerY + 220); c.stroke();
+      }
+    }
+    c.restore();
+
+    // 3. 变换到扇面逻辑坐标中心 (无论团扇还是折扇，图案坐标原点统一)
+    c.save();
+    c.translate(centerX, centerY);
+    if (sectorClipInfo && sectorClipInfo.scaleX) {
+      // 折扇收拢时，扇面图案随展开比例自然横向折叠压缩，绝不丢失或错位
+      c.scale(sectorClipInfo.scaleX, 1);
+    }
+
+    // 3.1 用户上传的扇面图片
+    if (state.uploadedImage && state.uploadedImage.img) {
+      const u = state.uploadedImage;
+      c.save();
+      c.translate(u.x || 0, u.y || 0);
+      c.rotate(u.rot || 0);
+      c.scale(u.scale || 1, u.scale || 1);
+      c.globalAlpha = u.opacity ?? 0.88;
+      const iw = u.img.naturalWidth || 200;
+      const ih = u.img.naturalHeight || 200;
+      const fit = 260 / Math.max(iw, ih);
+      c.drawImage(u.img, -iw * fit * 0.5, -ih * fit * 0.5, iw * fit, ih * fit);
+      c.restore();
+    }
+
+    // 3.2 纹样印章图层
+    state.stamps.forEach(st => {
+      drawStampGraphic(c, st, pal);
+      if (st.id === state.selectedStampId && state.step === 3) {
+        c.save();
+        c.translate(st.x, st.y);
+        c.strokeStyle = 'rgba(93, 135, 214, 0.65)';
+        c.lineWidth = 1.2;
+        c.setLineDash([4, 3]);
+        c.beginPath(); c.arc(0, 0, 38 * (st.scale || 1), 0, Math.PI * 2); c.stroke();
+        c.restore();
+      }
+    });
+
+    // 3.3 自由手绘丹青笔迹
+    const allStrokes = state.currentStroke ? [...state.strokes, state.currentStroke] : state.strokes;
+    allStrokes.forEach(sk => {
+      if (!sk.points || sk.points.length < 2) return;
+      c.save();
+      c.strokeStyle = sk.eraser ? pal.colors[1] : sk.color;
+      c.lineWidth = sk.size || 6;
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath();
+      sk.points.forEach((pt, idx) => {
+        if (idx === 0) c.moveTo(pt.x, pt.y);
+        else c.lineTo(pt.x, pt.y);
+      });
+      c.stroke();
+      c.restore();
+    });
+
+    // 3.4 扇面雅题书法字
+    if (state.inscribedText) {
+      c.save();
+      c.fillStyle = pal.accent || '#3C4D6B';
+      c.font = '700 18px "Songti SC", serif';
+      c.textAlign = 'center';
+      const chars = state.inscribedText.slice(0, 8).split('');
+      chars.forEach((ch, idx) => {
+        c.fillText(ch, -108, -75 + idx * 22);
+      });
+      c.restore();
+    }
+
+    c.restore();
+  }
+
+  /* ----------------------------------------------------------------------------
+   * 架构 A：放射状折扇系渲染 (折扇、檀香扇、象牙扇)
+   *        支持围绕扇轴真实扇骨角度收拢与展开、扇骨分区折痕明暗、拉花镂空孔洞
+   * ---------------------------------------------------------------------------- */
+  function renderRadialFoldingFan(c, cfg, forExport = false) {
+    const pal = getCurrentPalette();
+    const ribPal = getRibColorPalette(state.ribMaterial);
+    const ribCount = clamp(state.ribCount || cfg.ribCount || 16, 7, 26);
+    const openP = clamp(state.openProgress, 0.08, 1.0);
+
+    const maxSpreadRad = ((cfg.spreadDeg || 132) * Math.PI) / 180;
+    const curSpreadRad = maxSpreadRad * openP;
+    const startAng = -Math.PI * 0.5 - curSpreadRad * 0.5;
+    const endAng = -Math.PI * 0.5 + curSpreadRad * 0.5;
+
+    const innerR = cfg.innerR || 46;
+    const outerR = cfg.outerR || 256;
+    const leafInnerR = cfg.carved ? innerR + 16 : innerR + 48;
+
+    // 1. 折扇整体柔和投影
+    c.save();
+    c.fillStyle = 'rgba(92, 122, 173, 0.14)';
+    c.beginPath();
+    c.arc(FOLD_PIVOT_X + 6, FOLD_PIVOT_Y + 10, outerR, startAng, endAng);
+    c.arc(FOLD_PIVOT_X + 6, FOLD_PIVOT_Y + 10, innerR, endAng, startAng, true);
+    c.closePath();
+    c.fill();
+    c.restore();
+
+    // 2. 下层内扇骨（小骨）根部露出段
+    for (let i = 0; i < ribCount; i++) {
+      const t = i / (ribCount - 1);
+      const a = lerp(startAng, endAng, t);
+      c.save();
+      c.translate(FOLD_PIVOT_X, FOLD_PIVOT_Y);
+      c.rotate(a);
+      c.fillStyle = i % 2 === 0 ? ribPal.main : ribPal.light;
+      c.strokeStyle = ribPal.dark;
+      c.lineWidth = 0.8;
+      c.beginPath();
+      c.roundRect(10, -2.4, outerR - 14, 4.8, 2);
+      c.fill(); c.stroke();
+      c.restore();
+    }
+
+    // 3. 完整扇面裁剪与丹青内容绘制
+    const logicCenterY = FOLD_PIVOT_Y - (leafInnerR + outerR) * 0.5;
+    c.save();
+    c.beginPath();
+    c.arc(FOLD_PIVOT_X, FOLD_PIVOT_Y, outerR, startAng, endAng);
+    c.arc(FOLD_PIVOT_X, FOLD_PIVOT_Y, leafInnerR, endAng, startAng, true);
+    c.closePath();
+    c.clip();
+
+    renderClippedFanSurfaceContent(c, FOLD_PIVOT_X, logicCenterY, outerR, 180, { scaleX: openP });
+
+    // 4. 每个扇骨分区 (Sector) 独立折痕光影与檀香/象牙扇拉花镂空纹
+    for (let i = 0; i < ribCount - 1; i++) {
+      const t0 = i / (ribCount - 1);
+      const t1 = (i + 1) / (ribCount - 1);
+      const a0 = lerp(startAng, endAng, t0);
+      const a1 = lerp(startAng, endAng, t1);
+
+      c.save();
+      c.beginPath();
+      c.arc(FOLD_PIVOT_X, FOLD_PIVOT_Y, outerR, a0, a1);
+      c.arc(FOLD_PIVOT_X, FOLD_PIVOT_Y, leafInnerR, a1, a0, true);
+      c.closePath();
+      // 奇偶折痕立体明暗交替
+      c.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.14)' : 'rgba(74, 102, 150, 0.11)';
+      c.fill();
+
+      // 若是檀香扇或象牙扇，在每个扇骨分区内雕刻精美的菱花镂空透光孔
+      if (cfg.carved) {
+        const midA = (a0 + a1) * 0.5;
+        [0.48, 0.68, 0.84].forEach((rRatio, k) => {
+          const rr = lerp(leafInnerR, outerR, rRatio);
+          const hx = FOLD_PIVOT_X + Math.cos(midA) * rr;
+          const hy = FOLD_PIVOT_Y + Math.sin(midA) * rr;
+          c.save();
+          c.translate(hx, hy);
+          c.rotate(midA + Math.PI * 0.5);
+          c.fillStyle = 'rgba(243, 247, 252, 0.86)';
+          c.strokeStyle = ribPal.dark;
+          c.lineWidth = 0.8;
+          c.beginPath();
+          const hw = (3.5 + k * 1.4) * openP;
+          const hh = 7 + k * 2;
+          c.ellipse(0, 0, Math.max(1.2, hw), hh, 0, 0, Math.PI * 2);
+          c.fill(); c.stroke();
+          c.restore();
+        });
+      }
+
+      // 单扇区绘画模式下的高亮边框
+      if (!forExport && state.step === 3 && state.paintScope === 'single_sector' && i === state.activeSectorIdx) {
+        c.strokeStyle = '#E89BB2';
+        c.lineWidth = 2.2;
+        c.stroke();
+      }
+      c.restore();
+    }
+    c.restore(); // 结束扇面裁剪
+
+    // 5. 扇面内外弧包边
+    c.save();
+    c.strokeStyle = state.borderId === 'gold_trim' ? '#E5C178' : (state.borderId === 'pearl_lace' ? '#FFFFFF' : pal.accent);
+    c.lineWidth = state.borderId === 'pearl_lace' ? 4 : 3;
+    c.beginPath(); c.arc(FOLD_PIVOT_X, FOLD_PIVOT_Y, outerR, startAng, endAng); c.stroke();
+    c.lineWidth = 2;
+    c.beginPath(); c.arc(FOLD_PIVOT_X, FOLD_PIVOT_Y, leafInnerR, startAng, endAng); c.stroke();
+    c.restore();
+
+    // 6. 左右两侧大骨（护扇大骨）与扇轴铆钉
+    [startAng, endAng].forEach(a => {
+      c.save();
+      c.translate(FOLD_PIVOT_X, FOLD_PIVOT_Y);
+      c.rotate(a);
+      const bigG = c.createLinearGradient(0, -4, outerR, 4);
+      bigG.addColorStop(0, ribPal.light);
+      bigG.addColorStop(1, ribPal.main);
+      c.fillStyle = bigG;
+      c.strokeStyle = ribPal.dark;
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.roundRect(-8, -4.5, outerR + 10, 9, 4.5);
+      c.fill(); c.stroke();
+      c.restore();
+    });
+
+    // 扇轴玉钉
+    c.save();
+    c.fillStyle = ribPal.pin;
+    c.strokeStyle = '#FFF';
+    c.lineWidth = 1.8;
+    c.beginPath(); c.arc(FOLD_PIVOT_X, FOLD_PIVOT_Y, 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.restore();
+
+    // 7. 悬挂于扇轴的流苏扇坠
+    drawFanTassel(c, FOLD_PIVOT_X, FOLD_PIVOT_Y + 8, pal);
+  }
+
+  /* ----------------------------------------------------------------------------
+   * 架构 B：固定与自定义轮廓团扇系渲染 (团扇、宫扇、腰扇、户扇、障扇)
+   * ---------------------------------------------------------------------------- */
+  function traceContourFanPath(c, shape, cx, cy, rx, ry) {
+    c.beginPath();
+    if (shape === 'circle') {
+      c.arc(cx, cy, rx, 0, Math.PI * 2);
+    } else if (shape === 'oval' || shape === 'peach_oval') {
+      c.ellipse(cx, cy, rx * 0.94, ry * 1.04, 0, 0, Math.PI * 2);
+    } else if (shape === 'plum' || shape === 'sunflower') {
+      const lobes = shape === 'plum' ? 6 : 8;
+      const steps = 140;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const wave = 1 + (shape === 'plum' ? 0.055 : 0.042) * Math.cos(a * lobes);
+        const px = cx + Math.cos(a) * rx * wave;
+        const py = cy + Math.sin(a) * ry * wave;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath();
+    } else if (shape === 'teardrop') {
+      c.moveTo(cx, cy - ry * 1.05);
+      c.bezierCurveTo(cx + rx * 1.15, cy - ry * 0.45, cx + rx * 0.95, cy + ry * 0.95, cx, cy + ry);
+      c.bezierCurveTo(cx - rx * 0.95, cy + ry * 0.95, cx - rx * 1.15, cy - ry * 0.45, cx, cy - ry * 1.05);
+      c.closePath();
+    } else if (shape === 'hex') {
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 - Math.PI * 0.5;
+        const px = cx + Math.cos(a) * rx;
+        const py = cy + Math.sin(a) * ry;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath();
+    } else if (shape === 'single_door') {
+      // 图一「户扇」：左侧立轴 + 右侧单门圆角长方扇面
+      c.roundRect(cx - rx * 0.65, cy - ry * 0.95, rx * 1.45, ry * 1.9, [8, 36, 36, 8]);
+    } else if (shape === 'custom') {
+      const pts = state.customContourPts;
+      const n = pts.length;
+      const coords = pts.map(p => ({ x: cx + Math.cos(p.angle) * p.r, y: cy + Math.sin(p.angle) * p.r }));
+      for (let i = 0; i < n; i++) {
+        const p0 = coords[i];
+        const p1 = coords[(i + 1) % n];
+        const midX = (p0.x + p1.x) * 0.5;
+        const midY = (p0.y + p1.y) * 0.5;
+        if (i === 0) {
+          const prev = coords[n - 1];
+          c.moveTo((prev.x + p0.x) * 0.5, (prev.y + p0.y) * 0.5);
+        }
+        c.quadraticCurveTo(p0.x, p0.y, midX, midY);
+      }
+      c.closePath();
+    } else {
+      c.arc(cx, cy, rx, 0, Math.PI * 2);
+    }
+  }
+
+  function renderContourFan(c, cfg, forExport = false) {
+    const pal = getCurrentPalette();
+    const ribPal = getRibColorPalette(state.ribMaterial);
+    const shape = cfg.id === 'hushan' ? 'single_door' : (cfg.id === 'parade' ? 'double_parade' : state.contourShape);
+
+    // 特殊形制：图一「障扇」双长柄仪仗扇
+    if (shape === 'double_parade') {
+      [[-72, -0.14], [72, 0.14]].forEach(([ox, rot]) => {
+        c.save();
+        c.translate(FAN_CX + ox, FAN_CY + 10);
+        c.rotate(rot);
+        // 长柄
+        c.strokeStyle = ribPal.dark; c.lineWidth = 10; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(0, -110); c.lineTo(0, 240); c.stroke();
+        // 拱门形仪仗扇面
+        c.beginPath();
+        c.roundRect(-78, -135, 156, 215, [75, 75, 10, 10]);
+        c.save(); c.clip();
+        renderClippedFanSurfaceContent(c, 0, -25, 90, 120);
+        c.restore();
+        c.strokeStyle = state.borderId === 'gold_trim' ? '#E5C178' : pal.accent;
+        c.lineWidth = 4; c.stroke();
+        c.restore();
+      });
+      drawFanTassel(c, FAN_CX, FAN_CY + 215, pal);
+      return;
+    }
+
+    const rx = cfg.rx || 162;
+    const ry = cfg.ry || 166;
+    const cy = FAN_CY - 20;
+
+    // 1. 扇柄与贯穿中轴
+    c.save();
+    if (cfg.handleStyle === 'side_pole') {
+      // 户扇左侧漆木立轴
+      c.fillStyle = ribPal.dark;
+      c.beginPath(); c.roundRect(FAN_CX - rx * 0.65 - 12, cy - ry * 0.98, 16, ry * 2.38, 6); c.fill();
+      // 锦带横箍
+      c.fillStyle = pal.colors[2];
+      [-0.6, 0, 0.6, 1.1].forEach(k => {
+        c.fillRect(FAN_CX - rx * 0.65 - 13, cy + ry * k, 18, 9);
+      });
+    } else {
+      // 团扇/腰扇/龚扇中轴与下柄
+      c.fillStyle = ribPal.main;
+      c.strokeStyle = ribPal.dark;
+      c.lineWidth = 1.5;
+      const topY = cfg.handleStyle === 'through_axis' ? cy - ry - 18 : cy + ry - 12;
+      c.beginPath();
+      c.roundRect(FAN_CX - 6, topY, 12, (cy + ry + 165) - topY, 6);
+      c.fill(); c.stroke();
+    }
+    c.restore();
+
+    // 2. 扇面柔和投影
+    c.save();
+    c.translate(5, 8);
+    traceContourFanPath(c, shape, FAN_CX, cy, rx, ry);
+    c.fillStyle = 'rgba(92, 122, 173, 0.13)';
+    c.fill();
+    c.restore();
+
+    // 3. 裁剪扇面并绘制底色、肌理、纹样与手绘笔迹
+    c.save();
+    traceContourFanPath(c, shape, FAN_CX, cy, rx, ry);
+    c.clip();
+    renderClippedFanSurfaceContent(c, FAN_CX, cy, rx, ry);
+
+    // 内部隐约扇骨中轴与弧托
+    c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    c.lineWidth = 2.5;
+    if (cfg.handleStyle !== 'side_pole') {
+      c.beginPath(); c.moveTo(FAN_CX, cy - ry); c.lineTo(FAN_CX, cy + ry); c.stroke();
+    }
+    c.restore();
+
+    // 4. 团扇锦缎包边与玉托
+    c.save();
+    traceContourFanPath(c, shape, FAN_CX, cy, rx, ry);
+    c.strokeStyle = state.borderId === 'gold_trim' ? '#E5C178' : (state.borderId === 'pearl_lace' ? '#FFFFFF' : pal.accent);
+    c.lineWidth = 5.5;
+    c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.75)';
+    c.lineWidth = 1.4;
+    c.stroke();
+
+    // 扇柄衔接处雕花扇托
+    if (cfg.handleStyle !== 'side_pole') {
+      c.fillStyle = ribPal.pin;
+      c.strokeStyle = '#FFF'; c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(FAN_CX - 18, cy + ry - 4);
+      c.quadraticCurveTo(FAN_CX, cy + ry - 22, FAN_CX + 18, cy + ry - 4);
+      c.lineTo(FAN_CX + 8, cy + ry + 14);
+      c.lineTo(FAN_CX - 8, cy + ry + 14);
+      c.closePath();
+      c.fill(); c.stroke();
+    }
+    c.restore();
+
+    // 5. 自定义贝塞尔轮廓控制手柄
+    if (!forExport && shape === 'custom' && state.step <= 1) {
+      state.customContourPts.forEach((p, idx) => {
+        const px = FAN_CX + Math.cos(p.angle) * p.r;
+        const py = cy + Math.sin(p.angle) * p.r;
+        c.save();
+        c.fillStyle = '#FFF'; c.strokeStyle = '#5D87D6'; c.lineWidth = 2;
+        c.beginPath(); c.arc(px, py, 7, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.restore();
+      });
+    }
+
+    // 6. 扇柄末端流苏
+    const tasselX = cfg.handleStyle === 'side_pole' ? FAN_CX - rx * 0.65 - 4 : FAN_CX;
+    const tasselY = cfg.handleStyle === 'side_pole' ? cy + ry * 1.4 : cy + ry + 165;
+    drawFanTassel(c, tasselX, tasselY, pal);
+  }
+
+  /* ----------------------------------------------------------------------------
+   * 架构 C：植物叶片扇系渲染 (蒲扇、芭蕉扇 —— 天然叶片轮廓与放射/羽状叶脉)
+   * ---------------------------------------------------------------------------- */
+  function traceLeafFanPath(c, leafType, cx, cy, rx, ry) {
+    c.beginPath();
+    if (leafType === 'plantain') {
+      // 图一「芭蕉扇」：上宽微凹、下收圆润的阔叶轮廓
+      c.moveTo(cx, cy - ry * 0.94);
+      c.bezierCurveTo(cx + rx * 0.65, cy - ry * 1.08, cx + rx * 1.12, cy - ry * 0.65, cx + rx * 0.88, cy + ry * 0.15);
+      c.bezierCurveTo(cx + rx * 0.72, cy + ry * 0.85, cx + rx * 0.42, cy + ry * 0.98, cx, cy + ry * 0.96);
+      c.bezierCurveTo(cx - rx * 0.42, cy + ry * 0.98, cx - rx * 0.72, cy + ry * 0.85, cx - rx * 0.88, cy + ry * 0.15);
+      c.bezierCurveTo(cx - rx * 1.12, cy - ry * 0.65, cx - rx * 0.65, cy - ry * 1.08, cx, cy - ry * 0.94);
+    } else {
+      // 图一「蒲扇」：心形圆润葵叶轮廓
+      c.moveTo(cx, cy - ry * 0.98);
+      c.bezierCurveTo(cx + rx * 0.95, cy - ry * 0.88, cx + rx * 1.15, cy + ry * 0.45, cx, cy + ry * 0.95);
+      c.bezierCurveTo(cx - rx * 1.15, cy + ry * 0.45, cx - rx * 0.95, cy - ry * 0.88, cx, cy - ry * 0.98);
+    }
+    c.closePath();
+  }
+
+  function renderLeafFan(c, cfg, forExport = false) {
+    const pal = getCurrentPalette();
+    const ribPal = getRibColorPalette(state.ribMaterial);
+    const rx = cfg.rx || 160, ry = cfg.ry || 170, cy = FAN_CY - 18;
+
+    // 1. 植物叶柄
+    c.save();
+    c.strokeStyle = ribPal.main; c.lineWidth = 11; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(FAN_CX, cy + ry * 0.88);
+    c.quadraticCurveTo(FAN_CX + (cfg.leafType === 'plantain' ? 8 : -6), cy + ry + 85, FAN_CX, cy + ry + 160);
+    c.stroke();
+    c.restore();
+
+    // 2. 叶片裁剪与清透扇面
+    c.save();
+    traceLeafFanPath(c, cfg.leafType, FAN_CX, cy, rx, ry);
+    c.clip();
+    renderClippedFanSurfaceContent(c, FAN_CX, cy, rx, ry);
+
+    // 3. 绘制天然植物叶脉 (蒲扇为底部放射叶脉，芭蕉扇为中轴羽状叶脉)
+    c.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+    c.lineWidth = 1.8;
+    const veinCount = clamp(state.ribCount || 15, 9, 22);
+    if (cfg.leafType === 'palm') {
+      const rootX = FAN_CX, rootY = cy + ry * 0.92;
+      for (let i = 0; i < veinCount; i++) {
+        const a = lerp(-Math.PI * 0.88, -Math.PI * 0.12, i / (veinCount - 1));
+        c.beginPath();
+        c.moveTo(rootX, rootY);
+        c.quadraticCurveTo(rootX + Math.cos(a) * rx * 0.7, rootY + Math.sin(a) * ry * 0.9, rootX + Math.cos(a) * rx * 1.45, rootY + Math.sin(a) * ry * 1.85);
+        c.stroke();
+      }
+    } else {
+      // 芭蕉扇主脉与侧脉
+      c.lineWidth = 4;
+      c.beginPath(); c.moveTo(FAN_CX, cy - ry * 0.9); c.lineTo(FAN_CX, cy + ry * 0.95); c.stroke();
+      c.lineWidth = 1.6;
+      for (let i = -4; i <= 4; i++) {
+        const vy = cy + i * 32;
+        [-1, 1].forEach(dir => {
+          c.beginPath(); c.moveTo(FAN_CX, vy);
+          c.quadraticCurveTo(FAN_CX + dir * 70, vy - 18, FAN_CX + dir * 145, vy - 10);
+          c.stroke();
+        });
+      }
+    }
+    c.restore();
+
+    // 4. 叶片包边与流苏
+    c.save();
+    traceLeafFanPath(c, cfg.leafType, FAN_CX, cy, rx, ry);
+    c.strokeStyle = state.borderId === 'gold_trim' ? '#E5C178' : pal.accent;
+    c.lineWidth = 4.5; c.stroke();
+    c.restore();
+
+    drawFanTassel(c, FAN_CX, cy + ry + 160, pal);
+  }
+
+  /* ----------------------------------------------------------------------------
+   * 架构 D：独立羽片与蝶翼组合系统 (羽扇、比翼扇 —— 每个部件独立位置/旋转/缩放)
+   * ---------------------------------------------------------------------------- */
+  function renderFeatherOrButterflyFan(c, cfg, forExport = false) {
+    const pal = getCurrentPalette();
+    const ribPal = getRibColorPalette(state.ribMaterial);
+    if (!state.featherItems.length) rebuildCompositeParts();
+
+    const baseX = FAN_CX, baseY = FAN_CY + 55;
+
+    // 1. 扇柄
+    c.save();
+    c.strokeStyle = ribPal.dark; c.lineWidth = 10; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(baseX, baseY - 10);
+    c.quadraticCurveTo(baseX - 14, baseY + 95, baseX - 6, baseY + 185);
+    c.stroke();
+    c.restore();
+
+    // 2. 逐片渲染独立羽片或蝶翼
+    state.featherItems.forEach(item => {
+      c.save();
+      c.translate(baseX + item.x, baseY - 60 + item.y);
+      c.rotate(item.rotation || 0);
+      const sc = item.scale || 1;
+      c.scale(sc, sc);
+
+      if (item.kind === 'feather') {
+        const len = item.length || 220;
+        const w = item.width || 38;
+        const fg = c.createLinearGradient(0, 0, 0, -len);
+        fg.addColorStop(0, '#FFFFFF');
+        fg.addColorStop(0.35, item.color || pal.colors[1]);
+        fg.addColorStop(1, item.tipColor || pal.colors[2]);
+
+        c.fillStyle = fg;
+        c.strokeStyle = 'rgba(255,255,255,0.75)';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.bezierCurveTo(-w * 0.95, -len * 0.35, -w * 0.85, -len * 0.92, 0, -len);
+        c.bezierCurveTo(w * 0.85, -len * 0.92, w * 0.95, -len * 0.35, 0, 0);
+        c.closePath();
+        c.fill(); c.stroke();
+
+        // 羽轴与细密羽枝纹理
+        c.strokeStyle = 'rgba(255,255,255,0.88)';
+        c.lineWidth = 2;
+        c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(2, -len * 0.5, 0, -len * 0.95); c.stroke();
+        c.lineWidth = 0.75;
+        for (let y = -24; y > -len * 0.92; y -= 12) {
+          const bw = w * (1 - Math.abs(y + len * 0.5) / (len * 0.65)) * 0.7;
+          if (bw > 3) {
+            c.beginPath(); c.moveTo(0, y); c.lineTo(-bw, y - 8); c.stroke();
+            c.beginPath(); c.moveTo(0, y); c.lineTo(bw, y - 8); c.stroke();
+          }
+        }
+      } else {
+        // 图一「比翼扇」：高耸燕尾蝶翼部件
+        const side = item.side || 1;
+        const isUpper = item.kind === 'wing_upper';
+        c.scale(side, 1);
+        const wg = c.createLinearGradient(0, 0, 120, -210);
+        wg.addColorStop(0, item.subColor || pal.colors[0]);
+        wg.addColorStop(0.55, item.color || pal.colors[1]);
+        wg.addColorStop(1, item.edgeColor || pal.colors[2]);
+        c.fillStyle = wg;
+        c.strokeStyle = pal.accent;
+        c.lineWidth = 2.4;
+
+        c.beginPath();
+        if (isUpper) {
+          c.moveTo(0, 0);
+          c.bezierCurveTo(15, -135, 78, -225, 118, -245);
+          c.bezierCurveTo(132, -145, 122, -45, 92, 12);
+          c.closePath();
+        } else {
+          c.moveTo(0, -15);
+          c.bezierCurveTo(55, -25, 112, 8, 98, 52);
+          c.bezierCurveTo(65, 78, 25, 65, 0, 48);
+          c.closePath();
+        }
+        c.fill(); c.stroke();
+
+        // 蝶翼放射翅脉
+        c.strokeStyle = 'rgba(255,255,255,0.65)';
+        c.lineWidth = 1.3;
+        if (isUpper) {
+          [[88, -195], [105, -135], [98, -75], [82, -25]].forEach(([vx, vy]) => {
+            c.beginPath(); c.moveTo(6, -10); c.quadraticCurveTo(vx * 0.5, vy * 0.6, vx, vy); c.stroke();
+          });
+        }
+      }
+
+      // 选中部件高亮提示圈
+      if (!forExport && item.id === state.selectedFeatherId && state.step === 1) {
+        c.strokeStyle = '#E89BB2'; c.lineWidth = 2; c.setLineDash([4, 3]);
+        c.beginPath(); c.arc(0, -90, 28, 0, Math.PI * 2); c.stroke();
+      }
+      c.restore();
+    });
+
+    // 3. 羽根绒毛扇托（复刻图一羽扇中心白绒护托）
+    c.save();
+    c.fillStyle = pal.colors[0] || '#FFF9C4';
+    c.strokeStyle = '#FFF'; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(baseX, baseY - 22, 34, 40, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = ribPal.dark;
+    c.beginPath(); c.ellipse(baseX, baseY + 6, 16, 14, 0, 0, Math.PI * 2); c.fill();
+
+    // 在绒托与羽面上叠加丹青纹样
+    c.translate(baseX, FAN_CY - 20);
+    state.stamps.forEach(st => drawStampGraphic(c, st, pal));
+    c.restore();
+
+    drawFanTassel(c, baseX - 6, baseY + 185, pal);
+  }
+
+  /* ----------------------------------------------------------------------------
+   * 架构 E：参数化编织扇系渲染 (篾丝扇、麦秆扇)
+   * ---------------------------------------------------------------------------- */
+  function renderWeaveFan(c, cfg, forExport = false) {
+    const pal = getCurrentPalette();
+    const ribPal = getRibColorPalette(state.ribMaterial);
+    const rx = cfg.rx || 160, ry = cfg.ry || 165, cy = FAN_CY - 18;
+    const isHexBamboo = cfg.weaveType === 'hex_bamboo';
+
+    // 1. 扇柄
+    c.save();
+    c.fillStyle = ribPal.main; c.strokeStyle = ribPal.dark; c.lineWidth = 1.5;
+    c.beginPath(); c.roundRect(FAN_CX - 6, isHexBamboo ? cy - ry : cy + 20, 12, isHexBamboo ? ry * 2 + 150 : ry + 135, 6);
+    c.fill(); c.stroke();
+    c.restore();
+
+    // 2. 外轮廓裁剪
+    c.save();
+    c.beginPath();
+    if (isHexBamboo) {
+      // 图一「篾丝扇」标志性上窄下宽六边钻石轮廓
+      c.moveTo(FAN_CX - 68, cy - ry * 0.92);
+      c.lineTo(FAN_CX + 68, cy - ry * 0.92);
+      c.lineTo(FAN_CX + rx * 0.96, cy + 12);
+      c.lineTo(FAN_CX, cy + ry * 0.96);
+      c.lineTo(FAN_CX - rx * 0.96, cy + 12);
+      c.closePath();
+    } else {
+      c.arc(FAN_CX, cy, rx, 0, Math.PI * 2);
+    }
+
+    c.save();
+    c.clip();
+    renderClippedFanSurfaceContent(c, FAN_CX, cy, rx, ry);
+
+    // 3. 参数化编织几何纹理生成（随扇骨密度滑块实时改变编织疏密！）
+    const density = clamp(state.ribCount || 16, 8, 24);
+    if (isHexBamboo) {
+      const step = Math.round(240 / density);
+      c.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      c.lineWidth = 2.2;
+      for (let d = -260; d <= 260; d += step) {
+        c.beginPath(); c.moveTo(FAN_CX - 220, cy + d - 160); c.lineTo(FAN_CX + 220, cy + d + 160); c.stroke();
+        c.beginPath(); c.moveTo(FAN_CX + 220, cy + d - 160); c.lineTo(FAN_CX - 220, cy + d + 160); c.stroke();
+      }
+      // 下半部深色几何回纹编织带（还原图一篾丝扇下半部经典黑金几何纹）
+     c.strokeStyle = pal.accent;
+      c.lineWidth = 4;
+      for (let k = 1; k <= 3; k++) {
+        c.beginPath();
+        c.moveTo(FAN_CX - rx * (1 - k * 0.2), cy + 12);
+        c.lineTo(FAN_CX, cy + ry * (0.96 - k * 0.18));
+        c.lineTo(FAN_CX + rx * (1 - k * 0.2), cy + 12);
+        c.stroke();
+      }
+      // 中轴竹脊
+      c.strokeStyle = ribPal.dark; c.lineWidth = 8;
+      c.beginPath(); c.moveTo(FAN_CX, cy - ry); c.lineTo(FAN_CX, cy + ry); c.stroke();
+    } else {
+      // 图一「麦秆扇」：同心放射麦秆纹 + 中心编绳圆环
+      c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      c.lineWidth = 1.6;
+      const spokes = density * 2;
+      for (let i = 0; i < spokes; i++) {
+        const a = (i / spokes) * Math.PI * 2;
+        c.beginPath();
+        c.moveTo(FAN_CX + Math.cos(a) * 44, cy + Math.sin(a) * 44);
+        c.lineTo(FAN_CX + Math.cos(a) * rx, cy + Math.sin(a) * ry);
+        c.stroke();
+      }
+      // 麦秆扇标志性的内圈麻花编绳环
+      c.strokeStyle = pal.accent;
+      c.lineWidth = 5;
+      c.setLineDash([7, 4]);
+      c.beginPath(); c.arc(FAN_CX, cy, 48, 0, Math.PI * 2); c.stroke();
+      c.setLineDash([]);
+    }
+    c.restore();
+
+    // 4. 外框包边与流苏
+    c.strokeStyle = state.borderId === 'gold_trim' ? '#E5C178' : pal.accent;
+    c.lineWidth = 5;
+    c.stroke();
+    c.restore();
+
+    drawFanTassel(c, FAN_CX, cy + ry + 150, pal);
+  }
+
+  // 绘制悬挂于扇轴或扇柄末端的流苏/玉坠/银铃
+  function drawFanTassel(c, x, y, pal) {
+    if (state.tasselId === 'none') return;
+    c.save();
+    c.translate(x, y);
+    const sway = state.swayEnabled ? Math.sin(performance.now() * 0.0022) * 0.08 : 0;
+    c.rotate(sway);
+
+    // 挂线
+    c.strokeStyle = pal.accent || '#5D87D6';
+    c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 18); c.stroke();
+
+    if (state.tasselId === 'jade_tassel') {
+      // 冰透玉环
+      c.strokeStyle = '#FFF'; c.fillStyle = pal.colors[1]; c.lineWidth = 3;
+      c.beginPath(); c.arc(0, 26, 9, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#F3F7FC';
+      c.beginPath(); c.arc(0, 26, 3.5, 0, Math.PI * 2); c.fill();
+      // 垂丝双穗
+      [-4, 0, 4].forEach(ox => {
+        c.strokeStyle = pal.colors[2] || '#E89BB2';
+        c.lineWidth = 2.2;
+        c.beginPath(); c.moveTo(ox * 0.5, 35); c.quadraticCurveTo(ox * 1.6, 58, ox * 1.2, 82); c.stroke();
+      });
+    } else if (state.tasselId === 'star_pearl') {
+      // 星月珍珠坠
+      [14, 25, 36].forEach((py, idx) => {
+        c.fillStyle = idx === 1 ? pal.colors[0] : '#FFFFFF';
+        c.strokeStyle = pal.accent; c.lineWidth = 1.2;
+        c.beginPath(); c.arc(0, py, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      });
+      c.fillStyle = pal.colors[1];
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const r = i % 2 === 0 ? 12 : 4.5;
+        if (i === 0) c.moveTo(Math.cos(a) * r, 54 + Math.sin(a) * r);
+        else c.lineTo(Math.cos(a) * r, 54 + Math.sin(a) * r);
+      }
+      c.closePath(); c.fill();
+    } else if (state.tasselId === 'knot_bell') {
+      // 盘长结与小银铃
+      c.fillStyle = '#E89BB2';
+      c.beginPath(); c.moveTo(0, 14); c.lineTo(10, 24); c.lineTo(0, 34); c.lineTo(-10, 24); c.closePath(); c.fill();
+      c.fillStyle = '#E1F5FE'; c.strokeStyle = '#5D87D6'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(0, 44, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#80A9F3'; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(0, 52); c.lineTo(0, 80); c.stroke();
+    }
+    c.restore();
+  }
+
+  // 绘制图二风格的唯美清透星月背景画境
+  function drawStudioBackground(c, t, forExport = false) {
+    const pal = getCurrentPalette();
+    const bgG = c.createRadialGradient(380, 320, 40, 380, 380, 540);
+    if (state.sceneIdx === 0) {
+      bgG.addColorStop(0, '#FFFFFF');
+      bgG.addColorStop(0.65, '#F2F7FD');
+      bgG.addColorStop(1, '#DCE8F8');
+    } else if (state.sceneIdx === 1) {
+      bgG.addColorStop(0, '#FFFDF7');
+      bgG.addColorStop(0.65, '#F7F2FA');
+      bgG.addColorStop(1, '#E6DCF2');
+    } else {
+      bgG.addColorStop(0, '#F6FCFA');
+      bgG.addColorStop(0.65, '#EBF5F8');
+      bgG.addColorStop(1, '#D2E4EE');
+    }
+    c.fillStyle = bgG;
+    c.fillRect(0, 0, STAGE_W, STAGE_H);
+
+    // 图二同款四角星芒与波浪暗纹装饰边框
+    c.save();
+    c.strokeStyle = rgbCss(...hexToRgb(pal.accent), 0.18);
+    c.lineWidth = 1.5;
+    c.beginPath(); c.roundRect(22, 22, STAGE_W - 44, STAGE_H - 44, 24); c.stroke();
+
+    // 漂浮星尘与新月水印
+    const stars = [[95, 110, 10], [660, 125, 13], [110, 620, 9], [655, 610, 11], [620, 260, 7], [135, 290, 8]];
+    stars.forEach(([sx, sy, sr], idx) => {
+      const pulse = 0.75 + 0.25 * Math.sin(t * 0.002 + idx);
+      c.save();
+      c.translate(sx, sy);
+      c.scale(pulse, pulse);
+      c.strokeStyle = rgbCss(...hexToRgb(pal.accent), 0.35);
+      c.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(0, -sr); c.lineTo(sr * 0.35, 0); c.lineTo(0, sr); c.lineTo(-sr * 0.35, 0);
+      c.closePath();
+      c.fill(); c.stroke();
+      c.restore();
+    });
+    c.restore();
+  }
+
+  // 主场景统一调度渲染
+  function renderFanScene(targetCtx, t, forExport = false) {
+    drawStudioBackground(targetCtx, t, forExport);
+
+    const cfg = getCurrentFanConfig();
+    const swayAngle = (!forExport && state.swayEnabled) ? Math.sin(t * 0.0016) * 0.018 : 0;
+
+    targetCtx.save();
+    targetCtx.translate(FAN_CX, FOLD_PIVOT_Y);
+    targetCtx.rotate(swayAngle);
+    targetCtx.translate(-FAN_CX, -FOLD_PIVOT_Y);
+
+    if (cfg.arch === 'radial') {
+      renderRadialFoldingFan(targetCtx, cfg, forExport);
+    } else if (cfg.arch === 'contour') {
+      renderContourFan(targetCtx, cfg, forExport);
+    } else if (cfg.arch === 'leaf') {
+      renderLeafFan(targetCtx, cfg, forExport);
+    } else if (cfg.arch === 'feather') {
+      renderFeatherOrButterflyFan(targetCtx, cfg, forExport);
+    } else if (cfg.arch === 'weave') {
+      renderWeaveFan(targetCtx, cfg, forExport);
+    }
+
+    targetCtx.restore();
+  }
+
+  /* ============================================================================
+   * 5. 缩略图绘制、左侧 14 扇型库、右侧属性栏与底部 6 步控制坞
+   * ============================================================================ */
+  function renderFanTypeThumb(cvs, cfg) {
+    const c = cvs.getContext('2d');
+    c.clearRect(0, 0, cvs.width, cvs.height);
+    const pal = getCurrentPalette();
+    c.save();
+    c.translate(26, 28);
+    c.fillStyle = pal.colors[1];
+    c.strokeStyle = pal.accent;
+    c.lineWidth = 1.5;
+
+    if (cfg.arch === 'radial') {
+      c.beginPath();
+      c.moveTo(0, 10);
+      c.arc(0, 10, 22, -Math.PI * 0.88, -Math.PI * 0.12);
+      c.closePath();
+      c.fill(); c.stroke();
+    } else if (cfg.id === 'hushan') {
+      c.beginPath(); c.roundRect(-10, -16, 20, 26, [2, 8, 8, 2]); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-10, -18); c.lineTo(-10, 18); c.stroke();
+    } else if (cfg.id === 'parade') {
+      [-6, 6].forEach(ox => {
+        c.beginPath(); c.roundRect(ox - 7, -14, 14, 20, [7, 7, 2, 2]); c.fill(); c.stroke();
+      });
+    } else if (cfg.id === 'butterfly') {
+      [-1, 1].forEach(dir => {
+        c.beginPath(); c.moveTo(0, 4); c.lineTo(dir * 16, -16); c.lineTo(dir * 14, 6); c.closePath(); c.fill(); c.stroke();
+      });
+    } else if (cfg.id === 'feather') {
+      for (let i = -2; i <= 2; i++) {
+        c.save(); c.rotate(i * 0.25);
+        c.beginPath(); c.ellipse(0, -6, 4.5, 14, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.restore();
+      }
+    } else if (cfg.id === 'bamboo_silk') {
+      c.beginPath();
+      c.moveTo(-8, -15); c.lineTo(8, -15); c.lineTo(16, 0); c.lineTo(0, 12); c.lineTo(-16, 0);
+      c.closePath(); c.fill(); c.stroke();
+    } else {
+      c.beginPath(); c.arc(0, -3, 14, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(0, 11); c.lineTo(0, 20); c.stroke();
+    }
+    c.restore();
+  }
+
+  function renderSideLibrary() {
+    const grid = document.getElementById('fanLibraryGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const list = FAN_CATALOG.filter(f => state.catFilter === 'all' || f.cat === state.catFilter);
+    list.forEach(f => {
+      const card = document.createElement('div');
+      card.className = `fan-type-card ${state.fanTypeId === f.id ? 'active' : ''}`;
+      const cvs = document.createElement('canvas');
+      cvs.width = 52; cvs.height = 46;
+      renderFanTypeThumb(cvs, f);
+      card.appendChild(cvs);
+      card.innerHTML += `<div class="fan-type-name">${f.name} <span style="font-weight:400;font-size:9px;color:var(--ink-muted);">${f.pinyin}</span></div>
+        <div class="fan-type-sub">${f.sub}</div>`;
+      renderFanTypeThumb(card.querySelector('canvas'), f);
+      card.onclick = () => selectFanType(f.id);
+      grid.appendChild(card);
+    });
+  }
+
+  function selectFanType(fanId) {
+    pushUndoState();
+    state.fanTypeId = fanId;
+    const cfg = getCurrentFanConfig();
+    state.ribCount = cfg.ribCount || 16;
+    if (cfg.contour && cfg.contour !== 'single_door' && cfg.contour !== 'double_parade') {
+      state.contourShape = cfg.contour === 'peach_oval' ? 'oval' : cfg.contour;
+    }
+    state.openProgress = 1.0;
+    state.targetOpenProgress = 1.0;
+    if (cfg.arch === 'feather') rebuildCompositeParts();
+    syncInspectorUI();
+    renderSideLibrary();
+    renderDock();
+    sfx.playFanSnap(true);
+    scheduleAutoSave();
+  }
+
+  function syncInspectorUI() {
+    const cfg = getCurrentFanConfig();
+    const archNames = { radial: '放射扇骨·可开合', contour: '独立外廓·长柄', leaf: '天然叶片·叶脉', feather: '独立羽/翅部件', weave: '参数化细编' };
+    document.getElementById('curFanArchBadge').textContent = archNames[cfg.arch] || '传统扇制';
+
+    // 只有支持开合的折扇系才显示「收拢/展开折扇」按钮与展开进度条（严格遵守执行要求第16条）
+    const foldBtn = document.getElementById('foldToggleBtn');
+    foldBtn.style.display = cfg.canFold ? 'inline-block' : 'none';
+    foldBtn.textContent = state.targetOpenProgress > 0.5 ? '收拢折扇 ▾' : '展开折扇 ▴';
+    document.getElementById('rowOpenAngle').style.display = cfg.canFold ? 'flex' : 'none';
+    document.getElementById('rowContourShape').style.display = (cfg.arch === 'contour' && cfg.id !== 'hushan' && cfg.id !== 'parade') ? 'flex' : 'none';
+
+    document.getElementById('inspRibCountSlider').value = state.ribCount;
+    document.getElementById('inspRibCountVal').textContent = state.ribCount;
+    document.getElementById('inspOpenSlider').value = state.openProgress;
+    document.getElementById('inspOpenVal').textContent = `${Math.round(state.openProgress * 100)}%`;
+    document.getElementById('inspContourSelect').value = state.contourShape;
+    document.getElementById('inspRibMatSelect').value = state.ribMaterial;
+    document.getElementById('inspSurfMatSelect').value = state.surfaceMaterial;
+    document.getElementById('curPaletteName').textContent = getCurrentPalette().name;
+
+    // 选中图层面板
+    const st = state.stamps.find(x => x.id === state.selectedStampId);
+    const ft = state.featherItems.find(x => x.id === state.selectedFeatherId);
+    if (state.step === 1 && cfg.arch === 'feather' && ft) {
+      document.getElementById('inspLayerName').textContent = `羽/翅部件 (${ft.id})`;
+      document.getElementById('inspLayerScale').value = ft.scale || 1;
+      document.getElementById('inspLayerRot').value = ft.rotation || 0;
+    } else if (st) {
+      const meta = STAMP_CATALOG.find(x => x.id === st.stampId);
+      document.getElementById('inspLayerName').textContent = meta ? meta.name : '纹样';
+      document.getElementById('inspLayerScale').value = st.scale || 1;
+      document.getElementById('inspLayerRot').value = st.rot || 0;
+    } else {
+      document.getElementById('inspLayerName').textContent = '未选中';
+    }
+    updateAuraHud();
+  }
+
+  function updateAuraHud() {
+    const clarity = state.surfaceMaterial === 'organdy' ? 94 : (state.surfaceMaterial === 'silk' ? 86 : 78);
+    const ribs = clamp(Math.round((state.ribCount / 22) * 100), 45, 98);
+    const art = clamp(45 + state.stamps.length * 11 + state.strokes.length * 5, 35, 98);
+    const decor = state.tasselId !== 'none' ? 90 : 62;
+    document.getElementById('barClarity').style.width = `${clarity}%`;
+    document.getElementById('barRibs').style.width = `${ribs}%`;
+    document.getElementById('barArt').style.width = `${art}%`;
+    document.getElementById('barDecor').style.width = `${decor}%`;
+  }
+
+  function renderPaletteInspector() {
+    const box = document.getElementById('paletteGridBox');
+    if (!box) return;
+    box.innerHTML = '';
+    ROMANTIC_BLUE_PALETTES.forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = `pal-card ${state.paletteIdx === idx ? 'active' : ''}`;
+      card.innerHTML = `<div class="pal-dots">
+          <span style="background:${p.colors[0]}"></span>
+          <span style="background:${p.colors[1]}"></span>
+          <span style="background:${p.colors[2]}"></span>
+        </div>
+        <div class="pal-lbl">${p.name}</div>`;
+      card.onclick = () => {
+        pushUndoState();
+        state.paletteIdx = idx;
+        state.brushColor = p.accent;
+        document.getElementById('inspBrushColor').value = p.accent;
+        if (getCurrentFanConfig().arch === 'feather') rebuildCompositeParts();
+        renderPaletteInspector();
+        renderSideLibrary();
+        syncInspectorUI();
+        renderDock();
+        sfx.playWoodClick(1420);
+        scheduleAutoSave();
+      };
+      box.appendChild(card);
+    });
+  }
+
+  // 底部 6 步引导控制坞
+  const bottomDock = document.getElementById('bottomDock');
+  const stageHintPill = document.getElementById('stageHintPill');
+
+  function updateStepperUI() {
+    document.querySelectorAll('.step-item').forEach((el, idx) => {
+      el.classList.toggle('active', idx === state.step);
+      el.classList.toggle('done', idx < state.step);
+    });
+  }
+
+  function renderDock() {
+    updateStepperUI();
+    const cfg = getCurrentFanConfig();
+    bottomDock.innerHTML = '';
+
+    if (state.step === 0) {
+      stageHintPill.textContent = '从图一完整 14 种中国传统扇制中择一扇型，每种皆有独立几何骨架';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第一步 · 择定中华传统扇制（共十四式）</div>`;
+      bottomDock.appendChild(head);
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      FAN_CATALOG.forEach(f => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${state.fanTypeId === f.id ? 'active' : ''}`;
+        const c = document.createElement('canvas'); c.width = 52; c.height = 44;
+        renderFanTypeThumb(c, f);
+        card.appendChild(c);
+        const lbl = document.createElement('div'); lbl.className = 'thumb-label'; lbl.textContent = f.name;
+        const sub = document.createElement('div'); sub.className = 'thumb-sub'; sub.textContent = f.sub;
+        card.appendChild(lbl); card.appendChild(sub);
+        card.onclick = () => selectFanType(f.id);
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn';
+      nextBtn.textContent = '下一步：制骨架 ›';
+      nextBtn.onclick = () => goToStep(1);
+      row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    } else if (state.step === 1) {
+      const hintMap = {
+        radial: '可增减放射扇骨数量、切换玉竹/檀木骨材，或点击右上角体验折扇真实开合',
+        contour: '可切换梅瓣/葵花/水滴/自定义贝塞尔团扇外廓（自定义模式下可直接拖动扇边蓝点）',
+        leaf: '可调整天然植物叶脉疏密与叶柄材质',
+        feather: '直接在画布上拖动、旋转单根羽片或蝶翼部件，打造专属层叠姿态',
+        weave: '可调节竹丝/麦秆的编织密度与骨干材质'
+      };
+      stageHintPill.textContent = hintMap[cfg.arch] || '调整扇骨与外廓参数';
+
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第二步 · 制作扇骨 / 外廓 / 羽片结构（当前：${cfg.name}）</div>`;
+      bottomDock.appendChild(head);
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      if (cfg.arch === 'contour' && cfg.id !== 'hushan' && cfg.id !== 'parade') {
+        [
+          { id: 'plum', name: '梅花六瓣' }, { id: 'circle', name: '满月正圆' },
+          { id: 'oval', name: '凝露椭圆' }, { id: 'sunflower', name: '葵花八瓣' },
+          { id: 'teardrop', name: '水滴海棠' }, { id: 'hex', name: '六角菱花' },
+          { id: 'custom', name: '自定义拖点' }
+        ].forEach(sh => {
+          const card = document.createElement('div');
+          card.className = `thumb-card ${state.contourShape === sh.id ? 'active' : ''}`;
+          card.innerHTML = `<div class="thumb-label">${sh.name}</div><div class="thumb-sub">团扇轮廓</div>`;
+          card.onclick = () => { state.contourShape = sh.id; syncInspectorUI(); renderDock(); sfx.playWoodClick(); };
+          scroll.appendChild(card);
+        });
+      } else {
+        [10, 14, 16, 18, 22].forEach(cnt => {
+          const card = document.createElement('div');
+          card.className = `thumb-card ${state.ribCount === cnt ? 'active' : ''}`;
+          card.innerHTML = `<div class="thumb-label">${cnt} ${cfg.arch === 'feather' ? '片羽' : '档骨'}</div><div class="thumb-sub">骨架疏密</div>`;
+          card.onclick = () => {
+            state.ribCount = cnt;
+            if (cfg.arch === 'feather') rebuildCompositeParts();
+            syncInspectorUI(); renderDock(); sfx.playWoodClick();
+          };
+          scroll.appendChild(card);
+        });
+      }
+
+      [
+        { id: 'jade_bamboo', name: '冰透青玉竹' },
+        { id: 'sandalwood', name: '星月浅檀木' },
+        { id: 'ivory', name: '温润象牙白' },
+        { id: 'lacquer_gold', name: '描金蓝漆骨' }
+      ].forEach(rm => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${state.ribMaterial === rm.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${rm.name}</div><div class="thumb-sub">骨/柄材质</div>`;
+        card.onclick = () => { state.ribMaterial = rm.id; syncInspectorUI(); renderDock(); sfx.playWoodClick(1500); };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 择扇型';
+      prevBtn.onclick = () => goToStep(0);
+      if (cfg.canFold) {
+        const foldTestBtn = document.createElement('button'); foldTestBtn.type = 'button'; foldTestBtn.className = 'small-pill-btn active';
+        foldTestBtn.textContent = state.targetOpenProgress > 0.5 ? '试收拢折扇' : '试展开折扇';
+        foldTestBtn.onclick = () => document.getElementById('foldToggleBtn').click();
+        row.appendChild(foldTestBtn);
+      }
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：染扇面 ›';
+      nextBtn.onclick = () => goToStep(2);
+      row.prepend(prevBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    } else if (state.step === 2) {
+      stageHintPill.textContent = '选用图二 9 组浪漫清透蓝粉紫配色与蝉翼冰纱材质，浸染扇面';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      const mats = [
+        { id: 'organdy', name: '蝉翼冰透纱' },
+        { id: 'silk', name: '云母流光绢' },
+        { id: 'xuan', name: '洒金冰雪宣' },
+        { id: 'weave', name: '细篾编织纹' }
+      ];
+      head.innerHTML = `<div class="dock-instruction">第三步 · 浪漫清透蓝配色与扇面材质</div>
+        <div class="dock-sub-tabs">
+          ${mats.map(m => `<button type="button" class="sub-tab ${state.surfaceMaterial === m.id ? 'active' : ''}" data-smat="${m.id}">${m.name}</button>`).join('')}
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-smat]').forEach(btn => {
+        btn.onclick = () => { state.surfaceMaterial = btn.dataset.smat; syncInspectorUI(); renderDock(); sfx.playWoodClick(); };
+      });
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      ROMANTIC_BLUE_PALETTES.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${state.paletteIdx === idx ? 'active' : ''}`;
+        card.innerHTML = `<div style="display:flex;gap:3px;margin:4px 0;">
+            <span style="width:14px;height:14px;border-radius:50%;background:${p.colors[0]};border:1px solid rgba(0,0,0,0.08);"></span>
+            <span style="width:14px;height:14px;border-radius:50%;background:${p.colors[1]};border:1px solid rgba(0,0,0,0.08);"></span>
+            <span style="width:14px;height:14px;border-radius:50%;background:${p.colors[2]};border:1px solid rgba(0,0,0,0.08);"></span>
+          </div>
+          <div class="thumb-label">${p.name}</div>`;
+        card.onclick = () => {
+          state.customPalette = null;
+          state.paletteIdx = idx;
+          if (cfg.arch === 'feather') rebuildCompositeParts();
+          renderPaletteInspector(); syncInspectorUI(); renderDock(); sfx.playWoodClick();
+        };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const curPal = getCurrentPalette();
+      const fanColorBar = document.createElement('div'); fanColorBar.className = 'dock-color-bar';
+      fanColorBar.innerHTML = `<span>自定扇面色</span>
+        <label class="dock-color-item">主色<input type="color" id="dockFanCol0" value="${curPal.colors[0]}"></label>
+        <label class="dock-color-item">渐层<input type="color" id="dockFanCol1" value="${curPal.colors[1]}"></label>
+        <label class="dock-color-item">晕染<input type="color" id="dockFanCol2" value="${curPal.colors[2]}"></label>`;
+      bottomDock.appendChild(fanColorBar);
+      const applyCustomFanCols = () => {
+        const c0 = fanColorBar.querySelector('#dockFanCol0').value;
+        const c1 = fanColorBar.querySelector('#dockFanCol1').value;
+        const c2 = fanColorBar.querySelector('#dockFanCol2').value;
+        state.customPalette = { id: 'custom', name: '自定色韵', colors: [c0, c1, c2], accent: c1 };
+        if (cfg.arch === 'feather') rebuildCompositeParts();
+        renderPaletteInspector(); syncInspectorUI(); scheduleAutoSave();
+      };
+      fanColorBar.querySelector('#dockFanCol0').oninput = applyCustomFanCols;
+      fanColorBar.querySelector('#dockFanCol1').oninput = applyCustomFanCols;
+      fanColorBar.querySelector('#dockFanCol2').oninput = applyCustomFanCols;
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 制骨架';
+      prevBtn.onclick = () => goToStep(1);
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：绘丹青 ›';
+      nextBtn.onclick = () => goToStep(3);
+      row.appendChild(prevBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    } else if (state.step === 3) {
+      stageHintPill.textContent = state.drawTool === 'stamp'
+        ? '点选下方纹样添入扇面，在扇面上直接拖动纹样可调整位置'
+        : '在扇面上挥毫手绘，超出扇面的笔迹会被自动裁剪';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第四步 · 扇面丹青手绘与星月纹样</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab ${state.drawTool === 'stamp' ? 'active' : ''}" data-dtool="stamp">点缀纹样(可拖动)</button>
+          <button type="button" class="sub-tab ${state.drawTool === 'brush' ? 'active' : ''}" data-dtool="brush">画笔手绘</button>
+          <button type="button" class="sub-tab ${state.drawTool === 'eraser' ? 'active' : ''}" data-dtool="eraser">橡皮擦</button>
+          <button type="button" class="sub-tab" id="dockUploadBtn">上传图片</button>
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-dtool]').forEach(btn => {
+        btn.onclick = () => { state.drawTool = btn.dataset.dtool; renderDock(); };
+      });
+      document.getElementById('dockUploadBtn').onclick = () => document.getElementById('imageUploadInput').click();
+
+      const brushBar = document.createElement('div'); brushBar.className = 'dock-color-bar';
+      brushBar.innerHTML = `<span>丹青自选色</span>
+        <label class="dock-color-item">画笔/纹样<input type="color" id="dockFanBrushColor" value="${state.brushColor || '#5C7AAD'}"></label>`;
+      bottomDock.appendChild(brushBar);
+      brushBar.querySelector('#dockFanBrushColor').oninput = (e) => {
+        state.brushColor = e.target.value;
+        const inspBrush = document.getElementById('inspBrushColor');
+        if (inspBrush) inspBrush.value = state.brushColor;
+        const selSt = state.stamps.find(s => s.id === state.selectedStampId);
+        if (selSt) selSt.color = state.brushColor;
+        scheduleAutoSave();
+      };
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      STAMP_CATALOG.forEach(st => {
+        const card = document.createElement('div');
+        card.className = 'thumb-card';
+        const c = document.createElement('canvas'); c.width = 46; c.height = 42;
+        const tc = c.getContext('2d');
+        drawStampGraphic(tc, { stampId: st.id, x: 23, y: 21, scale: 0.48, rot: 0, color: getCurrentPalette().accent }, getCurrentPalette());
+        card.appendChild(c);
+        const lbl = document.createElement('div'); lbl.className = 'thumb-label'; lbl.textContent = st.name;
+        card.appendChild(lbl);
+        card.onclick = () => {
+          pushUndoState();
+          state.drawTool = 'stamp';
+          const newId = `st_${Date.now()}`;
+          state.stamps.push({
+            id: newId,
+            stampId: st.id,
+            x: (Math.random() - 0.5) * 90,
+            y: -45 + (Math.random() - 0.5) * 70,
+            scale: 1.0,
+            rot: 0,
+            color: getCurrentPalette().accent
+          });
+          state.selectedStampId = newId;
+          syncInspectorUI();
+          sfx.playWoodClick(1560);
+          scheduleAutoSave();
+        };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 染扇面';
+      prevBtn.onclick = () => goToStep(2);
+      const clearStBtn = document.createElement('button'); clearStBtn.type = 'button'; clearStBtn.className = 'small-pill-btn'; clearStBtn.textContent = '清空纹样/笔迹';
+      clearStBtn.onclick = () => { pushUndoState(); state.stamps = []; state.strokes = []; state.uploadedImage = null; sfx.playWoodClick(900); };
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：缀流苏 ›';
+      nextBtn.onclick = () => goToStep(4);
+      row.appendChild(prevBtn); row.appendChild(clearStBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    } else if (state.step === 4) {
+      stageHintPill.textContent = '为雅扇搭配冰玉双穗流苏、描金包边与扇面书法题字';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第五步 · 扇坠流苏、包边与书法题字</div>
+        <div class="dock-sub-tabs">
+          ${BORDER_STYLES.map(b => `<button type="button" class="sub-tab ${state.borderId === b.id ? 'active' : ''}" data-bstyle="${b.id}">${b.name}</button>`).join('')}
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-bstyle]').forEach(btn => {
+        btn.onclick = () => { state.borderId = btn.dataset.bstyle; renderDock(); sfx.playWoodClick(); };
+      });
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      TASSEL_STYLES.forEach(ts => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${state.tasselId === ts.id ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${ts.name}</div><div class="thumb-sub">扇轴/柄坠</div>`;
+        card.onclick = () => { state.tasselId = ts.id; syncInspectorUI(); renderDock(); sfx.playWoodClick(1600); };
+        scroll.appendChild(card);
+      });
+      ['清风明月', '月魄流云', '星河入梦', '兰亭雅集', ''].forEach(txt => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${state.inscribedText === txt ? 'active' : ''}`;
+        card.innerHTML = `<div class="thumb-label">${txt || '无题字'}</div><div class="thumb-sub">扇面题字</div>`;
+        card.onclick = () => { state.inscribedText = txt; renderDock(); sfx.playWoodClick(); };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 绘丹青';
+      prevBtn.onclick = () => goToStep(3);
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '题名封存 ›';
+      nextBtn.onclick = () => openCardModal();
+      row.appendChild(prevBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    } else {
+      stageHintPill.textContent = '雅扇已封入扇谱，可随时展开/收拢赏玩或导出高清 PNG';
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const backBtn = document.createElement('button'); backBtn.type = 'button'; backBtn.className = 'small-pill-btn'; backBtn.textContent = '‹ 返回修饰';
+      backBtn.onclick = () => goToStep(4);
+      const cardBtn = document.createElement('button'); cardBtn.type = 'button'; cardBtn.className = 'primary-next-btn'; cardBtn.textContent = '打开典藏扇笺';
+      cardBtn.onclick = () => document.getElementById('posterModal').classList.add('show');
+      row.appendChild(backBtn); row.appendChild(cardBtn);
+      bottomDock.appendChild(row);
+    }
+  }
+
+  function goToStep(s) {
+    state.step = clamp(s, 0, 5);
+    renderDock();
+    syncInspectorUI();
+    if (typeof window.__fanOnStepChanged === 'function') window.__fanOnStepChanged(state.step);
+  }
+
+  /* ============================================================================
+   * 6. 画布交互：纹样拖拽、画笔手绘、自定义团扇轮廓拖点、羽扇单羽拖拽
+   * ============================================================================ */
+  function canvasCoordsFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (canvas.width / rect.width),
+      y: (e.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  function screenToFanLogicCoords(pt) {
+    const cfg = getCurrentFanConfig();
+    if (cfg.arch === 'radial') {
+      const leafInnerR = cfg.carved ? (cfg.innerR || 46) + 16 : (cfg.innerR || 46) + 48;
+      const logicCenterY = FOLD_PIVOT_Y - (leafInnerR + (cfg.outerR || 256)) * 0.5;
+      return {
+        x: (pt.x - FOLD_PIVOT_X) / Math.max(0.2, state.openProgress),
+        y: pt.y - logicCenterY
+      };
+    }
+    return { x: pt.x - FAN_CX, y: pt.y - (FAN_CY - 20) };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = canvasCoordsFromEvent(e);
+    const cfg = getCurrentFanConfig();
+
+    // 1) 自定义团扇贝塞尔轮廓控制点拖拽
+    if (cfg.arch === 'contour' && state.contourShape === 'custom' && state.step <= 1) {
+      const cy = FAN_CY - 20;
+      for (let i = 0; i < state.customContourPts.length; i++) {
+        const p = state.customContourPts[i];
+        const px = FAN_CX + Math.cos(p.angle) * p.r;
+        const py = cy + Math.sin(p.angle) * p.r;
+        if (Math.hypot(pt.x - px, pt.y - py) < 20) {
+          pushUndoState();
+          state.drag = { mode: 'contour_cp', cpIdx: i };
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+    }
+
+    // 2) 羽扇 / 比翼扇 独立羽片或翅片拖拽
+    if (cfg.arch === 'feather' && state.step === 1) {
+      const baseX = FAN_CX, baseY = FAN_CY - 5;
+      for (let i = state.featherItems.length - 1; i >= 0; i--) {
+        const it = state.featherItems[i];
+        const fx = baseX + it.x + Math.sin(it.rotation || 0) * 85;
+        const fy = baseY + it.y - Math.cos(it.rotation || 0) * 85;
+        if (Math.hypot(pt.x - fx, pt.y - fy) < 55) {
+          pushUndoState();
+          state.selectedFeatherId = it.id;
+          state.drag = { mode: 'feather_part', targetId: it.id, ox: pt.x, oy: pt.y, startRot: it.rotation || 0 };
+          syncInspectorUI();
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+    }
+
+    // 3) 扇面纹样拾取拖拽或画笔手绘
+    const logicPt = screenToFanLogicCoords(pt);
+    if (state.drawTool === 'brush' || state.drawTool === 'eraser') {
+      pushUndoState();
+      state.currentStroke = {
+        points: [logicPt],
+        color: state.brushColor,
+        size: state.brushSize,
+        eraser: state.drawTool === 'eraser'
+      };
+      state.drag = { mode: 'drawing' };
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    // 默认优先拾取纹样印章
+    for (let i = state.stamps.length - 1; i >= 0; i--) {
+      const st = state.stamps[i];
+      if (Math.hypot(logicPt.x - st.x, logicPt.y - st.y) < 42 * (st.scale || 1)) {
+        pushUndoState();
+        state.selectedStampId = st.id;
+        state.drag = { mode: 'stamp', targetId: st.id, ox: st.x - logicPt.x, oy: st.y - logicPt.y };
+        syncInspectorUI();
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!state.drag.mode) return;
+    const pt = canvasCoordsFromEvent(e);
+
+    if (state.drag.mode === 'contour_cp') {
+      const cy = FAN_CY - 20;
+      const p = state.customContourPts[state.drag.cpIdx];
+      if (p) {
+        p.r = clamp(Math.hypot(pt.x - FAN_CX, pt.y - cy), 95, 225);
+      }
+      return;
+    }
+
+    if (state.drag.mode === 'feather_part') {
+      const it = state.featherItems.find(x => x.id === state.drag.targetId);
+      if (it) {
+        const dx = pt.x - state.drag.ox;
+        it.rotation = clamp(state.drag.startRot + dx * 0.008, -1.35, 1.35);
+        syncInspectorUI();
+      }
+      return;
+    }
+
+    const logicPt = screenToFanLogicCoords(pt);
+    if (state.drag.mode === 'drawing' && state.currentStroke) {
+      state.currentStroke.points.push(logicPt);
+      return;
+    }
+
+    if (state.drag.mode === 'stamp') {
+      const st = state.stamps.find(x => x.id === state.drag.targetId);
+      if (st) {
+        st.x = clamp(logicPt.x + state.drag.ox, -220, 220);
+        st.y = clamp(logicPt.y + state.drag.oy, -200, 180);
+      }
+    }
+  });
+
+  function endCanvasDrag() {
+    if (state.drag.mode === 'drawing' && state.currentStroke) {
+      state.strokes.push(state.currentStroke);
+      state.currentStroke = null;
+      updateAuraHud();
+    }
+    if (state.drag.mode) {
+      state.drag = { mode: null, targetId: null, cpIdx: -1, ox: 0, oy: 0 };
+      scheduleAutoSave();
+    }
+  }
+  canvas.addEventListener('pointerup', endCanvasDrag);
+  canvas.addEventListener('pointercancel', endCanvasDrag);
+
+  /* ============================================================================
+   * 7. 撤销/重做、IndexedDB (ChineseFanStudioDB) 与高清典藏扇卡导出
+   * ============================================================================ */
+  function serializeFanProject() {
+    return JSON.stringify({
+      fanTypeId: state.fanTypeId,
+      paletteIdx: state.paletteIdx,
+      customPalette: state.customPalette,
+      ribMaterial: state.ribMaterial,
+      surfaceMaterial: state.surfaceMaterial,
+      ribCount: state.ribCount,
+      contourShape: state.contourShape,
+      customContourPts: state.customContourPts,
+      openProgress: state.openProgress,
+      targetOpenProgress: state.targetOpenProgress,
+      featherItems: state.featherItems,
+      strokes: state.strokes,
+      stamps: state.stamps,
+      tasselId: state.tasselId,
+      borderId: state.borderId,
+      inscribedText: state.inscribedText
+    });
+  }
+
+  function pushUndoState() {
+    const snap = serializeFanProject();
+    if (state.undoStack.length && state.undoStack[state.undoStack.length - 1] === snap) return;
+    state.undoStack.push(snap);
+    if (state.undoStack.length > 25) state.undoStack.shift();
+    state.redoStack = [];
+  }
+
+  function applyFanSnapshot(snapStr) {
+    try {
+      const d = JSON.parse(snapStr);
+      Object.assign(state, d);
+      renderPaletteInspector();
+      renderSideLibrary();
+      syncInspectorUI();
+      renderDock();
+      scheduleAutoSave();
+    } catch (_) {}
+  }
+
+  function undoAction() {
+    if (!state.undoStack.length) return;
+    state.redoStack.push(serializeFanProject());
+    applyFanSnapshot(state.undoStack.pop());
+    sfx.playWoodClick(1100);
+  }
+  function redoAction() {
+    if (!state.redoStack.length) return;
+    state.undoStack.push(serializeFanProject());
+    applyFanSnapshot(state.redoStack.pop());
+    sfx.playWoodClick(1350);
+  }
+
+  const DB_NAME = 'ChineseFanStudioDB';
+  const STORE_PROJECTS = 'projects';
+  const STORE_SNAPSHOTS = 'snapshots';
+
+  function openFanDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_PROJECTS)) db.createObjectStore(STORE_PROJECTS, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(STORE_SNAPSHOTS)) db.createObjectStore(STORE_SNAPSHOTS, { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  let autoSaveTimer = null;
+  function scheduleAutoSave() {
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(async () => {
+      try {
+        const db = await openFanDB();
+        const tx = db.transaction(STORE_SNAPSHOTS, 'readwrite');
+        tx.objectStore(STORE_SNAPSHOTS).put({ id: 'autosave_latest', updatedAt: Date.now(), snapshot: serializeFanProject() });
+      } catch (_) {}
+    }, 600);
+  }
+
+  async function tryRestoreAutoSave() {
+    try {
+      const db = await openFanDB();
+      const rec = await new Promise((resolve) => {
+        const tx = db.transaction(STORE_SNAPSHOTS, 'readonly');
+        const req = tx.objectStore(STORE_SNAPSHOTS).get('autosave_latest');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+      if (rec && rec.snapshot) { applyFanSnapshot(rec.snapshot); return true; }
+    } catch (_) {}
+    return false;
+  }
+
+  async function saveFanProjectToDB(record) {
+    try {
+      const db = await openFanDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readwrite');
+        tx.objectStore(STORE_PROJECTS).put(record);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {
+      try {
+        const arr = JSON.parse(localStorage.getItem('chinese_fan_projects') || '[]');
+        arr.unshift(record);
+        localStorage.setItem('chinese_fan_projects', JSON.stringify(arr.slice(0, 15)));
+      } catch (__) {}
+    }
+  }
+
+  async function loadFanProjectsFromDB() {
+    try {
+      const db = await openFanDB();
+      const items = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readonly');
+        const req = tx.objectStore(STORE_PROJECTS).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+      return items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    } catch (_) {
+      try { return JSON.parse(localStorage.getItem('chinese_fan_projects') || '[]'); } catch (__) { return []; }
+    }
+  }
+
+  async function deleteFanProjectFromDB(id) {
+    try {
+      const db = await openFanDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readwrite');
+        tx.objectStore(STORE_PROJECTS).delete(id);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {}
+  }
+
+  /* ============================================================================
+   * 8. 毛笔压感签名板与典藏扇笺生成
+   * ============================================================================ */
+  const sigCanvas = document.getElementById('sigCanvas');
+  const sigCtx = sigCanvas.getContext('2d');
+  let sigDrawing = false, sigLast = null, sigWidth = 3.2;
+
+  sigCanvas.addEventListener('pointerdown', (e) => {
+    const r = sigCanvas.getBoundingClientRect();
+    sigDrawing = true; sigWidth = 3.5;
+    sigLast = { x: (e.clientX - r.left) * (sigCanvas.width / r.width), y: (e.clientY - r.top) * (sigCanvas.height / r.height), t: performance.now() };
+    sigCanvas.setPointerCapture(e.pointerId);
+  });
+  sigCanvas.addEventListener('pointermove', (e) => {
+    if (!sigDrawing || !sigLast) return;
+    const r = sigCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (sigCanvas.width / r.width);
+    const y = (e.clientY - r.top) * (sigCanvas.height / r.height);
+    const now = performance.now();
+    const speed = Math.hypot(x - sigLast.x, y - sigLast.y) / Math.max(4, now - sigLast.t);
+    sigWidth = lerp(sigWidth, clamp(4.5 - speed * 2.1, 1.3, 4.8), 0.35);
+
+    sigCtx.strokeStyle = '#3C4D6B';
+    sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round';
+    sigCtx.lineWidth = sigWidth;
+    sigCtx.beginPath(); sigCtx.moveTo(sigLast.x, sigLast.y); sigCtx.lineTo(x, y); sigCtx.stroke();
+    sigLast = { x, y, t: now };
+  });
+  sigCanvas.addEventListener('pointerup', () => { sigDrawing = false; sigLast = null; });
+  document.getElementById('clearSigBtn').onclick = () => sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+
+  function suggestFanTitle() {
+    const cfg = getCurrentFanConfig();
+    const pal = getCurrentPalette();
+    return `${pal.name} · ${cfg.name}`;
+  }
+
+  function openCardModal() {
+    document.getElementById('fanTitleInput').value = suggestFanTitle();
+    document.getElementById('cardModal').classList.add('show');
+  }
+
+  async function generateAndShowPoster() {
+    state.card.title = document.getElementById('fanTitleInput').value.trim() || suggestFanTitle();
+    state.card.to = document.getElementById('fanToInput').value.trim() || '致：清风知音';
+    state.card.msg = document.getElementById('fanMsgInput').value.trim() || '愿携一缕星河清风，长伴君侧。';
+    state.card.sigDataUrl = sigCanvas.toDataURL('image/png');
+
+    const poster = document.createElement('canvas');
+    poster.width = 760; poster.height = 1040;
+    const pc = poster.getContext('2d');
+
+    pc.fillStyle = '#F5F9FF'; pc.fillRect(0, 0, 760, 1040);
+    pc.strokeStyle = '#80A9F3'; pc.lineWidth = 3; pc.strokeRect(20, 20, 720, 1000);
+    pc.strokeStyle = 'rgba(123, 144, 210, 0.38)'; pc.lineWidth = 1.2; pc.strokeRect(28, 28, 704, 984);
+
+    const snapCanvas = document.createElement('canvas');
+    snapCanvas.width = 760; snapCanvas.height = 760;
+    renderFanScene(snapCanvas.getContext('2d'), performance.now(), true);
+
+    pc.save();
+    pc.beginPath(); pc.roundRect(42, 42, 676, 676, 16); pc.clip();
+    pc.drawImage(snapCanvas, 0, 0, 760, 760, 42, 42, 676, 676);
+    pc.restore();
+    pc.strokeStyle = '#DCE6F5'; pc.lineWidth = 2;
+    pc.beginPath(); pc.roundRect(42, 42, 676, 676, 16); pc.stroke();
+
+    pc.fillStyle = '#3C4D6B'; pc.font = '800 30px "Songti SC", serif';
+    pc.textAlign = 'left'; pc.fillText(state.card.title, 48, 772);
+
+    pc.fillStyle = '#688EE2';
+    pc.beginPath(); pc.roundRect(654, 740, 56, 56, 10); pc.fill();
+    pc.fillStyle = '#FFFFFF'; pc.font = '800 18px "Songti SC", serif'; pc.textAlign = 'center';
+    pc.fillText('清风', 682, 762); pc.fillText('扇坊', 682, 786);
+
+    pc.textAlign = 'left';
+    pc.fillStyle = '#6F82A3'; pc.font = '700 18px "Songti SC", serif';
+    pc.fillText(state.card.to, 48, 808);
+
+    const cfg = getCurrentFanConfig();
+    const pal = getCurrentPalette();
+    const metaLine = `形制：${cfg.name}（${cfg.sub}） · 配色：${pal.name}`;
+    pc.fillStyle = '#9BAAC4'; pc.font = '600 15px "Songti SC", serif';
+    pc.fillText(metaLine, 48, 840);
+
+    pc.fillStyle = '#3C4D6B'; pc.font = '600 17px "Songti SC", serif';
+    let line = '', ly = 880;
+    for (const ch of state.card.msg) {
+      if (pc.measureText(line + ch).width > 430) { pc.fillText(line, 48, ly); line = ch; ly += 26; }
+      else line += ch;
+    }
+    if (line) pc.fillText(line, 48, ly);
+
+    pc.drawImage(sigCanvas, 470, 880, 236, 52);
+
+    const dataUrl = poster.toDataURL('image/png');
+    document.getElementById('posterImage').src = dataUrl;
+    document.getElementById('posterAuraLine').textContent = metaLine;
+
+    document.getElementById('cardModal').classList.remove('show');
+    document.getElementById('posterModal').classList.add('show');
+    goToStep(5);
+    sfx.playChime();
+
+    if (typeof window.__fanOnPosterReady === 'function') {
+      try { await window.__fanOnPosterReady(dataUrl); } catch (_) {}
+    } else {
+      await saveFanProjectToDB({
+        id: `fan_${Date.now()}`,
+        title: state.card.title,
+        desc: metaLine,
+        dataUrl,
+        snapshot: serializeFanProject(),
+        createdAt: Date.now()
+      });
+    }
+  }
+
+  async function renderHistoryModal() {
+    const listEl = document.getElementById('historyList');
+    let items = [];
+    if (typeof window.__fanLoadHostHistory === 'function') {
+      try { items = await window.__fanLoadHostHistory(); } catch (_) { items = []; }
+    }
+    if (!Array.isArray(items) || !items.length) items = await loadFanProjectsFromDB();
+    if (!items.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:26px 10px;font-size:12.5px;color:var(--ink-muted);">扇谱尚空，制成第一把雅扇并封存后便会收录于此。</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    items.forEach(item => {
+      const title = item.cakeName || item.title || '月魄流云扇';
+      const desc = item.cakeDesc || item.desc || '';
+      const imgUrl = item.posterDataUrl || item.dataUrl || '';
+      const card = document.createElement('div'); card.className = 'history-card';
+      const d = new Date(item.createdAt || Date.now());
+      const ts = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      card.innerHTML = `<img class="history-thumb" src="${imgUrl}" alt="${title}">
+        <div class="history-meta">
+          <div class="history-title">${title}</div>
+          <div class="history-desc">${desc}</div>
+          <div class="history-time">${item.charName ? `${item.charName} · ` : ''}${ts}</div>
+        </div>
+        <div class="history-ops">
+          <button type="button" class="small-pill-btn view-btn">赏鉴</button>
+          ${item.snapshot ? '<button type="button" class="small-pill-btn load-btn">载入重修</button>' : ''}
+          <button type="button" class="small-pill-btn del-btn" style="color:#D66B8A;">删去</button>
+        </div>`;
+      card.querySelector('.view-btn').onclick = () => {
+        document.getElementById('posterImage').src = imgUrl;
+        document.getElementById('posterAuraLine').textContent = `${title} · ${desc}`;
+        if (typeof window.__fanOpenHistoryItem === 'function') {
+          window.__fanOpenHistoryItem(item);
+        }
+        document.getElementById('historyModal').classList.remove('show');
+        document.getElementById('posterModal').classList.add('show');
+      };
+      const loadBtn = card.querySelector('.load-btn');
+      if (loadBtn) {
+        loadBtn.onclick = () => {
+          applyFanSnapshot(item.snapshot);
+          document.getElementById('historyModal').classList.remove('show');
+          sfx.playFanSnap(true);
+        };
+      }
+      card.querySelector('.del-btn').onclick = async () => {
+        if (typeof window.__fanDeleteHostHistory === 'function') {
+          try { await window.__fanDeleteHostHistory(item.id); } catch (_) {}
+        }
+        await deleteFanProjectFromDB(item.id);
+        renderHistoryModal();
+      };
+      listEl.appendChild(card);
+    });
+  }
+
+  /* ============================================================================
+   * 9. 主动画循环与全局事件绑定
+   * ============================================================================ */
+  function renderLoop(now) {
+    // 折扇平滑开合插值动画（围绕扇轴真实旋转每根扇骨）
+    if (Math.abs(state.openProgress - state.targetOpenProgress) > 0.002) {
+      state.openProgress = lerp(state.openProgress, state.targetOpenProgress, 0.14);
+      document.getElementById('inspOpenSlider').value = state.openProgress;
+      document.getElementById('inspOpenVal').textContent = `${Math.round(state.openProgress * 100)}%`;
+    }
+    renderFanScene(ctx, now, false);
+    requestAnimationFrame(renderLoop);
+  }
+
+  function resetAll() {
+    pushUndoState();
+    state.fanTypeId = 'folding';
+    state.paletteIdx = 0;
+    state.openProgress = 1.0;
+    state.targetOpenProgress = 1.0;
+    state.strokes = [];
+    state.uploadedImage = null;
+    sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    seedDefaultFanArt();
+    renderPaletteInspector();
+    renderSideLibrary();
+    syncInspectorUI();
+    goToStep(0);
+    sfx.playFanSnap(true);
+    scheduleAutoSave();
+  }
+
+  function bindGlobalEvents() {
+    // 左侧扇型分类筛选
+    document.querySelectorAll('#fanCatTabs .cat-tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#fanCatTabs .cat-tab').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+        state.catFilter = btn.dataset.cat;
+        renderSideLibrary();
+      };
+    });
+
+    // 右侧属性控件绑定
+    document.getElementById('inspRibCountSlider').oninput = (e) => {
+      state.ribCount = Number(e.target.value);
+      document.getElementById('inspRibCountVal').textContent = state.ribCount;
+      if (getCurrentFanConfig().arch === 'feather') rebuildCompositeParts();
+      updateAuraHud();
+    };
+    document.getElementById('inspOpenSlider').oninput = (e) => {
+      state.openProgress = Number(e.target.value);
+      state.targetOpenProgress = state.openProgress;
+      document.getElementById('inspOpenVal').textContent = `${Math.round(state.openProgress * 100)}%`;
+    };
+    document.getElementById('inspContourSelect').onchange = (e) => {
+      state.contourShape = e.target.value;
+      renderDock();
+      scheduleAutoSave();
+    };
+    document.getElementById('inspRibMatSelect').onchange = (e) => {
+      state.ribMaterial = e.target.value;
+      renderDock();
+      scheduleAutoSave();
+    };
+    document.getElementById('inspSurfMatSelect').onchange = (e) => {
+      state.surfaceMaterial = e.target.value;
+      updateAuraHud();
+      renderDock();
+      scheduleAutoSave();
+    };
+    document.getElementById('inspBrushColor').oninput = (e) => { state.brushColor = e.target.value; };
+    document.getElementById('inspBrushSize').oninput = (e) => { state.brushSize = Number(e.target.value); };
+
+    document.getElementById('btnUploadImg').onclick = () => document.getElementById('imageUploadInput').click();
+    document.getElementById('imageUploadInput').onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          pushUndoState();
+          state.uploadedImage = { img, x: 0, y: -35, scale: 1.0, rot: 0, opacity: 0.88 };
+          sfx.playChime();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    document.getElementById('btnClearDraw').onclick = () => {
+      pushUndoState();
+      state.strokes = [];
+      sfx.playWoodClick(960);
+    };
+
+    // 选中纹样或羽片缩放/旋转/删除
+    document.getElementById('inspLayerScale').oninput = (e) => {
+      const v = Number(e.target.value);
+      const cfg = getCurrentFanConfig();
+      const ft = state.featherItems.find(x => x.id === state.selectedFeatherId);
+      const st = state.stamps.find(x => x.id === state.selectedStampId);
+      if (state.step === 1 && cfg.arch === 'feather' && ft) ft.scale = v;
+      else if (st) st.scale = v;
+    };
+    document.getElementById('inspLayerRot').oninput = (e) => {
+      const v = Number(e.target.value);
+      const cfg = getCurrentFanConfig();
+      const ft = state.featherItems.find(x => x.id === state.selectedFeatherId);
+      const st = state.stamps.find(x => x.id === state.selectedStampId);
+      if (state.step === 1 && cfg.arch === 'feather' && ft) ft.rotation = v;
+      else if (st) st.rot = v;
+    };
+    document.getElementById('btnLayerUp').onclick = () => {
+      const idx = state.stamps.findIndex(x => x.id === state.selectedStampId);
+      if (idx >= 0 && idx < state.stamps.length - 1) {
+        const tmp = state.stamps[idx];
+        state.stamps[idx] = state.stamps[idx + 1];
+        state.stamps[idx + 1] = tmp;
+      }
+    };
+    document.getElementById('btnLayerDel').onclick = () => {
+      pushUndoState();
+      const cfg = getCurrentFanConfig();
+      if (state.step === 1 && cfg.arch === 'feather' && state.selectedFeatherId && state.featherItems.length > 2) {
+        state.featherItems = state.featherItems.filter(x => x.id !== state.selectedFeatherId);
+        state.selectedFeatherId = state.featherItems[state.featherItems.length - 1].id;
+      } else if (state.selectedStampId) {
+        state.stamps = state.stamps.filter(x => x.id !== state.selectedStampId);
+        state.selectedStampId = state.stamps[state.stamps.length - 1]?.id || null;
+      }
+      syncInspectorUI();
+    };
+
+    // 顶部与舞台悬浮按钮
+    document.querySelectorAll('.step-item').forEach(el => {
+      el.onclick = () => {
+        const s = Number(el.dataset.step);
+        if (s === 5) openCardModal(); else goToStep(s);
+      };
+    });
+
+    document.getElementById('foldToggleBtn').onclick = () => {
+      const opening = state.targetOpenProgress < 0.5;
+      state.targetOpenProgress = opening ? 1.0 : 0.10;
+      sfx.playFanSnap(opening);
+      syncInspectorUI();
+      renderDock();
+    };
+
+    document.getElementById('swayToggleBtn').onclick = (e) => {
+      state.swayEnabled = !state.swayEnabled;
+      e.currentTarget.textContent = `微风拂扇：${state.swayEnabled ? '开' : '关'}`;
+    };
+
+    document.getElementById('sceneThemeBtn').onclick = (e) => {
+      const names = ['浪漫星月', '紫雾流云', '薄荷晴空'];
+      state.sceneIdx = (state.sceneIdx + 1) % names.length;
+      e.currentTarget.textContent = `画境：${names[state.sceneIdx]}`;
+      sfx.playWoodClick(1480);
+    };
+
+    document.getElementById('undoBtn').onclick = undoAction;
+    document.getElementById('redoBtn').onclick = redoAction;
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoAction(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redoAction(); }
+    });
+
+    document.getElementById('soundToggleBtn').onclick = (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.currentTarget.style.opacity = sfx.enabled ? '1' : '0.42';
+    };
+    document.getElementById('resetGameBtn').onclick = resetAll;
+
+    document.getElementById('closeCardModalBtn').onclick = () => document.getElementById('cardModal').classList.remove('show');
+    document.getElementById('saveCardBtn').onclick = generateAndShowPoster;
+    document.getElementById('continueDecorBtn').onclick = () => {
+      document.getElementById('posterModal').classList.remove('show');
+      goToStep(4);
+    };
+    document.getElementById('remakeFanBtn').onclick = () => {
+      document.getElementById('posterModal').classList.remove('show');
+      resetAll();
+    };
+    document.getElementById('downloadPosterBtn').onclick = () => {
+      const a = document.createElement('a');
+      a.href = document.getElementById('posterImage').src;
+      a.download = `${state.card.title || '清风雅扇'}.png`;
+      a.click();
+      sfx.playChime();
+    };
+    document.getElementById('openHistoryBtn').onclick = () => {
+      renderHistoryModal();
+      document.getElementById('historyModal').classList.add('show');
+    };
+    document.getElementById('closeHistoryModalBtn').onclick = () => document.getElementById('historyModal').classList.remove('show');
+  }
+
+  /* ============================================================================
+   * 10. 传讯名士 AI 6 步共创制扇桥接引擎 (WORKSHOP_FAN_* 专属协议)
+   * ============================================================================ */
+  function initFanCoCreationBridge() {
+    const EDITION = 'chinese_fan';
+    const STEP_NAMES = ['择扇型', '制骨架', '染扇面', '绘丹青', '缀流苏', '展扇匣'];
+    const SCENE_NAMES = ['浪漫星月', '晴空浮云', '暗夜星河'];
+    const inHost = window.parent && window.parent !== window;
+
+    const backBtnEl = document.getElementById('backToWorkshopBtn');
+    if (!inHost && backBtnEl) backBtnEl.style.display = 'none';
+
+    const charSelectEl = document.getElementById('coopCharSelect');
+    const modeSelectEl = document.getElementById('coopModeSelect');
+    const swapBtnEl = document.getElementById('coopSwapTurnBtn');
+    const actionBtnEl = document.getElementById('coopActionBtn');
+    const pillEl = document.getElementById('coopSpeakerPill');
+    const pillNameEl = document.getElementById('coopPillName');
+    const bubbleEl = document.getElementById('coopBubble');
+    const bubbleNameEl = document.getElementById('coopBubbleName');
+    const bubbleTagEl = document.getElementById('coopBubbleTag');
+    const bubbleTextEl = document.getElementById('coopBubbleText');
+    const bubbleActionsEl = document.getElementById('coopBubbleActions');
+    const nextStepBtnEl = document.getElementById('coopNextStepBtn');
+    const skipAnimBtnEl = document.getElementById('coopSkipAnimBtn');
+    const collapseBtnEl = document.getElementById('coopBubbleCollapseBtn');
+
+    const posterImgEl = document.getElementById('posterImage');
+    const posterViewTabsEl = document.getElementById('posterViewTabs');
+    const tabPosterImgEl = document.getElementById('tabPosterImg');
+    const tabPosterNotesEl = document.getElementById('tabPosterNotes');
+    const posterNotesPageEl = document.getElementById('posterNotesPage');
+    const posterReviewBoxEl = document.getElementById('posterReviewBox');
+    const feedbackRowEl = document.getElementById('posterUserFeedbackRow');
+    const feedbackInputEl = document.getElementById('userFeedbackInput');
+    const sendFeedbackBtnEl = document.getElementById('sendUserFeedbackBtn');
+    const askCharTasteBtnEl = document.getElementById('askCharTasteBtn');
+    const saveBackpackBtnEl = document.getElementById('saveBackpackBtn');
+    const openForwardModalBtnEl = document.getElementById('openForwardModalBtn');
+    const posterToastEl = document.getElementById('posterActionToast');
+    const forwardModalEl = document.getElementById('forwardModal');
+    const forwardCharSelectEl = document.getElementById('forwardCharSelect');
+    const forwardNoteInputEl = document.getElementById('forwardNoteInput');
+    const confirmForwardBtnEl = document.getElementById('confirmForwardBtn');
+
+    const coop = {
+      characters: [],
+      selectedCharId: '',
+      userName: '殿下',
+      hasLLM: false,
+      mode: 'user_make_char_eat',
+      userFirst: true,
+      busy: false,
+      bubbleExpanded: false,
+      hostConnected: false,
+      makingNotes: [],
+      relayHistory: [],
+      lastReview: null,
+      lastSignatureSvg: '',
+      cPlan: null,
+      cStepIndex: 0
+    };
+    const pendingRpcs = {};
+    let rpcSeq = 0;
+
+    function escHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[ch]);
+    }
+
+    function sendHostRpc(reqType, resType, payload, timeoutMs = 52000) {
+      return new Promise((resolve, reject) => {
+        if (!inHost) { reject(new Error('未在东汉工坊宿主内打开')); return; }
+        const reqId = `fan_rpc_${Date.now()}_${++rpcSeq}`;
+        const timer = setTimeout(() => { delete pendingRpcs[reqId]; reject(new Error('宿主响应超时，请稍后重试')); }, timeoutMs);
+        pendingRpcs[reqId] = { resType, resolve, reject, timer };
+        window.parent.postMessage({ type: reqType, requestId: reqId, payload: Object.assign({ edition: EDITION }, payload || {}) }, '*');
+      });
+    }
+
+    window.addEventListener('message', (ev) => {
+      const data = ev && ev.data;
+      if (!data || typeof data !== 'object' || !data.type) return;
+      if (data.type === 'WORKSHOP_FAN_HOST_SYNC') {
+        coop.hostConnected = true;
+        const p = data.payload || {};
+        coop.characters = Array.isArray(p.characters) ? p.characters : [];
+        coop.userName = p.userName || '殿下';
+        coop.hasLLM = Boolean(p.hasLLM);
+        const opts = coop.characters.length > 0
+          ? coop.characters.map(c => `<option value="${escHtml(c.id)}">${escHtml(c.name)}</option>`).join('')
+          : '<option value="">暂未检测到名士</option>';
+        charSelectEl.innerHTML = opts;
+        forwardCharSelectEl.innerHTML = opts;
+        if (!coop.selectedCharId && coop.characters.length > 0) coop.selectedCharId = String(coop.characters[0].id);
+        if (coop.selectedCharId) {
+          charSelectEl.value = coop.selectedCharId;
+          forwardCharSelectEl.value = coop.selectedCharId;
+        }
+        syncCoopUI();
+        return;
+      }
+      if (data.requestId && pendingRpcs[data.requestId]) {
+        const entry = pendingRpcs[data.requestId];
+        clearTimeout(entry.timer);
+        delete pendingRpcs[data.requestId];
+        if (data.error) entry.reject(new Error(data.error));
+        else entry.resolve(data.result);
+      }
+    });
+
+    function getCharName() {
+      const found = coop.characters.find(c => String(c.id) === String(coop.selectedCharId));
+      return (found && found.name) || '名士';
+    }
+
+    function showToast(msg) {
+      posterToastEl.textContent = msg || '';
+      if (msg) setTimeout(() => { if (posterToastEl.textContent === msg) posterToastEl.textContent = ''; }, 3800);
+    }
+
+    function setBubbleExpanded(exp) {
+      coop.bubbleExpanded = Boolean(exp);
+      bubbleEl.classList.toggle('show', coop.bubbleExpanded);
+      pillEl.classList.toggle('show', !coop.bubbleExpanded && Boolean(bubbleTextEl.textContent));
+    }
+
+    function showBubble(name, tag, text, showStepControls = false) {
+      bubbleNameEl.textContent = name || getCharName();
+      bubbleTagEl.textContent = tag || '制扇中';
+      bubbleTextEl.textContent = text || '';
+      pillNameEl.textContent = name || getCharName();
+      if (bubbleActionsEl) bubbleActionsEl.style.display = showStepControls ? 'flex' : 'none';
+      setBubbleExpanded(true);
+    }
+
+    pillEl.onclick = () => setBubbleExpanded(true);
+    collapseBtnEl.onclick = () => setBubbleExpanded(false);
+
+    function captureStageThumb() {
+      try {
+        const tmp = document.createElement('canvas');
+        tmp.width = 380; tmp.height = 380;
+        const tc = tmp.getContext('2d');
+        tc.fillStyle = '#F5F9FF';
+        tc.fillRect(0, 0, 380, 380);
+        tc.drawImage(canvas, 0, 0, 380, 380);
+        return tmp.toDataURL('image/jpeg', 0.78);
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function buildFanSummary() {
+      const cfg = getCurrentFanConfig();
+      const pal = getCurrentPalette();
+      const stNames = state.stamps.map(s => (STAMP_CATALOG.find(x => x.id === s.stampId) || {}).name).filter(Boolean).join('、') || '素面留白';
+      const tasselObj = TASSEL_STYLES.find(t => t.id === state.tasselId) || TASSEL_STYLES[0];
+      const borderObj = BORDER_STYLES.find(b => b.id === state.borderId) || BORDER_STYLES[0];
+      const desc = `形制「${cfg.name}」，配「${pal.name}」月光色卡，绘有${stNames}，缀${tasselObj.name}与${borderObj.name}`;
+      return {
+        title: state.card.title || suggestFanTitle(),
+        desc: desc,
+        plaqueText: state.inscribedText || '清风明月',
+        summaryText: [
+          `题名：《${state.card.title || suggestFanTitle()}》`,
+          `扇型与画境：${cfg.name}（${cfg.sub}） · ${SCENE_NAMES[state.sceneIdx] || '浪漫星月'}`,
+          `扇骨与轮廓：${state.ribMaterial}（${state.ribCount} 骨） · 轮廓 ${state.contourShape}`,
+          `扇面与色卡：${state.surfaceMaterial} · 「${pal.name}」`,
+          `丹青与扇铭：${stNames} · 题字「${state.inscribedText || '无'}」`,
+          `流苏与包边：${tasselObj.name} · ${borderObj.name}`,
+          `赠扇题笺：${state.card.to}「${state.card.msg}」`
+        ].join('\n')
+      };
+    }
+
+    function paintSignatureToCanvas(charName, svgStr) {
+      return new Promise((resolve) => {
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+        // 1. 纯 Canvas2D 雅致落款兜底（100% 不留白）
+        sigCtx.save();
+        sigCtx.strokeStyle = 'rgba(93, 135, 214, 0.35)';
+        sigCtx.lineWidth = 1.2;
+        sigCtx.beginPath();
+        sigCtx.moveTo(22, 54);
+        sigCtx.quadraticCurveTo(170, 48, 318, 54);
+        sigCtx.stroke();
+        sigCtx.fillStyle = '#3C4D6B';
+        sigCtx.font = 'italic 700 22px "Songti SC", "STSong", serif';
+        sigCtx.textAlign = 'center';
+        sigCtx.textBaseline = 'middle';
+        sigCtx.fillText(`${charName || '名士'} 亲制`, sigCanvas.width / 2, 30);
+        sigCtx.restore();
+
+        if (!svgStr || typeof svgStr !== 'string' || svgStr.indexOf('<svg') < 0) {
+          resolve();
+          return;
+        }
+        // 2. Blob URL 优先，失败降级 data URI
+        let settled = false;
+        const done = () => { if (!settled) { settled = true; resolve(); } };
+        const timer = setTimeout(done, 1200);
+        const tryDraw = (src, revokeAfter) => {
+          const img = new Image();
+          img.onload = () => {
+            clearTimeout(timer);
+            try {
+              if (img.naturalWidth > 0) {
+                sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+                sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
+              }
+            } catch (_) {}
+            if (revokeAfter) { try { URL.revokeObjectURL(src); } catch (_) {} }
+            done();
+          };
+          img.onerror = () => {
+            if (revokeAfter) { try { URL.revokeObjectURL(src); } catch (_) {} }
+            if (revokeAfter) {
+              tryDraw('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr), false);
+            } else {
+              clearTimeout(timer);
+              done();
+            }
+          };
+          img.src = src;
+        };
+        try {
+          const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          tryDraw(URL.createObjectURL(blob), true);
+        } catch (_) {
+          tryDraw('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr), false);
+        }
+      });
+    }
+
+    async function applyFanStepToCanvas(stepIdx, d, charName) {
+      if (!d || typeof d !== 'object') return '';
+      pushUndoState();
+      let choiceSummary = d.choiceText || '';
+
+      if (stepIdx === 0) {
+        const fid = FAN_CATALOG.some(f => f.id === d.fanTypeId) ? d.fanTypeId : 'folding';
+        selectFanType(fid);
+        if (typeof d.sceneIdx === 'number' && d.sceneIdx >= 0 && d.sceneIdx <= 2) {
+          state.sceneIdx = d.sceneIdx;
+          const sceneBtn = document.getElementById('sceneThemeBtn');
+          if (sceneBtn) sceneBtn.textContent = `画境：${SCENE_NAMES[state.sceneIdx] || '浪漫星月'}`;
+        }
+        state.openProgress = 1.0;
+        state.targetOpenProgress = 1.0;
+        goToStep(0);
+        sfx.playFanSnap(true);
+        const cfg = getCurrentFanConfig();
+        if (!choiceSummary) choiceSummary = `${cfg.name} · ${SCENE_NAMES[state.sceneIdx] || '浪漫星月'}`;
+      } else if (stepIdx === 1) {
+        if (d.ribMaterial) state.ribMaterial = d.ribMaterial;
+        if (typeof d.ribCount === 'number' && d.ribCount >= 10 && d.ribCount <= 26) state.ribCount = Math.round(d.ribCount);
+        if (d.contourShape) state.contourShape = d.contourShape;
+        syncInspectorUI();
+        goToStep(1);
+        sfx.playChime();
+        if (!choiceSummary) choiceSummary = `扇骨 ${state.ribMaterial} · ${state.ribCount} 骨`;
+      } else if (stepIdx === 2) {
+        const pIdx = ROMANTIC_BLUE_PALETTES.findIndex(p => p.id === d.paletteId);
+        if (pIdx >= 0) { state.customPalette = null; state.paletteIdx = pIdx; }
+        if (d.surfaceMaterial) state.surfaceMaterial = d.surfaceMaterial;
+        renderPaletteInspector();
+        syncInspectorUI();
+        goToStep(2);
+        sfx.playChime();
+        if (!choiceSummary) choiceSummary = `${getCurrentPalette().name} · ${state.surfaceMaterial}`;
+      } else if (stepIdx === 3) {
+        if (Array.isArray(d.stamps) && d.stamps.length > 0) {
+          const now = Date.now();
+          state.stamps = d.stamps.map((s, idx) => ({
+            id: `co_st_${idx}_${now}`,
+            stampId: STAMP_CATALOG.some(x => x.id === s.stampId) ? s.stampId : 'crescent_moon',
+            x: typeof s.x === 'number' ? s.x : (-40 + idx * 45),
+            y: typeof s.y === 'number' ? s.y : (-30 + idx * 18),
+            scale: typeof s.scale === 'number' ? s.scale : 0.95,
+            rot: typeof s.rot === 'number' ? s.rot : 0,
+            color: s.color || getCurrentPalette().accent
+          }));
+        }
+        if (d.inscribedText) state.inscribedText = String(d.inscribedText).slice(0, 6);
+        syncInspectorUI();
+        goToStep(3);
+        sfx.playChime();
+        const stStr = state.stamps.map(s => (STAMP_CATALOG.find(x => x.id === s.stampId) || {}).name).filter(Boolean).join('、');
+        if (!choiceSummary) choiceSummary = `${stStr} · 「${state.inscribedText}」`;
+      } else if (stepIdx === 4) {
+        if (d.tasselId && TASSEL_STYLES.some(t => t.id === d.tasselId)) state.tasselId = d.tasselId;
+        if (d.borderId && BORDER_STYLES.some(b => b.id === d.borderId)) state.borderId = d.borderId;
+        syncInspectorUI();
+        goToStep(4);
+        sfx.playChime();
+        const tObj = TASSEL_STYLES.find(t => t.id === state.tasselId) || TASSEL_STYLES[0];
+        const bObj = BORDER_STYLES.find(b => b.id === state.borderId) || BORDER_STYLES[0];
+        if (!choiceSummary) choiceSummary = `${tObj.name} · ${bObj.name}`;
+      } else if (stepIdx >= 5) {
+        const title = String(d.title || suggestFanTitle()).slice(0, 18);
+        const to = String(d.to || `致：${coop.userName}`).slice(0, 18);
+        const msg = String(d.msg || '裁作合欢扇，团团似明月。愿携清风长伴君侧。').slice(0, 88);
+        state.card.title = title;
+        state.card.to = to;
+        state.card.msg = msg;
+        document.getElementById('fanTitleInput').value = title;
+        document.getElementById('fanToInput').value = to;
+        document.getElementById('fanMsgInput').value = msg;
+        coop.lastSignatureSvg = d.signatureSvg || '';
+        await paintSignatureToCanvas(charName || getCharName(), coop.lastSignatureSvg);
+        goToStep(5);
+        sfx.playChime();
+        if (!choiceSummary) choiceSummary = `题名：《${title}》`;
+      }
+
+      updateAuraHud();
+      renderDock();
+      scheduleAutoSave();
+      return choiceSummary;
+    }
+
+    function switchPosterTab(tab) {
+      const showNotes = tab === 'notes';
+      if (tabPosterImgEl) tabPosterImgEl.classList.toggle('active', !showNotes);
+      if (tabPosterNotesEl) tabPosterNotesEl.classList.toggle('active', showNotes);
+      posterImgEl.style.display = showNotes ? 'none' : 'block';
+      if (posterNotesPageEl) posterNotesPageEl.classList.toggle('show', showNotes);
+    }
+    if (tabPosterImgEl) tabPosterImgEl.onclick = () => switchPosterTab('img');
+    if (tabPosterNotesEl) tabPosterNotesEl.onclick = () => switchPosterTab('notes');
+
+    function renderPosterNotesView(notes) {
+      const list = Array.isArray(notes) ? notes : coop.makingNotes;
+      if (posterViewTabsEl && posterNotesPageEl) {
+        if (list.length > 0) {
+          posterViewTabsEl.classList.add('show');
+          posterNotesPageEl.innerHTML = list.map(n => `
+            <div class="poster-note-item">
+              <div class="poster-note-head">
+                <span>第${(n.stepIdx || 0) + 1}步 · ${escHtml(n.stepName || '')}</span>
+                <span>${escHtml(n.charName || getCharName())}</span>
+              </div>
+              ${n.choiceText ? `<div class="poster-note-choice">${escHtml(n.choiceText)}</div>` : ''}
+              <div class="poster-note-line">${escHtml(n.line || '')}</div>
+            </div>`).join('');
+        } else {
+          posterViewTabsEl.classList.remove('show');
+          posterNotesPageEl.innerHTML = '';
+        }
+      }
+      switchPosterTab('img');
+    }
+
+    function syncCoopUI() {
+      const m = coop.mode;
+      swapBtnEl.style.display = m === 'relay_coop' ? 'inline-block' : 'none';
+      swapBtnEl.textContent = coop.userFirst ? '我先手' : 'TA先手';
+      const isCharTurn = m === 'relay_coop' && (coop.userFirst ? (state.step % 2 === 1) : (state.step % 2 === 0));
+      actionBtnEl.style.display = (m === 'char_make_user_eat' || isCharTurn) ? 'inline-block' : 'none';
+      actionBtnEl.disabled = coop.busy;
+      if (coop.busy) {
+        actionBtnEl.textContent = '构思中…';
+      } else {
+        actionBtnEl.textContent = m === 'char_make_user_eat' ? '请TA制扇' : `让TA做第${state.step + 1}步`;
+      }
+      askCharTasteBtnEl.textContent = `请「${getCharName()}」品鉴`;
+      feedbackRowEl.classList.toggle('show', m === 'char_make_user_eat' || Boolean(coop.cPlan));
+    }
+
+    async function runModeCStep(idx) {
+      if (!coop.cPlan || idx < 0 || idx > 5) return;
+      const plan = coop.cPlan;
+      const cname = plan.charName || getCharName();
+      const stepDataMap = [
+        { fanTypeId: plan.fanTypeId, sceneIdx: plan.sceneIdx },
+        { ribMaterial: plan.ribMaterial, ribCount: plan.ribCount, contourShape: plan.contourShape },
+        { paletteId: plan.paletteId, surfaceMaterial: plan.surfaceMaterial },
+        { stamps: plan.stamps, inscribedText: plan.inscribedText },
+        { tasselId: plan.tasselId, borderId: plan.borderId },
+        { title: plan.title, to: plan.to, msg: plan.msg, signatureSvg: plan.signatureSvg }
+      ];
+      const choiceText = await applyFanStepToCanvas(idx, stepDataMap[idx], cname);
+      const line = (plan.stepLines && plan.stepLines[idx]) || `已完成「${STEP_NAMES[idx]}」。`;
+      coop.makingNotes.push({
+        stepIdx: idx,
+        stepName: STEP_NAMES[idx],
+        charName: cname,
+        choiceText: choiceText,
+        line: line
+      });
+      coop.cStepIndex = idx + 1;
+      if (coop.cStepIndex < 6) {
+        if (nextStepBtnEl) nextStepBtnEl.textContent = `看下一步 (${coop.cStepIndex + 1}/6)`;
+        showBubble(cname, `${STEP_NAMES[idx]} (${coop.cStepIndex}/6)`, line, true);
+      } else {
+        if (nextStepBtnEl) nextStepBtnEl.textContent = '封匣出卡';
+        showBubble(cname, '六步已成', plan.finalComment || line, true);
+      }
+    }
+
+    if (nextStepBtnEl) {
+      nextStepBtnEl.onclick = async () => {
+        if (coop.busy || !coop.cPlan) return;
+        if (coop.cStepIndex < 6) {
+          await runModeCStep(coop.cStepIndex);
+        } else {
+          if (bubbleActionsEl) bubbleActionsEl.style.display = 'none';
+          setBubbleExpanded(false);
+          await generateAndShowPoster();
+          if (coop.cPlan && coop.cPlan.finalComment) {
+            posterReviewBoxEl.style.display = 'block';
+            posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--blue-primary);margin-bottom:3px;">${escHtml(coop.cPlan.charName || getCharName())} 的赠扇寄语</div><div>${escHtml(coop.cPlan.finalComment)}</div>`;
+          }
+          switchPosterTab('notes');
+        }
+      };
+    }
+
+    if (skipAnimBtnEl) {
+      skipAnimBtnEl.onclick = async () => {
+        if (coop.busy || !coop.cPlan) return;
+        for (let i = coop.cStepIndex; i < 6; i++) {
+          await runModeCStep(i);
+        }
+        if (bubbleActionsEl) bubbleActionsEl.style.display = 'none';
+        setBubbleExpanded(false);
+        await generateAndShowPoster();
+        if (coop.cPlan && coop.cPlan.finalComment) {
+          posterReviewBoxEl.style.display = 'block';
+          posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--blue-primary);margin-bottom:3px;">${escHtml(coop.cPlan.charName || getCharName())} 的赠扇寄语</div><div>${escHtml(coop.cPlan.finalComment)}</div>`;
+        }
+        switchPosterTab('notes');
+      };
+    }
+
+    if (backBtnEl) {
+      backBtnEl.onclick = () => {
+        if (inHost) window.parent.postMessage({ type: 'WORKSHOP_FAN_CLOSE' }, '*');
+      };
+    }
+    charSelectEl.onchange = () => {
+      coop.selectedCharId = charSelectEl.value;
+      forwardCharSelectEl.value = coop.selectedCharId;
+      syncCoopUI();
+    };
+    modeSelectEl.onchange = () => {
+      coop.mode = modeSelectEl.value;
+      coop.cPlan = null;
+      coop.cStepIndex = 0;
+      if (bubbleActionsEl) bubbleActionsEl.style.display = 'none';
+      syncCoopUI();
+    };
+    swapBtnEl.onclick = () => { coop.userFirst = !coop.userFirst; syncCoopUI(); };
+
+    // 真实宿主 AI 6 步制扇调度（模式 B 接力 / 模式 C 手动步进）
+    actionBtnEl.onclick = async () => {
+      if (coop.busy) return;
+      const cname = getCharName();
+      if (!coop.hostConnected) {
+        showBubble(cname, '独立预览', '请从「东汉工坊」主应用内打开，即可接入传讯名士 AI 共创制扇。', false);
+        return;
+      }
+      coop.busy = true;
+      syncCoopUI();
+      try {
+        if (coop.mode === 'char_make_user_eat') {
+          coop.makingNotes = [];
+          coop.cPlan = null;
+          coop.cStepIndex = 0;
+          showBubble(cname, '构思扇谱中', `${cname} 正在为你裁择扇型、骨料与丹青布局…`, false);
+          const plan = await sendHostRpc('WORKSHOP_FAN_FULL_MAKE_REQUEST', 'WORKSHOP_FAN_FULL_MAKE_RESPONSE', {
+            charId: coop.selectedCharId
+          });
+          coop.cPlan = plan;
+          coop.cStepIndex = 0;
+          await runModeCStep(0);
+        } else {
+          const cur = Math.max(0, Math.min(5, state.step));
+          showBubble(cname, STEP_NAMES[cur], `${cname} 正在斟酌「${STEP_NAMES[cur]}」…`, false);
+          const snap = buildFanSummary();
+          const decision = await sendHostRpc('WORKSHOP_FAN_STEP_RELAY_REQUEST', 'WORKSHOP_FAN_STEP_RELAY_RESPONSE', {
+            charId: coop.selectedCharId,
+            relayStep: cur,
+            summaryText: snap.summaryText,
+            relayHistory: coop.relayHistory.slice(-6).join('\n'),
+            imageDataUrl: captureStageThumb()
+          });
+          const choiceText = await applyFanStepToCanvas(cur, decision, cname);
+          const line = (decision && (decision.finalComment || decision.line)) || `已完成「${STEP_NAMES[cur]}」。`;
+          coop.relayHistory.push(`第${cur + 1}步(${cname})：${choiceText || STEP_NAMES[cur]} - ${line}`);
+          coop.makingNotes.push({
+            stepIdx: cur,
+            stepName: STEP_NAMES[cur],
+            charName: cname,
+            choiceText: choiceText,
+            line: line
+          });
+          showBubble(cname, STEP_NAMES[cur], line, false);
+          if (cur < 5) {
+            goToStep(cur + 1);
+          } else {
+            await generateAndShowPoster();
+          }
+        }
+      } catch (err) {
+        showBubble(cname, '提示', `共创暂未能完成：${err && err.message ? err.message : err}`, false);
+      } finally {
+        coop.busy = false;
+        syncCoopUI();
+      }
+    };
+
+    askCharTasteBtnEl.onclick = async () => {
+      if (coop.busy) return;
+      const cname = getCharName();
+      if (!coop.hostConnected) {
+        posterReviewBoxEl.style.display = 'block';
+        posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--blue-primary);margin-bottom:3px;">${escHtml(cname)} 的赏扇回函（独立预览）</div><div>请从「东汉工坊」主应用内打开，即可邀请名士品鉴你的雅扇。</div>`;
+        return;
+      }
+      coop.busy = true;
+      askCharTasteBtnEl.textContent = '品鉴中…';
+      try {
+        const snap = buildFanSummary();
+        const res = await sendHostRpc('WORKSHOP_FAN_TASTE_REQUEST', 'WORKSHOP_FAN_TASTE_RESPONSE', {
+          charId: coop.selectedCharId,
+          mode: coop.mode,
+          summaryText: snap.summaryText,
+          imageDataUrl: posterImgEl.src || captureStageThumb()
+        });
+        coop.lastReview = res;
+        posterReviewBoxEl.style.display = 'block';
+        posterReviewBoxEl.innerHTML =
+          `<div style="font-weight:800;color:var(--blue-primary);margin-bottom:3px;">${escHtml(res.charName || cname)} 的赏扇回函（${escHtml(res.reactionTag || '清风徐来')}）</div>` +
+          `<div>${escHtml(res.comment || '')}</div>` +
+          (res.dialogue ? `<div style="font-weight:700;margin-top:3px;">${escHtml(res.dialogue)}</div>` : '');
+      } catch (err) {
+        showToast(`品鉴失败：${err && err.message ? err.message : err}`);
+      } finally {
+        coop.busy = false;
+        syncCoopUI();
+      }
+    };
+
+    if (sendFeedbackBtnEl && feedbackInputEl) {
+      sendFeedbackBtnEl.onclick = async () => {
+        const txt = feedbackInputEl.value.trim();
+        if (!txt) { showToast('先写一句赏扇感受给 TA 罢'); return; }
+        if (!coop.hostConnected) { showToast('请从东汉工坊打开以与名士互动'); return; }
+        sendFeedbackBtnEl.disabled = true;
+        try {
+          const res = await sendHostRpc('WORKSHOP_FAN_FEEDBACK_REQUEST', 'WORKSHOP_FAN_FEEDBACK_RESPONSE', {
+            charId: coop.selectedCharId,
+            name: state.card.title || suggestFanTitle(),
+            feedback: txt
+          });
+          posterReviewBoxEl.style.display = 'block';
+          posterReviewBoxEl.innerHTML +=
+            `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border-blue);">` +
+            `<div style="font-size:11px;color:var(--ink-muted);">你：${escHtml(txt)}</div>` +
+            `<div style="margin-top:2px;font-weight:700;color:var(--ink-main);">${escHtml((res && res.charName) || getCharName())}：${escHtml((res && res.reply) || '合你心意便好。')}</div>` +
+            `</div>`;
+          feedbackInputEl.value = '';
+        } catch (err) {
+          showToast(`回应失败：${err && err.message ? err.message : err}`);
+        } finally {
+          sendFeedbackBtnEl.disabled = false;
+        }
+      };
+    }
+
+    saveBackpackBtnEl.onclick = async () => {
+      const snap = buildFanSummary();
+      if (!coop.hostConnected) { showToast('已存入本地扇谱'); return; }
+      saveBackpackBtnEl.disabled = true;
+      try {
+        const res = await sendHostRpc('WORKSHOP_FAN_SAVE_BACKPACK', 'WORKSHOP_FAN_ACTION_RESULT', {
+          name: snap.title,
+          desc: snap.desc,
+          posterDataUrl: posterImgEl.src
+        }, 15000);
+        showToast((res && res.message) || '已收入随身行囊');
+      } catch (err) {
+        showToast(`收入失败：${err && err.message ? err.message : err}`);
+      } finally {
+        saveBackpackBtnEl.disabled = false;
+      }
+    };
+
+    openForwardModalBtnEl.onclick = () => forwardModalEl.classList.add('show');
+    document.getElementById('closeForwardModalBtn').onclick = () => forwardModalEl.classList.remove('show');
+    confirmForwardBtnEl.onclick = async () => {
+      if (!coop.hostConnected) { forwardModalEl.classList.remove('show'); showToast('已生成赠扇礼笺'); return; }
+      const targetId = forwardCharSelectEl.value;
+      const targetObj = coop.characters.find(c => String(c.id) === String(targetId));
+      const snap = buildFanSummary();
+      confirmForwardBtnEl.disabled = true;
+      try {
+        const res = await sendHostRpc('WORKSHOP_FAN_SEND_CHAT', 'WORKSHOP_FAN_ACTION_RESULT', {
+          charId: targetId,
+          charName: targetObj ? targetObj.name : '',
+          name: snap.title,
+          desc: snap.desc,
+          note: forwardNoteInputEl.value.trim(),
+          posterDataUrl: posterImgEl.src
+        }, 15000);
+        forwardModalEl.classList.remove('show');
+        showToast((res && res.message) || '已将雅扇纪念图送出');
+      } catch (err) {
+        showToast(`送出失败：${err && err.message ? err.message : err}`);
+      } finally {
+        confirmForwardBtnEl.disabled = false;
+      }
+    };
+
+    window.__fanOnPosterReady = async (dataUrl) => {
+      renderPosterNotesView(coop.makingNotes);
+      const snap = buildFanSummary();
+      const rec = {
+        id: `fan_${Date.now()}`,
+        title: snap.title,
+        desc: snap.desc,
+        plaqueText: snap.plaqueText,
+        mode: coop.mode,
+        charId: coop.selectedCharId,
+        charName: getCharName(),
+        posterDataUrl: dataUrl,
+        dataUrl: dataUrl,
+        signatureSvg: coop.lastSignatureSvg || '',
+        snapshot: serializeFanProject(),
+        makingNotes: coop.makingNotes.slice(0, 8),
+        review: coop.lastReview,
+        createdAt: Date.now()
+      };
+      await saveFanProjectToDB(rec);
+      if (coop.hostConnected) {
+        try { await sendHostRpc('WORKSHOP_FAN_SAVE_HISTORY', 'WORKSHOP_FAN_ACTION_RESULT', rec, 15000); } catch (_) {}
+      }
+    };
+
+    window.__fanLoadHostHistory = async () => {
+      if (!coop.hostConnected) return [];
+      try {
+        const res = await sendHostRpc('WORKSHOP_FAN_LIST_HISTORY', 'WORKSHOP_FAN_ACTION_RESULT', {}, 15000);
+        return (res && Array.isArray(res.records)) ? res.records : [];
+      } catch (_) {
+        return [];
+      }
+    };
+
+    window.__fanDeleteHostHistory = async (id) => {
+      if (!coop.hostConnected || !id) return;
+      try { await sendHostRpc('WORKSHOP_FAN_DELETE_HISTORY', 'WORKSHOP_FAN_ACTION_RESULT', { id }, 15000); } catch (_) {}
+    };
+
+    window.__fanOpenHistoryItem = (item) => {
+      if (!item) return;
+      renderPosterNotesView(Array.isArray(item.makingNotes) ? item.makingNotes : []);
+      if (item.review && (item.review.comment || item.review.dialogue)) {
+        posterReviewBoxEl.style.display = 'block';
+        posterReviewBoxEl.innerHTML =
+          `<div style="font-weight:800;color:var(--blue-primary);margin-bottom:3px;">${escHtml(item.review.charName || item.charName || '名士')} 的赏扇回函（${escHtml(item.review.reactionTag || '典藏')}）</div>` +
+          `<div>${escHtml(item.review.comment || '')}</div>` +
+          (item.review.dialogue ? `<div style="font-weight:700;margin-top:3px;">${escHtml(item.review.dialogue)}</div>` : '');
+      } else {
+        posterReviewBoxEl.style.display = 'none';
+      }
+    };
+
+    window.__fanOnStepChanged = () => syncCoopUI();
+    if (inHost) {
+      window.parent.postMessage({ type: 'WORKSHOP_FAN_REQUEST_SYNC', payload: { edition: EDITION } }, '*');
+    }
+  }
+
+  /* ============================================================================
+   * 11. 启动中国传统扇艺工坊
+   * ============================================================================ */
+  seedDefaultFanArt();
+  renderPaletteInspector();
+  renderSideLibrary();
+  bindGlobalEvents();
+  initFanCoCreationBridge();
+  syncInspectorUI();
+  renderDock();
+  tryRestoreAutoSave();
+  requestAnimationFrame(renderLoop);
+})();
+</script>
+</body>
+</html>

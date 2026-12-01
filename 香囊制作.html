@@ -132,6 +132,25 @@
     .option-thumb { width: 30px; height: 30px; }
     .btn-primary, .btn-secondary { padding: 8px 12px; font-size: 12.5px; }
   }
+  button, select, .option-card, .sub-tab, .float-pill, .btn-primary, .btn-secondary {
+    touch-action: manipulation;
+  }
+  .custom-color-card { position: relative; }
+  .custom-color-swatch {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #c88b53;
+  }
+  .custom-color-swatch input[type="color"] {
+    position: absolute;
+    inset: -6px;
+    width: calc(100% + 12px);
+    height: calc(100% + 12px);
+    opacity: 0;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+  }
 </style>
 </head>
 <body>
@@ -400,6 +419,24 @@
     { id: 'turquoise', name: '松石绿', hex: '#689E82', dark: '#396950', light: '#A8D4BD' },
     { id: 'lotus',     name: '藕荷紫', hex: '#B596B8', dark: '#735375', light: '#E3CEE6' }
   ];
+
+  function resolveFabricColorObj(hex) {
+    const norm = String(hex || '').trim().toLowerCase();
+    const hit = FABRIC_COLORS.find(c => c.hex.toLowerCase() === norm);
+    if (hit) return hit;
+    const m = /^#([0-9a-f]{6})$/i.exec(norm);
+    if (!m) return FABRIC_COLORS[0];
+    const num = parseInt(m[1], 16);
+    const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+    const toHex = (rr, gg, bb) => '#' + [rr, gg, bb].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    return {
+      id: 'custom',
+      name: `自选帛色(${norm.toUpperCase()})`,
+      hex: norm,
+      dark: toHex(r * 0.68, g * 0.68, b * 0.68),
+      light: toHex(r + (255 - r) * 0.38, g + (255 - g) * 0.38, b + (255 - b) * 0.38)
+    };
+  }
 
   const FABRIC_PATTERNS = [
     { id: 'plain',  name: '素面', swatch: '#E8DFD5' },
@@ -1131,7 +1168,7 @@
   // Layer 01: 布料主体、未裁匹料与立体囊体层
   function renderLayer01_Fabric(ctx) {
     ctx.clearRect(0, 0, CW, CH);
-    const colObj = FABRIC_COLORS.find(c => c.hex === state.fabric.color) || FABRIC_COLORS[0];
+    const colObj = resolveFabricColorObj(state.fabric.color);
     const matObj = FABRIC_MATERIALS.find(m => m.id === state.fabric.material) || FABRIC_MATERIALS[0];
     const isFlatCloth = (state.step === 0) || (state.step === 1 && !state.cutting.completed);
 
@@ -1207,7 +1244,7 @@
     const isFlatCloth = (state.step === 0) || (state.step === 1 && !state.cutting.completed);
     if (isFlatCloth) return;
 
-    const colObj = FABRIC_COLORS.find(c => c.hex === state.fabric.color) || FABRIC_COLORS[0];
+    const colObj = resolveFabricColorObj(state.fabric.color);
     const matObj = FABRIC_MATERIALS.find(m => m.id === state.fabric.material) || FABRIC_MATERIALS[0];
     const dim = getShapeDimensions(state.fabric.shape);
     const plumpFactor = 0.20 + (state.filling.totalAmount / 100) * 0.24;
@@ -2971,6 +3008,39 @@
       optionsScrollEl.appendChild(card);
     };
 
+    const addCustomColorCard = (labelText, currentHex, isActive, onPickHex) => {
+      const safeHex = /^#[0-9a-f]{6}$/i.test(String(currentHex || '')) ? currentHex : '#B83B32';
+      const card = document.createElement('label');
+      card.className = `option-card custom-color-card ${isActive ? 'active' : ''}`;
+      const swatch = document.createElement('div');
+      swatch.className = 'swatch-circle custom-color-swatch';
+      swatch.style.background = isActive
+        ? safeHex
+        : 'conic-gradient(#ff6b6b, #feca57, #1dd1a1, #54a0ff, #5f27cd, #ff6b6b)';
+      const input = document.createElement('input');
+      input.type = 'color';
+      input.value = safeHex;
+      input.setAttribute('aria-label', labelText);
+      const apply = (hex, finalize) => {
+        swatch.style.background = hex;
+        if (card.parentElement) {
+          card.parentElement.querySelectorAll('.option-card.active').forEach(el => {
+            if (el !== card) el.classList.remove('active');
+          });
+        }
+        card.classList.add('active');
+        onPickHex(hex, finalize);
+      };
+      input.addEventListener('input', () => apply(input.value, false));
+      input.addEventListener('change', () => apply(input.value, true));
+      swatch.appendChild(input);
+      const label = document.createElement('span');
+      label.className = 'option-name';
+      label.textContent = labelText;
+      card.append(swatch, label);
+      optionsScrollEl.appendChild(card);
+    };
+
     if (st === 'shape' || st === 'outline') {
       SACHET_SHAPES.forEach(sh => addCard(sh.name, state.fabric.color, state.fabric.shape === sh.id, () => {
         pushHistory(); state.fabric.shape = sh.id; markDirty('fabric', 'filling', 'sewing', 'embroidery', 'accessories'); sfx.playPop(520); updateUI();
@@ -2980,6 +3050,13 @@
         pushHistory(); state.fabric.material = m.id; markDirty('fabric'); sfx.playPop(520); updateUI();
       }));
     } else if (st === 'color') {
+      const isCustomFabric = !FABRIC_COLORS.some(c => c.hex.toLowerCase() === String(state.fabric.color || '').toLowerCase());
+      addCustomColorCard('自选帛色', state.fabric.color, isCustomFabric, (hex, done) => {
+        if (done) pushHistory();
+        state.fabric.color = hex;
+        markDirty('fabric');
+        if (done) { sfx.playPop(540); updateUI(); }
+      });
       FABRIC_COLORS.forEach(c => addCard(c.name, c.hex, state.fabric.color === c.hex, () => {
         pushHistory(); state.fabric.color = c.hex; markDirty('fabric'); sfx.playPop(540); updateUI();
       }));
@@ -3005,6 +3082,13 @@
         state.sewing.needle = nd.id; markDirty('sewing'); sfx.playPop(500); renderBottomDock();
       }));
     } else if (st === 'thread') {
+      const isCustomThread = !THREAD_COLORS.some(tc => tc.hex.toLowerCase() === String(state.sewing.threadColor || '').toLowerCase());
+      addCustomColorCard('自选缝线', state.sewing.threadColor, isCustomThread, (hex, done) => {
+        if (done) pushHistory();
+        state.sewing.threadColor = hex;
+        markDirty('sewing');
+        if (done) { sfx.playPop(520); renderBottomDock(); }
+      });
       THREAD_COLORS.forEach(tc => addCard(tc.name, tc.hex, state.sewing.threadColor === tc.hex, () => {
         pushHistory(); state.sewing.threadColor = tc.hex; markDirty('sewing'); sfx.playPop(520); renderBottomDock();
       }));
@@ -3020,6 +3104,19 @@
         updateUI();
       }, createMotifThumb(m.id)));
     } else if (st === 'e_thread') {
+      const isCustomEmb = !THREAD_COLORS.some(tc => tc.hex.toLowerCase() === String(state.embroidery.threadColor || '').toLowerCase());
+      addCustomColorCard('自选绣线', state.embroidery.threadColor, isCustomEmb, (hex, done) => {
+        state.embroidery.threadColor = hex;
+        if (state.embroidery.selectedUid) {
+          const sel = state.embroidery.motifs.find(m => m.uid === state.embroidery.selectedUid);
+          if (sel && !sel.locked) {
+            if (done) pushHistory();
+            sel.color = hex;
+            markDirty('embroidery');
+          }
+        }
+        if (done) { sfx.playPop(520); updateUI(); }
+      });
       THREAD_COLORS.forEach(tc => addCard(tc.name, tc.hex, state.embroidery.threadColor === tc.hex, () => {
         state.embroidery.threadColor = tc.hex;
         if (state.embroidery.selectedUid) {
@@ -3641,7 +3738,7 @@
     function buildSachetSummary() {
       const shName = getShapeDimensions(state.fabric.shape).name;
       const matName = (FABRIC_MATERIALS.find(m => m.id === state.fabric.material) || {}).name || '绫罗';
-      const colName = (FABRIC_COLORS.find(c => c.hex === state.fabric.color) || {}).name || '胭脂色';
+      const colName = resolveFabricColorObj(state.fabric.color).name;
       const patName = (FABRIC_PATTERNS.find(p => p.id === state.fabric.pattern) || {}).name || '云纹';
       const herbStr = state.filling.ingredients.map(i => `${i.name}${i.amount}份`).join('、') || '桂花、兰草、白芷';
       const motifStr = state.embroidery.motifs.map(m => (EMBROIDERY_MOTIFS.find(x => x.id === m.type) || {}).name).filter(Boolean).join('、') || '素面暗纹';
@@ -3804,8 +3901,9 @@
         coop.relayHistory.push(`第${stepIdx + 1}步(${res.charName})：${res.spokenLine}`);
         recordMakingNote(stepIdx, res.charName, res.stepAction, res.spokenLine);
         showBubble(res.charName, res.moodTag || '接力完成', res.spokenLine, false);
-      } catch (err) { showBubble(getCharName(), '网络波动', `接力失败：${err.message || err}`, false); }
-      coop.busy = false; syncCoopUI();
+      } catch (err) { showBubble(getCharName(), '网络波动', `接力失败：${err.message || err}`, false); } finally {
+        coop.busy = false; syncCoopUI();
+      }
     }
 
     async function runCharacterFullMake() {
@@ -3838,8 +3936,9 @@
         applyCharStep(0, stepActions[0]);
         recordMakingNote(0, res.charName, stepActions[0], stepLines[0] || '先挑合心意的囊形与丝帛。');
         showBubble(res.charName, '第 1/7 步', stepLines[0] || '先挑合心意的囊形与丝帛。', true, '看下一步 (2/7)');
-      } catch (err) { showBubble(getCharName(), '制香中断', `生成失败：${err.message || err}`, false); }
-      coop.busy = false; syncCoopUI();
+      } catch (err) { showBubble(getCharName(), '制香中断', `生成失败：${err.message || err}`, false); } finally {
+        coop.busy = false; syncCoopUI();
+      }
     }
 
     nextStepBtnEl.onclick = () => {
@@ -3907,9 +4006,10 @@
     };
 
     document.getElementById('backToWorkshopBtn').onclick = () => window.parent.postMessage({ type: 'WORKSHOP_CAKE_CLOSE' }, '*');
-    charSelectEl.onchange = () => { coop.selectedCharId = charSelectEl.value; forwardCharSelectEl.value = coop.selectedCharId; syncCoopUI(); };
+    charSelectEl.onchange = () => { coop.selectedCharId = charSelectEl.value; coop.busy = false; forwardCharSelectEl.value = coop.selectedCharId; syncCoopUI(); };
     modeSelectEl.onchange = () => {
       coop.mode = modeSelectEl.value;
+      coop.busy = false;
       coop.relayHistory = [];
       hideBubble();
       syncCoopUI();
@@ -3941,8 +4041,9 @@
         posterReviewBoxEl.style.display = 'block';
         posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:#C83E2B;margin-bottom:4px;">${res.charName} 的佩香回函（${res.reactionTag}）</div><div>${res.comment}</div><div style="font-weight:700;margin-top:4px;">${res.dialogue}</div>`;
         saveCurrentToHistory(posterImgEl.src);
-      } catch (err) { showToast(`品评失败：${err.message || err}`); }
-      coop.busy = false; syncCoopUI();
+      } catch (err) { showToast(`品评失败：${err.message || err}`); } finally {
+        coop.busy = false; syncCoopUI();
+      }
     };
 
     sendUserFeedbackBtnEl.onclick = async () => {
@@ -3963,9 +4064,11 @@
         posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:#C83E2B;margin-bottom:4px;">${res.charName} 的回响（${res.reactionTag}）</div><div>${res.comment}</div><div style="font-weight:700;margin-top:4px;">${res.dialogue}</div>`;
         userFeedbackInputEl.value = '';
         saveCurrentToHistory(posterImgEl.src);
-      } catch (err) { showToast(`回应失败：${err.message || err}`); }
-      coop.busy = false;
-      sendUserFeedbackBtnEl.textContent = '发给TA';
+      } catch (err) { showToast(`回应失败：${err.message || err}`); } finally {
+        coop.busy = false;
+        sendUserFeedbackBtnEl.textContent = '发给TA';
+        syncCoopUI();
+      }
     };
 
     saveBackpackBtnEl.onclick = async () => {

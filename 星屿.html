@@ -3170,6 +3170,271 @@
     border-color: rgba(140, 45, 45, 0.7);
     background: rgba(140, 45, 45, 0.06);
   }
+
+  /* ==================== 梦树 v2 · 织梦工坊与无上限多幕剧场样式 ==================== */
+  .weave-modal-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 960;
+    background: rgba(5, 8, 22, 0.78);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px 10px 0;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .weave-modal-mask.active { opacity: 1; }
+  .weave-modal-card {
+    width: 100%;
+    max-width: 460px;
+    max-height: 88dvh;
+    background: linear-gradient(180deg, #161d3a 0%, #0d1228 100%);
+    border: 1px solid rgba(167, 139, 250, 0.34);
+    border-radius: 20px 20px 0 0;
+    color: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -10px 38px rgba(0, 0, 0, 0.55);
+  }
+  .weave-head {
+    flex-shrink: 0;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .weave-body {
+    flex: 1 1 auto;
+    min-height: 180px;
+    overflow-y: auto;
+    padding: 12px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .weave-foot {
+    flex-shrink: 0;
+    padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(11, 16, 36, 0.94);
+    display: flex;
+    gap: 8px;
+  }
+  .weave-sec-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #c4b5fd;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .weave-char-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .weave-char-chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px 5px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    font-size: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .weave-char-chip.active {
+    border-color: #a78bfa;
+    background: rgba(139, 92, 246, 0.26);
+    color: #ffffff;
+  }
+  .weave-char-av {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #6366f1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .weave-char-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .weave-tone-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .weave-tone-btn {
+    padding: 7px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .weave-tone-btn.active {
+    border-color: #fde68a;
+    background: rgba(253, 230, 138, 0.14);
+    color: #fef3c7;
+    font-weight: 600;
+  }
+  .weave-input, .weave-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #f8fafc;
+    font-size: 12.5px;
+    padding: 8px 10px;
+    outline: none;
+    font-family: inherit;
+  }
+  .weave-textarea { min-height: 66px; resize: vertical; line-height: 1.55; }
+  .weave-input:focus, .weave-textarea:focus { border-color: rgba(167, 139, 250, 0.65); }
+  .weave-idea-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .weave-idea-chip {
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(167, 139, 250, 0.28);
+    background: rgba(139, 92, 246, 0.1);
+    color: #ddd6fe;
+    font-size: 10.5px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .weave-role-row { display: flex; gap: 6px; }
+  .weave-role-btn {
+    flex: 1;
+    padding: 6px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .weave-role-btn.active {
+    border-color: #93c5fd;
+    background: rgba(59, 130, 246, 0.22);
+    color: #eff6ff;
+    font-weight: 600;
+  }
+
+  /* 剧场 v2 移动端防截断与新状态卡片 */
+  .dream-dive-stage {
+    width: 100% !important;
+    max-width: 520px !important;
+    height: 90dvh !important;
+    max-height: 94dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .dive-top-hud { flex-shrink: 0; }
+  .dive-body-scroll {
+    flex: 1 1 auto !important;
+    min-height: 220px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dive-body-scroll > * { flex-shrink: 0; }
+  .dive-pocket-bar, .dive-composer, .dive-tool-inline-box { flex-shrink: 0; }
+  .dive-composer { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+  .dive-kick-btn {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.36));
+    border: 1px solid rgba(253, 230, 138, 0.55);
+    color: #fef3c7;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .dive-os-card {
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px dashed rgba(147, 197, 253, 0.55);
+    background: rgba(30, 58, 138, 0.28);
+    color: #dbeafe;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .dive-rewound-card {
+    font-size: 11px;
+    color: rgba(148, 163, 184, 0.62);
+    padding: 5px 9px;
+    border-left: 2px dashed rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.35);
+    border-radius: 0 8px 8px 0;
+    text-decoration: line-through;
+  }
+  .dive-effect-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 5px;
+  }
+  .dive-effect-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.24);
+    border: 1px solid rgba(196, 181, 253, 0.38);
+    color: #ede9fe;
+  }
+  .dive-inception-row {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: #c4b5fd;
+  }
+  .dive-inception-track {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .dive-inception-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #818cf8, #f472b6);
+    transition: width 0.3s ease;
+  }
+  .dive-tool-inline-box {
+    padding: 8px 12px 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(15, 23, 42, 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
 </style>
 </head>
 <body>
@@ -3504,6 +3769,15 @@
                 <path d="M11.5 3a8.5 8.5 0 0 0 0 17c1.2 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1.1.9-2 2-2h1.8a4.2 4.2 0 0 0 4.2-4.2C20.5 5.8 16.5 3 11.5 3zm-4 6.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm3-2.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4 1.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm-7.5 4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm14.3-6.2-3.6 8.2-1.8-.8 3.6-8.2a1 1 0 0 1 1.8.8zm-5.9 9.1 1.6.7c-.4 1-.9 1.7-2.2 1.9.1-.9.2-1.7.6-2.6z"/>
               </svg>
               <span class="pill-lbl">种梦</span>
+              <span class="pill-dot"></span>
+            </button>
+
+            <!-- 图标5：星梭织梦 (为指定名士编造并植入定制梦境) -->
+            <button class="dream-pill-btn" id="btn-weave-dream" title="自由织梦并植入指定名士梦境">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2.5 14.3 9.2 21 11.5 14.3 13.8 12 20.5 9.7 13.8 3 11.5 9.7 9.2 12 2.5zm6.5 13.5 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1 1-2.5z"/>
+              </svg>
+              <span class="pill-lbl">织梦</span>
               <span class="pill-dot"></span>
             </button>
           </div>
@@ -6083,12 +6357,25 @@ const App = {
     orb.style.setProperty('--start-y', `${startY}px`);
     mask.appendChild(orb);
 
+    const isCharPov = Boolean(curPersona && (curPersona.isHostChar || String(curPersona.id || '').startsWith('char_')));
+    const charSelfIv = (Array.isArray(c.interventions) ? c.interventions : []).slice().reverse().find(x => x && x.isCharSelfAction) || null;
+    const posterRelSuffix = (c.posterRelation && c.posterRelation !== '本人') ? `（${c.posterRelation}）` : '';
+
     const sharedStripHtml = [
+      (c.dreamType === 'circle_dream' || c.dreamType === 'char_self_dream')
+        ? `<div class="dream-shared-strip" style="background:rgba(79,70,229,0.08);border-left-color:#6366f1;color:#312e81;"><strong>${c.dreamType === 'circle_dream' ? '周围人的梦 · 发梦人：' : '名士本人私密梦 · '}</strong>${this.escape(c.posterName || c.author || '')}${this.escape(posterRelSuffix)} · <span style="font-weight:700;color:${c.didIntervene ? '#9f1239' : '#475569'}">${c.didIntervene ? '已亲自干预' : (c.dreamType === 'circle_dream' ? '旁观未干预' : '自我梦境')}</span></div>`
+        : '',
       (c.dreamType === 'shared_dream' && c.sharedUserFragment)
         ? `<div class="dream-shared-strip"><strong>${c.linkedFromUserSeed ? '跨视角传染源：' : '你的撞梦残片：'}</strong>${this.escape(c.sharedUserFragment)}</div>`
         : '',
       c.selfNote
         ? `<div class="dream-shared-strip" style="background:rgba(127,29,29,0.08);border-left-color:#9f1239;color:#7f1d1d;"><strong>醒后自注（${this.escape(c.selfAttitude || '留存')}）：</strong>${this.escape(c.selfNote)}</div>`
+        : '',
+      (!c.didIntervene && c.observerNote)
+        ? `<div class="dream-shared-strip" style="background:rgba(51,65,85,0.08);border-left-color:#475569;color:#334155;"><strong>${this.escape(c.treeOwnerName || curPersona.name)} 旁观独白（未干预）：</strong>「${this.escape(c.observerNote)}」</div>`
+        : '',
+      charSelfIv
+        ? `<div class="dream-shared-strip" style="background:rgba(159,18,57,0.09);border-left-color:#9f1239;color:#7f1d1d;"><strong>${this.escape(charSelfIv.actorName || c.treeOwnerName || curPersona.name)} 已出手干预：</strong>${charSelfIv.charReply ? `<div>${this.escape(charSelfIv.charReply)}</div>` : ''}${charSelfIv.dreamTwist ? `<div style="margin-top:3px;opacity:0.88;">${this.escape(charSelfIv.dreamTwist)}</div>` : ''}</div>`
         : '',
       isNewCompose
         ? `<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:5px;" id="seed-mood-picker">
@@ -6211,34 +6498,34 @@ const App = {
 
                   <div class="dream-motif-grid">${motifsHtml}</div>
 
-                  <!-- Phase 2 主入口：DC-Mini 脑波三幕入梦剧场 -->
+                  <!-- 主入口：无上限多幕入梦剧场 -->
                   <div class="dive-entry-bar">
                     <div style="font-size:10px;font-weight:700;color:#4c0519;display:flex;align-items:center;justify-content:space-between;">
-                      <span style="display:inline-flex;align-items:center;gap:4px;">${StarIcons.svg('ticket', 12)}<span>DC-Mini 脑波入梦 · 导演滤镜</span></span>
-                      <span style="font-size:9px;opacity:0.75">3 幕交互</span>
+                      <span style="display:inline-flex;align-items:center;gap:4px;">${StarIcons.svg('ticket', 12)}<span>自由多幕入梦 · 真实梦境基调</span></span>
+                      <span style="font-size:9px;opacity:0.75">无上限续幕</span>
                     </div>
                     <div class="dive-style-pills" id="dive-style-pills">
-                      <button type="button" class="dive-style-chip active" data-style="lynch">红帷幕·林奇</button>
-                      <button type="button" class="dive-style-chip" data-style="kurosawa">太阳雨·黑泽明</button>
-                      <button type="button" class="dive-style-chip" data-style="paprika">百鬼游行·红辣椒</button>
-                      <button type="button" class="dive-style-chip" data-style="inception">纸醉迷宫·盗梦</button>
+                      <button type="button" class="dive-style-chip active" data-style="vivid_daily">烟火微错位</button>
+                      <button type="button" class="dive-style-chip" data-style="memory_replay">旧忆重演</button>
+                      <button type="button" class="dive-style-chip" data-style="absurd_comedy">离谱轻喜剧</button>
+                      <button type="button" class="dive-style-chip" data-style="heart_probe">心防松动</button>
                     </div>
                     <button type="button" class="dive-launch-btn" id="btn-launch-dream-dive">
                       ${StarIcons.svg('dream_dive', 13)}
-                      <span>${(c.diveSession && c.diveSession.status === 'active') ? `继续潜入（第 ${c.diveSession.act || 1}/3 幕断点）` : '潜入脑波 · 开启三幕入梦'}</span>
+                      <span>${(c.diveSession && c.diveSession.status === 'active') ? `继续潜入（第 ${c.diveSession.act || 1} 幕断点）` : '潜入梦境 · 开启自由多幕入梦'}</span>
                     </button>
                   </div>
 
                   <div class="dream-intervene-box">
                     <div style="font-size:10.5px;font-weight:700;color:#7f1d1d;display:flex;align-items:center;gap:4px;">
-                      ${StarIcons.svg('sparkle', 12)}<span>或快速轻干预：往梦里递入一物</span>
+                      ${StarIcons.svg('sparkle', 12)}<span>${isCharPov ? `以「${this.escape(curPersona.name)}」的口吻干预此梦` : '或快速轻干预：往梦里递入一物'}</span>
                     </div>
                     <div class="dream-gift-row" id="dream-gift-row">
                       ${giftTags.map(g => `<button type="button" class="dream-gift-chip" data-gift="${g}">${g}</button>`).join('')}
                     </div>
-                    <input class="dream-intervene-inp" id="dream-intervene-inp" placeholder="如：把你手里的算盘换成一碟热桂花糕...">
+                    <input class="dream-intervene-inp" id="dream-intervene-inp" placeholder="${isCharPov ? `留空则由${this.escape(curPersona.name)}按自己脾气自由插手，或输入引导...` : '如：把你手里的算盘换成一碟热桂花糕...'}">
                     <button type="button" class="dream-intervene-btn" id="btn-run-lucid-intervene">
-                      ${StarIcons.svg('sparkle', 13)}<span>沉入梦境 · 演算醒后余韵</span>
+                      ${StarIcons.svg('sparkle', 13)}<span>${isCharPov ? `以 ${this.escape(curPersona.name)} 的说话风格干预` : '沉入梦境 · 演算醒后余韵'}</span>
                     </button>
                   </div>
 
@@ -6266,7 +6553,7 @@ const App = {
               <span>解梦</span>
             </button>
             <div class="glass-dock-divider"></div>
-            <button class="glass-seg-option" id="btn-dream-enter" title="潜入对方脑波，开启三幕互动入梦剧场（可自由打字或甩道具引导梦境）">
+            <button class="glass-seg-option" id="btn-dream-enter" title="潜入对方梦境，开启无上限自由多幕入梦剧场（可自由打字或使用规则道具）">
               <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
               <span>入梦</span>
             </button>
@@ -6374,26 +6661,34 @@ const App = {
       };
     });
 
-    // 背面「沉入梦境 · 演算醒后余韵」清醒梦轻干预
+    // 背面干预按钮：角色视角走 STAR_ISLE_DREAM_CHAR_INTERVENE（名士本人说话风格），本尊视角走 STAR_ISLE_DREAM_INTERVENE
     const ivBtn = wrap.querySelector('#btn-run-lucid-intervene');
     if (ivBtn) {
       ivBtn.onclick = async () => {
         const ok = await syncCardEditToDB();
         if (!ok) return this.toast('请先在信笺正面写下梦境内容');
         const txt = (wrap.querySelector('#dream-intervene-inp')?.value || '').trim();
-        if (!txt && !selectedGift) {
+        if (!isCharPov && !txt && !selectedGift) {
           return this.toast('请先点选一个信物或输入干预念头');
         }
         ivBtn.disabled = true;
-        ivBtn.innerHTML = `${StarIcons.svg('sparkle', 13)}<span>潜意识回路演算中...</span>`;
+        ivBtn.innerHTML = `${StarIcons.svg('sparkle', 13)}<span>${isCharPov ? `${this.escape(curPersona.name)} 正在出手干预...` : '潜意识回路演算中...'}</span>`;
         try {
-          const ivRes = await this.callHostRpc('STAR_ISLE_DREAM_INTERVENE', {
-            dream: c,
-            interventionText: txt,
-            giftTag: selectedGift
-          }, 45000);
+          const ivRes = isCharPov
+            ? await this.callHostRpc('STAR_ISLE_DREAM_CHAR_INTERVENE', {
+                charId: curPersona.charIdStr || curPersona.charId || curPersona.id,
+                dream: c,
+                interventionText: txt,
+                giftTag: selectedGift
+              }, 120000)
+            : await this.callHostRpc('STAR_ISLE_DREAM_INTERVENE', {
+                dream: c,
+                interventionText: txt,
+                giftTag: selectedGift
+              }, 120000);
           c.interventions = Array.isArray(c.interventions) ? c.interventions : [];
           c.interventions.push(ivRes);
+          if (isCharPov) c.didIntervene = true;
           await db.put('charms', c);
           this.state.treeExp = (this.state.treeExp || 0) + 2;
           await this.saveState();
@@ -6401,12 +6696,15 @@ const App = {
           wrap.classList.add('blur-sink-out');
           setTimeout(() => {
             mask.remove();
-            this.openJournalDreamStage(c, ivRes);
+            const stageIv = ivRes && ivRes.charReply
+              ? Object.assign({}, ivRes, { dreamTwist: `「${ivRes.charReply}」\n\n${ivRes.dreamTwist || ''}`.trim() })
+              : ivRes;
+            this.openJournalDreamStage(c, stageIv);
           }, 480);
         } catch (err) {
-          this.toast((err && err.message) || '清醒梦演算失败，请检查模型配置');
+          this.toast((err && err.message) || '梦境干预失败，请检查模型配置');
           ivBtn.disabled = false;
-          ivBtn.innerHTML = `${StarIcons.svg('sparkle', 13)}<span>沉入梦境 · 演算醒后余韵</span>`;
+          ivBtn.innerHTML = `${StarIcons.svg('sparkle', 13)}<span>${isCharPov ? `以 ${this.escape(curPersona.name)} 的说话风格干预` : '沉入梦境 · 演算醒后余韵'}</span>`;
         }
       };
     }
@@ -6943,44 +7241,253 @@ const App = {
   /* =====================================================================
      Phase 2: DC-Mini 脑波三幕入梦剧场（盗梦空间 × 红辣椒 × 林奇/黑泽明）
      ===================================================================== */
-  openDreamDiveTheater(charmObj, chosenStyle = 'lynch') {
+  /* =====================================================================
+     梦树 v2 · 自由织梦植入工坊弹窗（选名士 / 6大真实基调 / 编剧本 / 埋潜意识念头）
+     ===================================================================== */
+  openDreamWeaverModal() {
+    const oldM = document.getElementById('dream-weaver-mask');
+    if (oldM) oldM.remove();
+
+    const chars = (this.personas || []).filter(p => p && (p.isHostChar || String(p.id || '').startsWith('char_')));
+    const tones = [
+      { id: 'vivid_daily', name: '烟火微错位' },
+      { id: 'memory_replay', name: '旧忆重演' },
+      { id: 'absurd_comedy', name: '离谱轻喜剧' },
+      { id: 'heart_probe', name: '心防松动' },
+      { id: 'mystery_thrill', name: '暗流悬疑' },
+      { id: 'custom_au', name: '自由脑洞' }
+    ];
+    const ideas = [
+      '暴雨夜两人被困账房，发现账本平白少了一文钱',
+      '现代深夜便利店偶遇，一起蹭了一碗热关东煮',
+      '回到初见那日，重新说出当年没来得及说的话',
+      '全楼人突然一本正经地配合荒唐规矩，只剩他竭力圆场'
+    ];
+    const roles = [
+      { id: 'self', label: '本尊现身' },
+      { id: 'disguise', label: '换身伪装' },
+      { id: 'voice', label: '画外之声' }
+    ];
+
+    let selectedCharId = chars.length > 0 ? String(chars[0].charIdStr || chars[0].charId || chars[0].id) : '';
+    let selectedCharName = chars.length > 0 ? chars[0].name : '';
+    let selectedTone = 'vivid_daily';
+    let selectedRole = 'self';
+    let isWeaving = false;
+
+    const mask = document.createElement('div');
+    mask.id = 'dream-weaver-mask';
+    mask.className = 'weave-modal-mask';
+    document.body.appendChild(mask);
+    requestAnimationFrame(() => mask.classList.add('active'));
+
+    const closeModal = () => {
+      mask.classList.remove('active');
+      setTimeout(() => mask.remove(), 220);
+    };
+
+    const renderForm = () => {
+      const charHtml = chars.length > 0
+        ? chars.map(c => {
+            const cid = String(c.charIdStr || c.charId || c.id);
+            const isAct = cid === selectedCharId;
+            const av = c.avatar
+              ? `<span class="weave-char-av"><img src="${c.avatar}" alt=""></span>`
+              : `<span class="weave-char-av">${this.escape((c.name || '?').slice(0, 1))}</span>`;
+            return `<button type="button" class="weave-char-chip ${isAct ? 'active' : ''}" data-cid="${this.escape(cid)}" data-cname="${this.escape(c.name)}">${av}<span>${this.escape(c.name)}</span></button>`;
+          }).join('')
+        : `<input id="weave-custom-char" class="weave-input" placeholder="输入目标角色名字（如：傅融、刘辩）" value="${this.escape(selectedCharName)}" />`;
+
+      const prevPremise = (mask.querySelector('#weave-premise') && mask.querySelector('#weave-premise').value) || '';
+      const prevDisguise = (mask.querySelector('#weave-disguise') && mask.querySelector('#weave-disguise').value) || '';
+      const prevSeed = (mask.querySelector('#weave-seed') && mask.querySelector('#weave-seed').value) || '';
+
+      mask.innerHTML = `
+        <div class="weave-modal-card">
+          <div class="weave-head">
+            <div>
+              <div style="font-size:14.5px;font-weight:700;color:#fef3c7;">自由织梦 · 编造并植入今夜梦境</div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">无幕数上限 · 可随时切换场景、透视心声与自主唤醒</div>
+            </div>
+            <button type="button" id="btn-weave-close" style="background:rgba(255,255,255,0.1);border:none;color:#e2e8f0;border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;">关闭</button>
+          </div>
+          <div class="weave-body">
+            <div>
+              <div class="weave-sec-title">1. 选择今晚的织梦对象（传讯名士）</div>
+              <div class="weave-char-row">${charHtml}</div>
+            </div>
+            <div>
+              <div class="weave-sec-title">2. 选择梦境基调（去晦涩真实质感）</div>
+              <div class="weave-tone-grid">
+                ${tones.map(t => `<button type="button" class="weave-tone-btn ${t.id === selectedTone ? 'active' : ''}" data-tone="${t.id}">${t.name}</button>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="weave-sec-title">3. 编造梦境场景与开场剧本（留空则由导演即兴开场）</div>
+              <textarea id="weave-premise" class="weave-textarea" placeholder="写下你想让 TA 梦见的场景、人物或离谱开场...">${this.escape(prevPremise)}</textarea>
+              <div class="weave-idea-chips">
+                ${ideas.map((txt, i) => `<button type="button" class="weave-idea-chip" data-idea="${i}">${this.escape(txt.slice(0, 18))}…</button>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="weave-sec-title">4. 你的入梦身份</div>
+              <div class="weave-role-row">
+                ${roles.map(r => `<button type="button" class="weave-role-btn ${r.id === selectedRole ? 'active' : ''}" data-role="${r.id}">${r.label}</button>`).join('')}
+              </div>
+              ${selectedRole === 'disguise' ? `<input id="weave-disguise" class="weave-input" style="margin-top:6px;" placeholder="自定义伪装身份（如：茶摊掌柜、撑伞路人）" value="${this.escape(prevDisguise)}" />` : ''}
+            </div>
+            <div>
+              <div class="weave-sec-title">5. 埋入潜意识念头（可选 · 梦中引导植入）</div>
+              <input id="weave-seed" class="weave-input" placeholder="如：让他明天记得好好吃饭别熬夜 / 试探他心里最在意的事" value="${this.escape(prevSeed)}" />
+            </div>
+          </div>
+          <div class="weave-foot">
+            <button type="button" id="btn-weave-submit" class="dive-launch-btn" style="flex:1;" ${isWeaving ? 'disabled' : ''}>
+              ${isWeaving ? '正在编织梦核并潜入脑波（最多等待120s）...' : '织梦植入并立刻入梦'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      mask.querySelector('#btn-weave-close').onclick = closeModal;
+      mask.onclick = (ev) => { if (ev.target === mask && !isWeaving) closeModal(); };
+      mask.querySelectorAll('.weave-char-chip').forEach(btn => {
+        btn.onclick = () => {
+          selectedCharId = btn.dataset.cid;
+          selectedCharName = btn.dataset.cname;
+          renderForm();
+        };
+      });
+      mask.querySelectorAll('.weave-tone-btn').forEach(btn => {
+        btn.onclick = () => { selectedTone = btn.dataset.tone; renderForm(); };
+      });
+      mask.querySelectorAll('.weave-role-btn').forEach(btn => {
+        btn.onclick = () => { selectedRole = btn.dataset.role; renderForm(); };
+      });
+      mask.querySelectorAll('.weave-idea-chip').forEach(btn => {
+        btn.onclick = () => {
+          const inp = mask.querySelector('#weave-premise');
+          if (inp) inp.value = ideas[Number(btn.dataset.idea)] || '';
+        };
+      });
+      const submitBtn = mask.querySelector('#btn-weave-submit');
+      if (submitBtn) {
+        submitBtn.onclick = async () => {
+          if (isWeaving) return;
+          const customCharInp = mask.querySelector('#weave-custom-char');
+          if (customCharInp) selectedCharName = customCharInp.value.trim();
+          if (!selectedCharId && !selectedCharName) {
+            return this.toast('请先选择或输入一位目标梦主');
+          }
+          const premiseVal = (mask.querySelector('#weave-premise') && mask.querySelector('#weave-premise').value.trim()) || '';
+          const disguiseVal = (mask.querySelector('#weave-disguise') && mask.querySelector('#weave-disguise').value.trim()) || '';
+          const seedVal = (mask.querySelector('#weave-seed') && mask.querySelector('#weave-seed').value.trim()) || '';
+
+          isWeaving = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = '正在编织并植入今夜梦境...';
+          try {
+            const res = await this.callHostRpc('STAR_ISLE_DREAM_WEAVE_PLANT', {
+              targetCharId: selectedCharId,
+              targetCharName: selectedCharName,
+              tone: selectedTone,
+              premise: premiseVal,
+              playerRole: selectedRole,
+              disguiseLabel: disguiseVal,
+              inceptionSeed: seedVal
+            }, 120000);
+            if (!res || !res.dream) throw new Error('织梦返回异常');
+            await db.put('charms', res.dream);
+            this.state.treeExp = (this.state.treeExp || 0) + 3;
+            await this.saveState();
+            await this.renderTree();
+            SoundFX.play('chime');
+            closeModal();
+            this.openDreamDiveTheater(res.dream, selectedTone);
+          } catch (err) {
+            this.toast((err && err.message) || '织梦失败，请稍后重试');
+            isWeaving = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = '织梦植入并立刻入梦';
+          }
+        };
+      }
+    };
+
+    renderForm();
+  },
+
+  /* =====================================================================
+     梦树 v2 · 无上限多幕剧场 + 规则改写型织梦道具箱 + 自主收束唤醒
+     ===================================================================== */
+  openDreamDiveTheater(charmObj, chosenStyle = 'vivid_daily') {
     const oldDive = document.getElementById('dream-dive-mask');
     if (oldDive) oldDive.remove();
 
     this.state.dreamPocket = Array.isArray(this.state.dreamPocket) ? this.state.dreamPocket : [];
     this.state.dreamFilmography = Array.isArray(this.state.dreamFilmography) ? this.state.dreamFilmography : [];
 
-    const styleMeta = {
-      lynch: { name: '红帷幕 · 林奇式', tag: 'LYNCHIAN RED ROOM' },
-      kurosawa: { name: '太阳雨 · 黑泽明式', tag: 'KUROSAWA DREAMS' },
-      paprika: { name: '百鬼游行 · 红辣椒式', tag: 'PAPRIKA MATCH-CUT' },
-      inception: { name: '纸醉迷宫 · 盗梦式', tag: 'INCEPTION LABYRINTH' }
+    const toneMeta = {
+      vivid_daily: { name: '烟火微错位', tag: 'VIVID REALISM' },
+      memory_replay: { name: '旧忆重演', tag: 'MEMORY REPLAY' },
+      absurd_comedy: { name: '离谱轻喜剧', tag: 'ABSURD COMEDY' },
+      heart_probe: { name: '心防松动', tag: 'QUIET CONFESSION' },
+      mystery_thrill: { name: '暗流悬疑', tag: 'NOIR MYSTERY' },
+      custom_au: { name: '自由脑洞', tag: 'FREE SANDBOX' }
     };
     const recogLabels = {
-      stranger: '陌路投射（不认识你）',
+      stranger: '陌路投射（未认出）',
       deja_vu: '似曾相识（隐约眼熟）',
       recognized: '清醒同行（认出你了）'
     };
+    const outcomeLabels = {
+      implanted: '念头深植成功',
+      echoed: '潜意识余韵残存',
+      seen_through: '被梦主反客为主识破',
+      collapsed: '梦境崩塌惊醒'
+    };
+    const toolkit = [
+      { id: 'tool_freeze', name: '定格沙漏', tag: 'OS透视', maxUses: 2, hint: '暂停时间 1 幕，偷看梦主真实内心独白' },
+      { id: 'tool_truth', name: '真话酿', tag: '真话2幕', maxUses: 1, hint: '接下来 2 幕对方心防瓦解，吐露大实话' },
+      { id: 'tool_scene', name: '换景折扇', tag: '强行换景', maxUses: 2, needsInput: true, hint: '瞬间把梦境切换为你指定的新场景' },
+      { id: 'tool_rewind', name: '逆转怀表', tag: '时间倒带', maxUses: 1, hint: '回退上一幕结果并重演，触发强烈既视感' },
+      { id: 'tool_chaos', name: '荒诞骰子', tag: '乐子异变', maxUses: 2, hint: '随机触发离谱喜剧规则，打破僵局' },
+      { id: 'tool_anchor', name: '青铜陀螺', tag: '稳梦+30', maxUses: 2, hint: '稳定度 +30 并照出潜意识隐藏线索' }
+    ];
 
+    const mappedTone = toneMeta[chosenStyle] ? chosenStyle : 'vivid_daily';
     let session = (charmObj.diveSession && charmObj.diveSession.status === 'active')
       ? charmObj.diveSession
       : {
+          version: 2,
+          mode: charmObj.dreamType === 'woven_dream' ? 'weave' : 'dive',
+          tone: mappedTone,
           status: 'active',
           act: 0,
-          directorStyle: styleMeta[chosenStyle] ? chosenStyle : 'lynch',
-          stability: 75,
+          stability: 80,
           recognition: ['stranger', 'deja_vu', 'recognized'][Math.floor(Math.random() * 3)],
-          totemUsed: false,
+          inceptionProgress: 0,
+          currentScene: charmObj.title || '梦境现场',
+          activeEffects: { truthTurns: 0, timeFrozen: false, chaosRule: '' },
+          toolUsage: {},
+          storyMemory: '',
           actsLog: [],
+          inceptionOutcome: '',
           endingType: '',
           filmTitle: '',
           wakeRipple: '',
           lootItem: null
         };
+    session.version = 2;
+    session.tone = toneMeta[session.tone] ? session.tone : mappedTone;
+    session.activeEffects = session.activeEffects || { truthTurns: 0, timeFrozen: false, chaosRule: '' };
+    session.toolUsage = session.toolUsage || {};
+    session.actsLog = Array.isArray(session.actsLog) ? session.actsLog : [];
     charmObj.diveSession = session;
 
+    let selectedToolId = '';
+    let pendingSceneInput = '';
     let selectedPocketItem = null;
-    let pendingTotem = false;
     let isStepping = false;
 
     const mask = document.createElement('div');
@@ -6996,45 +7503,59 @@ const App = {
     };
 
     const renderStage = (loadingMsg = '') => {
-      const st = styleMeta[session.directorStyle] || styleMeta.lynch;
+      const st = toneMeta[session.tone] || toneMeta.vivid_daily;
       const latestAct = session.actsLog.length > 0 ? session.actsLog[session.actsLog.length - 1] : null;
       const isAlarm = session.stability <= 20;
       const isFinished = session.status === 'finished';
+      const hasSeed = Boolean(session.weaverConfig && session.weaverConfig.inceptionSeed);
+      const activeToolObj = toolkit.find(t => t.id === selectedToolId) || null;
 
-      const priorHtml = session.actsLog.slice(0, -1).map(a => `
-        <div style="font-size:11px;color:rgba(226,232,240,0.68);padding:6px 10px;border-left:2px solid rgba(253,230,138,0.35);background:rgba(255,255,255,0.03);border-radius:0 8px 8px 0;">
-          <strong>第 ${a.act} 幕 · ${this.escape(a.sceneTitle || '')}</strong>：${this.escape(a.summary || String(a.narration || '').slice(0, 75))}
-        </div>
-      `).join('');
+      const priorHtml = session.actsLog.slice(0, -1).map(a => {
+        if (a.rewound) {
+          return `<div class="dive-rewound-card">已逆转时间线 · 原第 ${a.act} 幕（${this.escape(a.sceneTitle || '')}）：${this.escape(a.summary || '')}</div>`;
+        }
+        return `
+          <div style="font-size:11.5px;color:rgba(226,232,240,0.72);padding:7px 10px;border-left:2px solid rgba(167,139,250,0.42);background:rgba(255,255,255,0.03);border-radius:0 8px 8px 0;">
+            <strong>第 ${a.act} 幕 · ${this.escape(a.sceneTitle || '')}</strong>${a.usedToolName ? ` <span style="color:#fde68a;font-size:10px;">[${this.escape(a.usedToolName)}]</span>` : ''}：${this.escape(a.summary || String(a.narration || '').slice(0, 80))}
+            ${a.innerThought ? `<div style="margin-top:4px;color:#93c5fd;font-size:10.5px;">心声回放：${this.escape(a.innerThought)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const activeEffectPills = [];
+      if (session.currentScene) activeEffectPills.push(`场景：${session.currentScene}`);
+      if (session.activeEffects && session.activeEffects.truthTurns > 0) activeEffectPills.push(`真话酿生效 · 剩${session.activeEffects.truthTurns}幕`);
+      if (session.activeEffects && session.activeEffects.timeFrozen) activeEffectPills.push('时间定格 · OS透视');
 
       const bodyContent = loadingMsg
         ? `<div class="dive-scene-card" style="text-align:center;padding:28px 16px;color:#fde68a;">
              <div style="margin-bottom:8px;">${StarIcons.svg('dream_dive', 26)}</div>
-             <div style="font-size:13px;letter-spacing:0.06em;">${this.escape(loadingMsg)}</div>
-             <div style="font-size:11px;opacity:0.65;margin-top:6px;">${st.tag} · DC-Mini 脑波同步中</div>
+             <div style="font-size:13px;letter-spacing:0.05em;">${this.escape(loadingMsg)}</div>
+             <div style="font-size:11px;opacity:0.65;margin-top:6px;">${st.name} · 最长等待 120s，可随时续幕</div>
            </div>`
         : isFinished
           ? `${priorHtml}
              <div class="dive-scene-card">
-               <div style="font-size:11px;color:#fde68a;margin-bottom:6px;letter-spacing:0.08em;">第 ${latestAct ? latestAct.act : 3} 幕 · ${this.escape((latestAct && latestAct.sceneTitle) || '梦核抽离')}</div>
-               <div>${this.escape((latestAct && latestAct.narration) || '')}</div>
+               <div style="font-size:11px;color:#fde68a;margin-bottom:6px;letter-spacing:0.06em;">终幕（第 ${latestAct ? latestAct.act : session.act} 幕）· ${this.escape((latestAct && latestAct.sceneTitle) || '梦醒时分')}</div>
+               <div style="white-space:pre-wrap;">${this.escape((latestAct && latestAct.narration) || '')}</div>
              </div>
              <div class="cult-ticket-card">
                <div class="cult-ticket-head">
-                 <span>STARISLE CULT ARCHIVE</span>
+                 <span>STARISLE DREAM ARCHIVE · 共 ${session.act} 幕</span>
                  <span>${this.escape(session.endingType || '圆满落幕')}</span>
                </div>
                <div style="font-size:15px;font-weight:700;color:#fef3c7;margin-bottom:5px;">《${this.escape(session.filmTitle || charmObj.title)}》</div>
-               <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">导演滤镜：${st.name} ｜ 梦主：${this.escape(charmObj.author || '未知')} ｜ 终幕认知：${recogLabels[session.recognition] || session.recognition}</div>
-               <div style="font-size:12px;line-height:1.6;color:#f1f5f9;background:rgba(0,0,0,0.28);padding:8px 10px;border-radius:8px;margin-bottom:9px;">
-                 <strong style="color:#fde68a;">清晨醒后现实切片：</strong>${this.escape(session.wakeRipple || '')}
+               <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">基调：${st.name} ｜ 梦主：${this.escape(charmObj.author || '故人')} ｜ 终幕认知：${recogLabels[session.recognition] || session.recognition}</div>
+               ${hasSeed ? `<div style="font-size:11.5px;color:#ddd6fe;background:rgba(139,92,246,0.18);border:1px solid rgba(167,139,250,0.35);padding:6px 10px;border-radius:8px;margin-bottom:8px;">植入念头「${this.escape(session.weaverConfig.inceptionSeed)}」→ <strong>${outcomeLabels[session.inceptionOutcome] || '余韵残存'}（${session.inceptionProgress}%）</strong></div>` : ''}
+               <div style="font-size:12px;line-height:1.65;color:#f1f5f9;background:rgba(0,0,0,0.28);padding:8px 10px;border-radius:8px;margin-bottom:9px;">
+                 <strong style="color:#fde68a;">次日清晨现实切片：</strong>${this.escape(session.wakeRipple || '')}
                </div>
                ${session.lootItem ? `
                  <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(253,230,138,0.12);border:1px solid rgba(253,230,138,0.35);margin-bottom:10px;">
                    <span style="color:#fde68a;">${StarIcons.dreamMotifSvg(session.lootItem.icon, 18)}</span>
-                   <div style="font-size:11.5px;line-height:1.4;">
-                     <strong style="color:#fef9c3;">掉落跨梦奇物：${this.escape(session.lootItem.name)}</strong>
-                     <div style="font-size:10.5px;color:#e2e8f0;opacity:0.85;">${this.escape(session.lootItem.effectHint || '')}（已收入梦境行囊，下次入梦可用）</div>
+                   <div style="font-size:11.5px;line-height:1.45;">
+                     <strong style="color:#fef9c3;">掉落跨梦奇物：${this.escape(session.lootItem.name)}${session.lootItem.mechanicLabel ? `（${this.escape(session.lootItem.mechanicLabel)}）` : ''}</strong>
+                     <div style="font-size:10.5px;color:#e2e8f0;opacity:0.85;">${this.escape(session.lootItem.effectHint || '')}（已收入梦境行囊，下次入梦可触发机制）</div>
                    </div>
                  </div>
                ` : ''}
@@ -7048,10 +7569,15 @@ const App = {
                </div>
              </div>`
           : `${priorHtml}
-             ${isAlarm ? `<div class="dive-alarm-banner">${StarIcons.svg('totem', 14)}<span>红房间排异警报！稳定度过低，梦境NPC正转头盯住你，建议启动图腾或谨慎引导。</span></div>` : ''}
+             ${isAlarm ? `<div class="dive-alarm-banner">${StarIcons.svg('totem', 14)}<span>梦境边缘剧烈晃动！稳定度过低，建议立刻使用「青铜陀螺」稳梦或点击右上角「收束唤醒」。</span></div>` : ''}
              <div class="dive-scene-card">
-               <div style="font-size:11px;color:#fde68a;margin-bottom:6px;letter-spacing:0.08em;">第 ${latestAct ? latestAct.act : 1} 幕 · ${this.escape((latestAct && latestAct.sceneTitle) || '脑波切入')}</div>
-               <div>${this.escape((latestAct && latestAct.narration) || '')}</div>
+               <div style="font-size:11px;color:#fde68a;margin-bottom:6px;letter-spacing:0.06em;">
+                 第 ${latestAct ? latestAct.act : 1} 幕 · ${this.escape((latestAct && latestAct.sceneTitle) || '入梦初景')}
+                 ${latestAct && latestAct.usedToolName ? `<span style="margin-left:6px;color:#c4b5fd;">[${this.escape(latestAct.usedToolName)}]</span>` : ''}
+               </div>
+               ${latestAct && latestAct.chaosRule ? `<div style="font-size:11px;color:#fbcfe8;background:rgba(219,39,119,0.18);border:1px solid rgba(244,114,182,0.35);padding:5px 8px;border-radius:7px;margin-bottom:7px;">荒诞规则生效：${this.escape(latestAct.chaosRule)}</div>` : ''}
+               <div style="white-space:pre-wrap;line-height:1.72;">${this.escape((latestAct && latestAct.narration) || '')}</div>
+               ${latestAct && latestAct.innerThought ? `<div class="dive-os-card"><strong style="color:#93c5fd;">定格透视 · ${this.escape(charmObj.author || '梦主')}此刻的真实内心 OS：</strong><div style="margin-top:3px;">「${this.escape(latestAct.innerThought)}」</div></div>` : ''}
              </div>
              <div style="display:flex;flex-direction:column;gap:6px;">
                ${((latestAct && latestAct.choices) || []).map((ch, idx) => `
@@ -7059,53 +7585,93 @@ const App = {
                `).join('')}
              </div>`;
 
+      const sceneInlineHtml = (!isFinished && !loadingMsg && selectedToolId === 'tool_scene') ? `
+        <div class="dive-tool-inline-box">
+          <div style="font-size:11px;color:#fde68a;">换景折扇已备好：输入你想瞬间切换的新场景</div>
+          <input id="dive-scene-inp" class="weave-input" placeholder="如：飘雪的深夜夜市、海边木屋、无人书肆..." value="${this.escape(pendingSceneInput)}" />
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="weave-idea-chip" data-qscene="飘着细雪的深夜夜市">飘雪夜市</button>
+            <button type="button" class="weave-idea-chip" data-qscene="听得到潮声的海边木屋">海边木屋</button>
+            <button type="button" class="weave-idea-chip" data-qscene="无人打扰的旧书肆阁楼">旧书肆阁楼</button>
+          </div>
+        </div>
+      ` : '';
+
       const pocketHtml = (!isFinished && !loadingMsg) ? `
         <div class="dive-pocket-bar" id="dive-pocket-bar">
-          <button type="button" class="dive-pocket-chip is-totem ${pendingTotem ? 'selected' : ''}" id="btn-dive-totem" ${session.totemUsed ? 'disabled style="opacity:0.4"' : ''}>
-            ${StarIcons.svg('totem', 12)}<span>${session.totemUsed ? '图腾已用' : '青铜陀螺(+25稳)'}</span>
-          </button>
+          ${toolkit.map(t => {
+            const used = Number(session.toolUsage[t.id] || 0);
+            const left = Math.max(0, t.maxUses - used);
+            const disabled = left <= 0 || (t.id === 'tool_rewind' && session.actsLog.filter(a => a && !a.rewound).length < 1);
+            return `
+              <button type="button" class="dive-pocket-chip is-totem ${selectedToolId === t.id ? 'selected' : ''}" data-tid="${t.id}" title="${this.escape(t.hint)}" ${disabled ? 'disabled style="opacity:0.38"' : ''}>
+                <span>${t.name}</span><span style="opacity:0.75;font-size:9.5px;">${t.tag}·${left}</span>
+              </button>
+            `;
+          }).join('')}
           ${this.state.dreamPocket.map(it => `
             <button type="button" class="dive-pocket-chip ${(selectedPocketItem && selectedPocketItem.id === it.id) ? 'selected' : ''}" data-pid="${this.escape(it.id)}" title="${this.escape(it.effectHint || '')}">
               ${StarIcons.dreamMotifSvg(it.icon, 12)}<span>${this.escape(it.name)}</span>
             </button>
           `).join('')}
         </div>
+        ${sceneInlineHtml}
         <div class="dive-composer">
-          <input id="dive-free-inp" placeholder="${selectedPocketItem ? `准备甩出「${this.escape(selectedPocketItem.name)}」，补充一句话或直接发送...` : '自由输入你在梦中的行动或台词...'}" />
+          <input id="dive-free-inp" placeholder="${activeToolObj ? `已选「${activeToolObj.name}」，补充你的台词/动作或直接点执行...` : (selectedPocketItem ? `准备抛出「${this.escape(selectedPocketItem.name)}」，补充一句话或直接执行...` : '自由输入台词、动作或直接导演剧情...')}" />
           <button type="button" class="dive-launch-btn" id="btn-dive-send" style="width:auto;padding:7px 14px;border-radius:999px;">执行</button>
         </div>
       ` : '';
 
       mask.innerHTML = `
-        <div class="dream-dive-stage style-${session.directorStyle} ${isAlarm && !isFinished ? 'is-alarm' : ''}">
+        <div class="dream-dive-stage style-lynch ${isAlarm && !isFinished ? 'is-alarm' : ''}">
           <div class="dive-top-hud">
             <div class="dive-hud-row">
-              <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#fef3c7;">
-                ${StarIcons.svg('ticket', 14)}<span>${st.name}</span>
-                <span style="font-size:10.5px;opacity:0.75;">· 第 ${Math.max(1, session.act)}/3 幕</span>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#fef3c7;min-width:0;">
+                ${StarIcons.svg('ticket', 14)}<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${this.escape(charmObj.author || '梦境')} · ${st.name}</span>
+                <span style="font-size:10.5px;opacity:0.8;flex-shrink:0;">· 第 ${Math.max(1, session.act)} 幕</span>
               </div>
-              <button type="button" id="btn-dive-close" style="background:rgba(255,255,255,0.1);border:none;color:#f8fafc;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">暂离(存断点)</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                ${(!isFinished && !loadingMsg && session.act >= 1) ? `<button type="button" id="btn-dive-kick" class="dive-kick-btn">收束唤醒</button>` : ''}
+                <button type="button" id="btn-dive-close" style="background:rgba(255,255,255,0.1);border:none;color:#f8fafc;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">暂离</button>
+              </div>
             </div>
             <div class="dive-hud-row" style="margin-top:6px;">
               <span style="font-size:10.5px;color:${isAlarm ? '#fda4af' : '#cbd5e1'};">梦境稳定度 ${session.stability}%</span>
               <span class="dive-recog-pill">${recogLabels[session.recognition] || session.recognition}</span>
             </div>
             <div class="dive-stab-track"><div class="dive-stab-fill" style="width:${session.stability}%"></div></div>
+            ${hasSeed ? `
+              <div class="dive-inception-row">
+                <span style="flex-shrink:0;">植入度 ${session.inceptionProgress}%</span>
+                <div class="dive-inception-track"><div class="dive-inception-fill" style="width:${session.inceptionProgress}%"></div></div>
+              </div>
+            ` : ''}
+            ${activeEffectPills.length > 0 ? `<div class="dive-effect-row">${activeEffectPills.map(p => `<span class="dive-effect-pill">${this.escape(p)}</span>`).join('')}</div>` : ''}
           </div>
           <div class="dive-body-scroll">${bodyContent}</div>
           ${pocketHtml}
         </div>
       `;
 
+      const scrollEl = mask.querySelector('.dive-body-scroll');
+      if (scrollEl && !loadingMsg) {
+        scrollEl.scrollTop = scrollEl.scrollHeight;
+      }
+
       mask.querySelector('#btn-dive-close').onclick = () => closeTheater();
+
+      const kickBtn = mask.querySelector('#btn-dive-kick');
+      if (kickBtn) {
+        kickBtn.onclick = () => triggerFinish('user_kick');
+      }
 
       if (isFinished) {
         const jBtn = mask.querySelector('#btn-dive-to-journal');
         if (jBtn) {
           jBtn.onclick = () => {
             const synthIv = {
-              input: `DC-Mini 三幕入梦 · ${st.name}`,
-              dreamTwist: session.actsLog.map(a => `【第${a.act}幕·${a.sceneTitle || ''}】\n${a.narration}`).join('\n\n'),
+              input: `多幕自由入梦（共 ${session.act} 幕）· ${st.name}`,
+              dreamTwist: session.actsLog.filter(a => !a.rewound).map(a => `【第${a.act}幕·${a.sceneTitle || ''}】\n${a.narration}`).join('\n\n'),
               wakeRipple: session.wakeRipple,
               keepsake: session.lootItem ? { name: session.lootItem.name, icon: session.lootItem.icon, description: session.lootItem.effectHint } : null,
               time: Date.now()
@@ -7122,7 +7688,7 @@ const App = {
                 dream: charmObj,
                 lootItem: session.lootItem,
                 intervention: { wakeRipple: session.wakeRipple, keepsake: session.lootItem }
-              }, 12000);
+              }, 20000);
               SoundFX.play('chime');
               this.toast(`已将「${(item && item.name) || '梦境奇物'}」存入小手机背包`);
             } catch (err) {
@@ -7141,22 +7707,31 @@ const App = {
             if (chText) advanceAct(chText);
           };
         });
-        const totemBtn = mask.querySelector('#btn-dive-totem');
-        if (totemBtn && !session.totemUsed) {
-          totemBtn.onclick = () => {
-            pendingTotem = !pendingTotem;
+        mask.querySelectorAll('.dive-pocket-chip[data-tid]').forEach(btn => {
+          btn.onclick = () => {
+            const tid = btn.dataset.tid;
+            selectedToolId = (selectedToolId === tid) ? '' : tid;
             renderStage();
           };
-        }
+        });
         mask.querySelectorAll('.dive-pocket-chip[data-pid]').forEach(btn => {
           btn.onclick = () => {
             const pid = btn.dataset.pid;
-            if (selectedPocketItem && selectedPocketItem.id === pid) {
-              selectedPocketItem = null;
-            } else {
-              selectedPocketItem = this.state.dreamPocket.find(x => x.id === pid) || null;
-            }
+            selectedPocketItem = (selectedPocketItem && selectedPocketItem.id === pid)
+              ? null
+              : (this.state.dreamPocket.find(x => x.id === pid) || null);
             renderStage();
+          };
+        });
+        const sceneInp = mask.querySelector('#dive-scene-inp');
+        if (sceneInp) {
+          sceneInp.oninput = () => { pendingSceneInput = sceneInp.value; };
+        }
+        mask.querySelectorAll('[data-qscene]').forEach(btn => {
+          btn.onclick = () => {
+            pendingSceneInput = btn.dataset.qscene || '';
+            const inp = mask.querySelector('#dive-scene-inp');
+            if (inp) inp.value = pendingSceneInput;
           };
         });
         const sendBtn = mask.querySelector('#btn-dive-send');
@@ -7164,10 +7739,11 @@ const App = {
         if (sendBtn && freeInp) {
           const triggerFree = () => {
             const val = freeInp.value.trim();
-            if (!val && !selectedPocketItem && !pendingTotem) {
-              return this.toast('请点选分支、选择道具或输入你的行动');
+            if (!val && !selectedToolId && !selectedPocketItem) {
+              return this.toast('请点选分支、选择织梦道具或输入你的行动');
             }
-            const actionTxt = val || (selectedPocketItem ? `从梦境行囊甩出「${selectedPocketItem.name}」` : '启动随身图腾稳住梦境');
+            const tObj = toolkit.find(t => t.id === selectedToolId);
+            const actionTxt = val || (tObj ? `启用「${tObj.name}」` : `抛出「${selectedPocketItem.name}」`);
             advanceAct(actionTxt);
           };
           sendBtn.onclick = triggerFree;
@@ -7176,71 +7752,85 @@ const App = {
       }
     };
 
+    const archiveFinishedSession = async (res) => {
+      session = res.session || session;
+      charmObj.diveSession = session;
+      if (session.lootItem) {
+        this.state.dreamPocket.unshift(session.lootItem);
+        if (this.state.dreamPocket.length > 30) this.state.dreamPocket = this.state.dreamPocket.slice(0, 30);
+      }
+      this.state.dreamFilmography.unshift({
+        id: 'film_' + Date.now(),
+        filmTitle: session.filmTitle || charmObj.title || '',
+        dreamTitle: charmObj.title || '',
+        author: charmObj.author || '',
+        directorStyle: session.tone,
+        endingType: session.endingType,
+        recognition: session.recognition,
+        wakeRipple: session.wakeRipple,
+        lootItem: session.lootItem,
+        time: Date.now()
+      });
+      this.state.treeExp = (this.state.treeExp || 0) + 5;
+      await this.saveState();
+      await db.put('charms', charmObj);
+      SoundFX.play('chime');
+    };
+
+    const triggerFinish = async (reason) => {
+      if (isStepping) return;
+      isStepping = true;
+      const freeInp = mask.querySelector('#dive-free-inp');
+      const wakeAction = (freeInp && freeInp.value.trim()) || '';
+      renderStage('正在制造一声清脆的「The Kick」，收束今夜梦境并结算清晨回响...');
+      try {
+        const res = await this.callHostRpc('STAR_ISLE_DREAM_FREE_FINISH', {
+          dream: charmObj,
+          session: session,
+          wakeAction: wakeAction,
+          reason: reason || 'user_kick'
+        }, 120000);
+        await archiveFinishedSession(res);
+        renderStage();
+      } catch (err) {
+        this.toast((err && err.message) || '收束唤醒失败，请重试');
+        renderStage();
+      } finally {
+        isStepping = false;
+      }
+    };
+
     const advanceAct = async (actionText) => {
       if (isStepping) return;
       isStepping = true;
+      const useToolId = selectedToolId;
+      const useSceneInput = pendingSceneInput.trim();
       const useItem = selectedPocketItem;
-      const useTotem = pendingTotem;
+      selectedToolId = '';
+      pendingSceneInput = '';
       selectedPocketItem = null;
-      pendingTotem = false;
-      renderStage(session.act === 0 ? '正在切入对方脑波，展开第一幕...' : `正在演算第 ${session.act + 1} 幕异变...`);
+      renderStage(session.act === 0 ? '正在滑入对方今夜梦境，展开第 1 幕...' : `正在演算第 ${session.act + 1} 幕剧情与道具效果...`);
       try {
-        const step = await this.callHostRpc('STAR_ISLE_DREAM_DIVE_STEP', {
+        const res = await this.callHostRpc('STAR_ISLE_DREAM_FREE_STEP', {
           dream: charmObj,
           session: session,
           playerAction: actionText || '',
-          usedItem: useItem,
-          useTotem: useTotem
-        }, 55000);
+          toolId: useToolId,
+          toolInput: useSceneInput,
+          usedItem: useItem
+        }, 120000);
 
-        session.act = step.act;
-        session.stability = step.stability;
-        session.recognition = step.recognition;
-        if (useTotem) session.totemUsed = true;
-        session.actsLog.push({
-          act: step.act,
-          sceneTitle: step.sceneTitle,
-          narration: step.narration,
-          summary: step.summary,
-          playerAction: actionText || '',
-          usedItemId: useItem ? useItem.id : '',
-          choices: step.choices || []
-        });
-
-        if (step.finished) {
-          session.status = 'finished';
-          session.endingType = step.endingType;
-          session.filmTitle = step.filmTitle;
-          session.wakeRipple = step.wakeRipple;
-          session.lootItem = step.lootItem;
-          // 归档电影票根 + 跨梦奇物进入梦境行囊（上限 30 件）
-          if (step.lootItem) {
-            this.state.dreamPocket.unshift(step.lootItem);
-            if (this.state.dreamPocket.length > 30) this.state.dreamPocket = this.state.dreamPocket.slice(0, 30);
-          }
-          this.state.dreamFilmography.unshift({
-            id: 'film_' + Date.now(),
-            filmTitle: step.filmTitle,
-            dreamTitle: charmObj.title || '',
-            author: charmObj.author || '',
-            directorStyle: session.directorStyle,
-            endingType: step.endingType,
-            recognition: session.recognition,
-            wakeRipple: step.wakeRipple,
-            lootItem: step.lootItem,
-            time: Date.now()
-          });
-          this.state.treeExp = (this.state.treeExp || 0) + 5;
-          await this.saveState();
-          SoundFX.play('chime');
+        session = res.session || session;
+        charmObj.diveSession = session;
+        if (res.finished) {
+          await archiveFinishedSession(res);
         } else {
           SoundFX.play('drop');
+          await db.put('charms', charmObj);
         }
-        charmObj.diveSession = session;
-        await db.put('charms', charmObj);
         renderStage();
       } catch (err) {
-        this.toast((err && err.message) || '脑波演算失败，请重试');
+        this.toast((err && err.message) || '梦境推演失败，请重试');
         renderStage();
       } finally {
         isStepping = false;
@@ -7282,7 +7872,7 @@ const App = {
 
     const renderTabBody = (tab) => {
       if (tab === 'tickets') {
-        if (!films.length) return '<div class="empty-state">尚未收藏 Cult 电影票根。翻转任意梦核，点击「潜入脑波 · 开启三幕入梦」即可解锁首张电影票根</div>';
+        if (!films.length) return '<div class="empty-state">尚未收藏梦境档案票根。点击「织梦」或翻转任意梦核开启自由多幕入梦即可解锁</div>';
         return films.map(f => `
           <div class="cult-ticket-card" style="margin-bottom:9px">
             <div class="cult-ticket-head">
@@ -7297,7 +7887,7 @@ const App = {
         `).join('');
       }
       if (tab === 'pocket') {
-        if (!pocket.length) return '<div class="empty-state">梦境行囊空空如也。完成一次「三幕入梦」即可掉落可跨梦复用的奇物道具</div>';
+        if (!pocket.length) return '<div class="empty-state">梦境行囊空空如也。完成一次自由入梦即可掉落带真实机制词条的跨梦奇物</div>';
         return pocket.map((it, idx) => `
           <div class="glass-card" style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <div style="display:flex;align-items:flex-start;gap:8px;">
@@ -7457,7 +8047,7 @@ const App = {
               dreamA,
               dreamB,
               ownerScopeId: scopeId
-            }, 55000);
+            }, 120000);
             const fused = res && res.dream;
             if (!fused) throw new Error('未返回融合梦核');
             fused.slotIndex = this.pickNextDreamSlotIndex();
@@ -7885,6 +8475,13 @@ const App = {
       setDreamPillActive(e.currentTarget);
       this.openCustomCharmModal();
     };
+    const weaveBtn = document.getElementById('btn-weave-dream');
+    if (weaveBtn) {
+      weaveBtn.onclick = (e) => {
+        setDreamPillActive(e.currentTarget);
+        this.openDreamWeaverModal();
+      };
+    }
     document.getElementById('dream-tree-svg').onclick = () => {
       SoundFX.play('chime');
       this.triggerTreeSway();
@@ -7974,16 +8571,52 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 App.hostIdentities = null;
 App._pendingRpc = {};
 
-App.callHostRpc = function (type, payload) {
+App.getDefaultRpcTimeout = function (type) {
+  const t = String(type || '');
+  // 信箱页面 & 梦树页面大模型生成：120 秒
+  if (
+    t === 'STAR_ISLE_POST_INBOX_WAVE' ||
+    t === 'STAR_ISLE_POST_REPLY' ||
+    t === 'STAR_ISLE_POST_CHAR_BOX' ||
+    t === 'STAR_ISLE_DREAM_BLOOM' ||
+    t === 'STAR_ISLE_DREAM_INTERVENE' ||
+    t === 'STAR_ISLE_DREAM_DIVE_STEP' ||
+    t === 'STAR_ISLE_DREAM_FUSE' ||
+    t === 'STAR_ISLE_DREAM_CHAR_TREE' ||
+    t === 'STAR_ISLE_DREAM_CHAR_INTERVENE' ||
+    t === 'STAR_ISLE_DREAM_WEAVE_PLANT' ||
+    t === 'STAR_ISLE_DREAM_FREE_STEP' ||
+    t === 'STAR_ISLE_DREAM_FREE_FINISH'
+  ) {
+    return 120000;
+  }
+  // 星海页面大模型生成：95 秒
+  if (
+    t === 'STAR_ISLE_GEN_BOTTLE' ||
+    t === 'STAR_ISLE_GEN_WAVE' ||
+    t === 'STAR_ISLE_GEN_CHAR_THROWN' ||
+    t === 'STAR_ISLE_GEN_ECHO'
+  ) {
+    return 95000;
+  }
+  // 身份同步与存背包等本地轻量操作：20 秒
+  if (t === 'STAR_ISLE_SYNC_IDENTITIES' || t.indexOf('SAVE_BACKPACK') !== -1) {
+    return 20000;
+  }
+  return 90000;
+};
+
+App.callHostRpc = function (type, payload, timeoutMs) {
   return new Promise((resolve, reject) => {
     if (!window.parent || window.parent === window) {
       return reject(new Error('NOT_HOSTED'));
     }
     const reqId = 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const ms = (typeof timeoutMs === 'number' && timeoutMs > 0) ? timeoutMs : App.getDefaultRpcTimeout(type);
     const timer = setTimeout(() => {
       delete App._pendingRpc[reqId];
       reject(new Error('RPC_TIMEOUT'));
-    }, 32000);
+    }, ms);
     App._pendingRpc[reqId] = { resolve, reject, timer };
     try {
       window.parent.postMessage(Object.assign({ type, reqId }, payload || {}), '*');
@@ -8024,16 +8657,21 @@ App.applyHostIdentities = function (identities) {
 };
 
 App.openPersonaDropdown = function () {
-  // 若在宿主内且尚未拿到本尊/传讯名士列表，打开菜单时主动向宿主实时拉取一次
-  const hasHostInList = (this.personas || []).some(p => p && (p.isHostUser || p.isHostChar));
-  if (!hasHostInList && window.parent && window.parent !== window) {
+  // 若在宿主内且尚未拿到本尊/传讯名士列表，或头像尚未就绪，打开菜单时静默向宿主刷新一次
+  const hostItems = (this.personas || []).filter(p => p && (p.isHostUser || p.isHostChar));
+  const needAvatarRefresh = hostItems.length === 0 || hostItems.some(p => !p.avatar);
+  if (needAvatarRefresh && !this._syncingIdentitiesInFlight && window.parent && window.parent !== window) {
+    this._syncingIdentitiesInFlight = true;
     this.callHostRpc('STAR_ISLE_SYNC_IDENTITIES').then((ids) => {
+      this._syncingIdentitiesInFlight = false;
       if (ids) {
         this.applyHostIdentities(ids);
         const m = document.getElementById('persona-dd-mask');
         if (m && m.classList.contains('open')) this.openPersonaDropdown();
       }
-    }).catch(() => {});
+    }).catch(() => {
+      this._syncingIdentitiesInFlight = false;
+    });
   }
   let mask = document.getElementById('persona-dd-mask');
   if (!mask) {

@@ -9,7 +9,7 @@
 (function (global) {
   "use strict";
 
-  var PAGE_VERSION = "1795720000190";
+  var PAGE_VERSION = "1795720000227";
   var PAGE_SRC = encodeURI("./星屿.html") + "?v=" + PAGE_VERSION;
 
   function setDesktopPetPaused(flag) {
@@ -239,14 +239,33 @@
           );
           return;
         }
-        if (data.type === "STAR_ISLE_DREAM_CHAR_TREE" && global.StarIsleDreamAI) {
-          global.StarIsleDreamAI.bloomCharPrivateTree({
-            charId: data.charId || "",
-            count: data.count || 4,
-            userSeedsPool: data.userSeedsPool || []
-          }).then(
+        if (data.type === "STAR_ISLE_DREAM_CHAR_TREE" && (global.StarIsleCharDreamEngine || global.StarIsleDreamAI)) {
+          var charTreePromise = (global.StarIsleCharDreamEngine && typeof global.StarIsleCharDreamEngine.bloomCharLifeTree === "function")
+            ? global.StarIsleCharDreamEngine.bloomCharLifeTree({
+                charId: data.charId || "",
+                count: data.count || 4,
+                userSeedsPool: data.userSeedsPool || []
+              })
+            : global.StarIsleDreamAI.bloomCharPrivateTree({
+                charId: data.charId || "",
+                count: data.count || 4,
+                userSeedsPool: data.userSeedsPool || []
+              });
+          charTreePromise.then(
             function (dreams) { reply({ ok: true, data: dreams }); },
             function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_CHAR_TREE_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_DREAM_CHAR_INTERVENE" && global.StarIsleCharDreamEngine) {
+          global.StarIsleCharDreamEngine.runCharStyleIntervention({
+            charId: data.charId || "",
+            dream: data.dream,
+            interventionText: data.interventionText || "",
+            giftTag: data.giftTag || ""
+          }).then(
+            function (res) { reply({ ok: true, data: res }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_CHAR_INTERVENE_FAILED" }); }
           );
           return;
         }
@@ -258,6 +277,48 @@
           }).then(
             function (item) { reply({ ok: true, data: item }); },
             function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_BACKPACK_FAILED" }); }
+          );
+          return;
+        }
+        // 梦树 v2 · 自由织梦植入与无上限多幕剧场 RPC 路由（委托给 Milvus/star_isle_dream_weaver.js）
+        if (data.type === "STAR_ISLE_DREAM_WEAVE_PLANT" && global.StarIsleDreamWeaver) {
+          global.StarIsleDreamWeaver.weaveAndPlantDream({
+            targetCharId: data.targetCharId || "",
+            targetCharName: data.targetCharName || "",
+            tone: data.tone || "vivid_daily",
+            premise: data.premise || "",
+            playerRole: data.playerRole || "self",
+            disguiseLabel: data.disguiseLabel || "",
+            inceptionSeed: data.inceptionSeed || ""
+          }).then(
+            function (res) { reply({ ok: true, data: res }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_WEAVE_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_DREAM_FREE_STEP" && global.StarIsleDreamWeaver) {
+          global.StarIsleDreamWeaver.advanceFreeDreamStep({
+            dream: data.dream,
+            session: data.session || {},
+            playerAction: data.playerAction || "",
+            toolId: data.toolId || "",
+            toolInput: data.toolInput || "",
+            usedItem: data.usedItem || null
+          }).then(
+            function (res) { reply({ ok: true, data: res }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_FREE_STEP_FAILED" }); }
+          );
+          return;
+        }
+        if (data.type === "STAR_ISLE_DREAM_FREE_FINISH" && global.StarIsleDreamWeaver) {
+          global.StarIsleDreamWeaver.finishFreeDream({
+            dream: data.dream,
+            session: data.session || {},
+            wakeAction: data.wakeAction || "",
+            reason: data.reason || "user_kick"
+          }).then(
+            function (res) { reply({ ok: true, data: res }); },
+            function (err) { reply({ ok: false, error: (err && err.message) || "DREAM_FREE_FINISH_FAILED" }); }
           );
           return;
         }

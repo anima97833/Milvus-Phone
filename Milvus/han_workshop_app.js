@@ -188,6 +188,40 @@
           h("path", { d: "M7.8 7h8.4M9.4 16.8h5.2" }),
           h("circle", { cx: "12", cy: "11.8", r: "1.2" })
         );
+      case "bead":
+        return h("svg", common,
+          h("circle", { cx: "12", cy: "12", r: "7.2", strokeDasharray: "2 2" }),
+          h("circle", { cx: "12", cy: "4.8", r: "2" }),
+          h("circle", { cx: "18.2", cy: "8.4", r: "1.8" }),
+          h("circle", { cx: "18.2", cy: "15.6", r: "1.8" }),
+          h("circle", { cx: "12", cy: "19.2", r: "2" }),
+          h("circle", { cx: "5.8", cy: "15.6", r: "1.8" }),
+          h("circle", { cx: "5.8", cy: "8.4", r: "1.8" })
+        );
+      case "fan":
+        return h("svg", common,
+          h("path", { d: "M3.2 15.5A9.5 9.5 0 0 1 20.8 15.5L12 19.5L3.2 15.5Z" }),
+          h("path", { d: "M12 19.5L7.4 10.6M12 19.5V9.5M12 19.5L16.6 10.6" }),
+          h("circle", { cx: "12", cy: "19.5", r: "1.2" })
+        );
+      case "jewelry":
+        return h("svg", common,
+          h("path", { d: "M12 2.8L15 7.4L12 11.4L9 7.4L12 2.8Z" }),
+          h("path", { d: "M12 11.4L16.5 16.8A4.6 4.6 0 0 1 12 21.2A4.6 4.6 0 0 1 7.5 16.8L12 11.4Z" }),
+          h("circle", { cx: "12", cy: "16.8", r: "1.3" })
+        );
+      case "lantern":
+        return h("svg", common,
+          h("path", { d: "M8.5 5.2h7l3 4.2v5.8l-3 3.4h-7l-3-3.4V9.4l3-4.2Z" }),
+          h("path", { d: "M12 2.4v2.8M12 18.6v3M9.5 21.6h5" }),
+          h("path", { d: "M12 5.2v13.4" })
+        );
+      case "kite":
+        return h("svg", common,
+          h("path", { d: "M12 2.8L20 9.8L12 16.8L4 9.8L12 2.8Z" }),
+          h("path", { d: "M12 2.8v14M4 9.8h16" }),
+          h("path", { d: "M12 16.8c0 2 2.4 2.2 2.4 4.2" })
+        );
       case "plus":
         return h("svg", common,
           h("path", { d: "M12 6v12M6 12h12" })

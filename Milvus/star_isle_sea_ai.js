@@ -51,45 +51,230 @@
   function isDirectImageUrl(url) {
     if (!url || typeof url !== "string") return false;
     var s = url.trim();
-    return s.indexOf("data:image/") === 0 || s.indexOf("http://") === 0 || s.indexOf("https://") === 0 || s.indexOf("./") === 0;
+    if (!s) return false;
+    if (
+      s.indexOf("data:image/") === 0 ||
+      s.indexOf("http://") === 0 ||
+      s.indexOf("https://") === 0 ||
+      s.indexOf("blob:") === 0 ||
+      s.indexOf("./") === 0 ||
+      s.indexOf("/") === 0
+    ) {
+      return true;
+    }
+    // 兼容本地相对资源路径（如 assets/xxx.png、Milvus/xxx.webp）
+    if (s.indexOf("/") !== -1 && /\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(s)) {
+      return true;
+    }
+    return false;
+  }
+
+  function normalizeDirectImageUrl(url) {
+    var s = String(url || "").trim();
+    if (!s) return "";
+    if (
+      s.indexOf("data:image/") === 0 ||
+      s.indexOf("http://") === 0 ||
+      s.indexOf("https://") === 0 ||
+      s.indexOf("blob:") === 0 ||
+      s.indexOf("./") === 0 ||
+      s.indexOf("/") === 0
+    ) {
+      return s;
+    }
+    return "./" + s;
+  }
+
+  async function extractImageFromStoreVal(val) {
+    if (!val) return "";
+    if (typeof val === "string") {
+      return isDirectImageUrl(val) ? normalizeDirectImageUrl(val) : "";
+    }
+    if (typeof val === "object") {
+      var candidate = val.avatarData || val.data || val.value || val.url || "";
+      if (typeof candidate === "string" && isDirectImageUrl(candidate)) {
+        return normalizeDirectImageUrl(candidate);
+      }
+      if (candidate && typeof Blob !== "undefined" && candidate instanceof Blob) {
+        val = candidate;
+      }
+    }
+    if (typeof Blob !== "undefined" && val instanceof Blob) {
+      return await new Promise(function (resolve) {
+        var r = new FileReader();
+        r.onload = function () { resolve(typeof r.result === "string" ? r.result : ""); };
+        r.onerror = function () { resolve(""); };
+        r.readAsDataURL(val);
+      });
+    }
+    return "";
   }
 
   async function resolveAvatarForIframe(rawUrl) {
-    if (!rawUrl || typeof rawUrl !== "string") return "";
-    var s = rawUrl.trim();
+    if (rawUrl === undefined || rawUrl === null) return "";
+    var s = String(rawUrl).trim();
     if (!s) return "";
-    if (_avatarCache[s] !== undefined) return _avatarCache[s];
+    if (_avatarCache[s]) return _avatarCache[s];
     if (isDirectImageUrl(s)) {
-      _avatarCache[s] = s;
-      return s;
+      var direct = normalizeDirectImageUrl(s);
+      _avatarCache[s] = direct;
+      return direct;
     }
+
+    var resolved = "";
     try {
+      // 1) 身份配置库头像（idb:persona_avatar_xxx）优先走 personaAvatarStore
+      if (s.indexOf("idb:persona_avatar_") === 0 && global.personaAvatarStore && typeof global.personaAvatarStore.get === "function") {
+        var pVal = await global.personaAvatarStore.get(s);
+        resolved = await extractImageFromStoreVal(pVal);
+        if (resolved) { _avatarCache[s] = resolved; return resolved; }
+      }
+
+      // 2) 宿主全局 resolveAvatarUrl（与情侣空间同源）
+      if (typeof global.resolveAvatarUrl === "function") {
+        var gUrl = await global.resolveAvatarUrl(s, "");
+        resolved = await extractImageFromStoreVal(gUrl);
+        if (resolved) { _avatarCache[s] = resolved; return resolved; }
+      }
+
+      // 3) 宿主 IndexedDB avatarStore（支持去 idb: 前缀、原 key、数字 char.id key）
+      var avStore = global.avatarStore || null;
+      if (avStore && typeof avStore.get === "function") {
+        var keyList = [];
+        var stripped = s.indexOf("idb:") === 0 ? s.slice(4) : s;
+        if (stripped) keyList.push(stripped);
+        if (s !== stripped) keyList.push(s);
+        var numKey = Number(stripped);
+        if (Number.isFinite(numKey) && String(numKey) === stripped) keyList.push(numKey);
+
+        for (var ki = 0; ki < keyList.length; ki++) {
+          var rec = await avStore.get(keyList[ki]);
+          resolved = await extractImageFromStoreVal(rec);
+          if (resolved) { _avatarCache[s] = resolved; return resolved; }
+        }
+      }
+
+      // 4) 兼容旧版 imageStore / dbManager
       if (s.indexOf("idb:") === 0) {
-        var key = s.slice(4);
-        var val = null;
+        var legacyKey = s.slice(4);
+        var legacyVal = null;
         if (global.imageStore && typeof global.imageStore.get === "function") {
-          val = await global.imageStore.get(key);
+          legacyVal = await global.imageStore.get(legacyKey);
         }
-        if (!val && global.dbManager && typeof global.dbManager.get === "function") {
-          val = await global.dbManager.get(key);
+        if (!legacyVal && global.dbManager && typeof global.dbManager.get === "function") {
+          legacyVal = await global.dbManager.get(legacyKey);
         }
-        if (val && typeof val === "string" && isDirectImageUrl(val)) {
-          _avatarCache[s] = val;
-          return val;
+        resolved = await extractImageFromStoreVal(legacyVal);
+        if (resolved) { _avatarCache[s] = resolved; return resolved; }
+      }
+    } catch (_) {}
+
+    // 解析失败不缓存空串，避免竞态锁死空头像
+    return "";
+  }
+
+  async function resolveUserPersonaAvatar(userObj) {
+    if (!userObj) return "";
+    var rawAv = userObj.avatar || "";
+    var rawId = userObj.rawUserId || "";
+    try {
+      if (global.personaAvatarStore) {
+        if (typeof global.personaAvatarStore.get === "function") {
+          if (rawAv) {
+            var v1 = await global.personaAvatarStore.get(rawAv);
+            var r1 = await extractImageFromStoreVal(v1);
+            if (r1) return r1;
+          }
+          if (rawId) {
+            var v2 = await global.personaAvatarStore.get(rawId);
+            var r2 = await extractImageFromStoreVal(v2);
+            if (r2) return r2;
+          }
         }
-        if (val && typeof Blob !== "undefined" && val instanceof Blob) {
-          var dataUrl = await new Promise(function (resolve) {
-            var r = new FileReader();
-            r.onload = function () { resolve(typeof r.result === "string" ? r.result : ""); };
-            r.onerror = function () { resolve(""); };
-            r.readAsDataURL(val);
-          });
-          _avatarCache[s] = dataUrl;
-          return dataUrl;
+        if (typeof global.personaAvatarStore.resolveSync === "function") {
+          var syncVal = global.personaAvatarStore.resolveSync(rawAv, rawId);
+          var rSync = await extractImageFromStoreVal(syncVal);
+          if (rSync) return rSync;
         }
       }
     } catch (_) {}
-    _avatarCache[s] = "";
+    if (rawAv) {
+      var rFallback = await resolveAvatarForIframe(rawAv);
+      if (rFallback) return rFallback;
+    }
+    return "";
+  }
+
+  async function readUserSettingsAvatarMap() {
+    var result = { db: null, xiuyilou: null };
+    try {
+      if (typeof global.openDB !== "function") return result;
+      var db = await global.openDB();
+      if (!db || !db.objectStoreNames || !db.objectStoreNames.contains("user_settings")) return result;
+      result.db = db;
+      result.xiuyilou = await new Promise(function (resolve) {
+        try {
+          var tx = db.transaction("user_settings", "readonly");
+          var req = tx.objectStore("user_settings").get("xiuyilou_avatars");
+          req.onsuccess = function () { resolve((req.result && req.result.value) || null); };
+          req.onerror = function () { resolve(null); };
+        } catch (_) { resolve(null); }
+      });
+    } catch (_) {}
+    return result;
+  }
+
+  async function readRoleAvatarFromUserSettings(db, cidStr) {
+    if (!db || !cidStr) return "";
+    return await new Promise(function (resolve) {
+      try {
+        var tx = db.transaction("user_settings", "readonly");
+        var req = tx.objectStore("user_settings").get("role_avatar_" + cidStr);
+        req.onsuccess = function () { resolve((req.result && req.result.value) || ""); };
+        req.onerror = function () { resolve(""); };
+      } catch (_) { resolve(""); }
+    });
+  }
+
+  async function resolveMessengerCharAvatar(c, pf, extra, cid, cidStr, name, settingsCtx, mansionCustomMap, charAvatarsMap) {
+    // 1) 传讯单聊自定义头像 user_settings -> role_avatar_<charId>
+    if (settingsCtx && settingsCtx.db && cidStr) {
+      var customRoleAv = await readRoleAvatarFromUserSettings(settingsCtx.db, cidStr);
+      if (customRoleAv) {
+        var rRole = await resolveAvatarForIframe(customRoleAv);
+        if (rRole) return rRole;
+      }
+    }
+    // 2) 绣衣楼自定义头像 user_settings -> xiuyilou_avatars[name]
+    if (settingsCtx && settingsCtx.xiuyilou && name && settingsCtx.xiuyilou[name]) {
+      var rXyl = await resolveAvatarForIframe(settingsCtx.xiuyilou[name]);
+      if (rXyl) return rXyl;
+    }
+    // 3) 府邸/观影自定义头像 localStorage -> t8_mansion_custom_avatars
+    if (mansionCustomMap && cidStr) {
+      var mArr = mansionCustomMap[cidStr] || mansionCustomMap[cid];
+      if (Array.isArray(mArr) && mArr.length > 0 && mArr[0]) {
+        var rMan = await resolveAvatarForIframe(mArr[0]);
+        if (rMan) return rMan;
+      }
+    }
+    // 4) 全候选字段 + character_settings + character_avatars + 直接用 char.id 查 avatarStore
+    var candidates = [];
+    if (extra && extra.avatar) candidates.push(extra.avatar);
+    if (c.avatar) candidates.push(c.avatar);
+    if (c.avatarUrl) candidates.push(c.avatarUrl);
+    if (c.avatarData) candidates.push(c.avatarData);
+    if (c.avatarKey) candidates.push(c.avatarKey);
+    if (c.avatarId) candidates.push(c.avatarId);
+    if (pf && pf.avatar) candidates.push(pf.avatar);
+    if (pf && pf.avatarId) candidates.push(pf.avatarId);
+    if (charAvatarsMap && name && charAvatarsMap[name]) candidates.push(charAvatarsMap[name]);
+    if (cidStr) candidates.push(cidStr);
+
+    for (var i = 0; i < candidates.length; i++) {
+      var resolved = await resolveAvatarForIframe(candidates[i]);
+      if (resolved) return resolved;
+    }
     return "";
   }
 
@@ -148,11 +333,16 @@
     }
 
     var charSettings = {};
+    var mansionCustomMap = {};
+    var charAvatarsMap = {};
     try {
       if (global.localStorage) {
         charSettings = safeJsonParse(global.localStorage.getItem("character_settings") || "{}", {});
+        mansionCustomMap = safeJsonParse(global.localStorage.getItem("t8_mansion_custom_avatars") || "{}", {});
+        charAvatarsMap = safeJsonParse(global.localStorage.getItem("character_avatars") || "{}", {});
       }
     } catch (_) {}
+    var settingsCtx = await readUserSettingsAvatarMap();
 
     var seen = {};
     var out = [];
@@ -167,12 +357,11 @@
       if (seen[cidStr]) continue;
 
       var pf = c.profile || {};
-      var extra = charSettings[cidStr] || {};
+      var extra = charSettings[cidStr] || charSettings[cid] || {};
       var name = String(c.name || pf.name || extra.name || "").trim();
       if (!name) continue;
       seen[cidStr] = true;
-      var rawAv = extra.avatar || c.avatar || pf.avatar || "";
-      var resolvedAv = await resolveAvatarForIframe(rawAv);
+      var resolvedAv = await resolveMessengerCharAvatar(c, pf, extra, cid, cidStr, name, settingsCtx, mansionCustomMap, charAvatarsMap);
 
       out.push({
         id: "char_" + cidStr,
@@ -184,9 +373,13 @@
         bio: String(pf.mbti || c.mbti || extra.mbti || pf.personality || c.personality || "传讯名士").slice(0, 48),
         mbti: String(pf.mbti || c.mbti || extra.mbti || ""),
         constellation: String(pf.constellation || c.constellation || extra.constellation || ""),
-        speakingStyle: String(pf.style || pf.speakingStyle || c.style || c.speakingStyle || extra.style || ""),
+        speakingStyle: String(
+          pf.style || pf.speakingStyle || pf.languageStyle || pf.tone ||
+          c.style || c.speakingStyle || c.languageStyle || c.tone ||
+          extra.style || extra.speakingStyle || extra.languageStyle || ""
+        ),
         personality: String(pf.personality || c.personality || extra.personality || ""),
-        background: String(pf.background || pf.description || c.background || extra.background || ""),
+        background: String(pf.background || pf.description || c.background || c.description || extra.background || ""),
         isHostChar: true
       });
     }
@@ -198,7 +391,7 @@
    */
   async function syncIdentities() {
     var user = readActiveUserPersonaSync();
-    user.avatar = await resolveAvatarForIframe(user.avatar);
+    user.avatar = await resolveUserPersonaAvatar(user);
     var characters = await readAllMessengerCharacters();
     return {
       userPersona: user,
@@ -718,10 +911,19 @@
   }
 
   global.StarIsleSeaAI = {
-    version: "1.2.0",
+    version: "1.2.1",
     LIFE_SLICES: LIFE_SLICES,
     syncIdentities: syncIdentities,
     collectCharSeaContext: collectCharSeaContext,
+    readEnabledWorldBook: readEnabledWorldBook,
+    readWorldBookSummary: readEnabledWorldBook,
+    readCompanionCapsules: readCompanionCapsules,
+    readCapsulesForChar: async function (charIdStr, maxChars) {
+      var txt = await readCompanionCapsules(String(charIdStr || "").replace(/^char_/, ""), maxChars || 1000);
+      return txt ? [{ summary: txt }] : [];
+    },
+    readRecentChatTranscript: readRecentChatTranscript,
+    readRecentChatLines: readRecentChatTranscript,
     pickLifeSlice: pickLifeSlice,
     generateCharBottle: generateCharBottle,
     generateSeaWaveBatch: generateSeaWaveBatch,
