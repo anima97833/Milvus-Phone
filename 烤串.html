@@ -1,0 +1,3798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>烟火炙坊 · 烤串研究所 (Skewer Atelier)</title>
+<style>
+  :root {
+    /* 严格遵循方案 13.1 日系手绘食物插画 + 参考图青灰木纹卡片色板 */
+    --bg-page: #F5F0E8;
+    --card-bg: #FFFDF8;
+    --celadon-card: #D6E2E0;
+    --celadon-border: #8FA39E;
+    --celadon-dark: #5B706B;
+    --text-main: #55473B;
+    --text-mid: #7D6B5D;
+    --text-light: #A69586;
+    --border-warm: #DDD2C3;
+    --wood-stick: #BD8C55;
+    --roast-meat: #B66B43;
+    --char-dark: #55382B;
+    --sauce-red: #A9472D;
+    --sauce-soft: #F9EBE6;
+    --accent-gold: #D9A45B;
+    --border-gold: rgba(189, 140, 85, 0.42);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+    background: radial-gradient(circle at 50% 22%, #362B24 0%, #1C1613 100%);
+    font-family: "Songti SC", "STSong", "Hiragino Maru Gothic ProN", "PingFang SC", -apple-system, serif;
+    color: var(--text-main);
+  }
+  #app {
+    display: flex; flex-direction: column; width: 100%; max-width: 540px; height: 100%;
+    margin: 0 auto; position: relative;
+    background: var(--bg-page);
+    box-shadow: 0 0 52px rgba(0, 0, 0, 0.52);
+  }
+
+  /* 顶部导航栏 */
+  .top-header {
+    flex-shrink: 0; padding: 7px 11px 6px;
+    background: linear-gradient(180deg, #FFFDF8 0%, #F4ECE0 100%);
+    border-bottom: 1.5px solid var(--border-warm);
+    box-shadow: 0 2px 10px rgba(85, 71, 59, 0.08);
+    z-index: 20;
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 6px; }
+  .brand-title { font-size: 15px; font-weight: 800; color: var(--text-main); letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .brand-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-warm);
+    background: var(--card-bg); color: var(--text-mid);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-family: inherit; transition: all 0.16s; font-size: 12px; font-weight: 800;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
+  .icon-btn.text-pill { width: auto; padding: 0 9px; border-radius: 14px; font-size: 11px; }
+  .icon-btn.celadon-pill { background: var(--celadon-card); border-color: var(--celadon-border); color: #3D4F4B; }
+
+  /* 名士共创与多串拼盘切换栏 */
+  .coop-bar { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; overflow-x: auto; scrollbar-width: none; }
+  .coop-bar::-webkit-scrollbar { display: none; }
+  .coop-select { flex: 0 0 auto; max-width: 110px; padding: 3px 7px; border-radius: 9px; border: 1px solid var(--border-warm); background: var(--card-bg); color: var(--text-main); font-size: 11px; font-weight: 700; font-family: inherit; }
+  .coop-btn { flex: 0 0 auto; padding: 3px 8px; border-radius: 9px; border: 1px solid var(--sauce-red); background: var(--sauce-soft); color: var(--sauce-red); font-size: 11px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .coop-btn.primary { background: var(--sauce-red); color: #FFF; }
+  .skewer-tabs-right { display: flex; gap: 3px; margin-left: auto; flex-shrink: 0; align-items: center; }
+  .skewer-slot-btn {
+    padding: 2px 7px; border-radius: 8px; border: 1px solid var(--border-warm);
+    background: var(--card-bg); color: var(--text-mid); font-size: 10.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .skewer-slot-btn.active { background: var(--sauce-red); color: #FFF; border-color: #82321D; }
+
+  /* 6 步工艺导航栏 */
+  .stepper {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
+    background: rgba(255, 253, 248, 0.92); border: 1px solid var(--border-warm);
+    border-radius: 14px; padding: 3px; font-size: 10.5px; font-weight: 800; color: var(--text-light);
+  }
+  .step-item {
+    text-align: center; cursor: pointer; padding: 3px 2px; border-radius: 10px;
+    transition: all 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .step-item.active {
+    color: #FFF;
+    background: linear-gradient(135deg, #C45638 0%, #963A22 100%);
+    box-shadow: 0 2px 6px rgba(169, 71, 45, 0.28);
+  }
+  .step-item.done { color: #3D5E57; background: #DCEAE6; }
+
+  /* 中央烤串创作舞台 */
+  .stage-wrap {
+    flex: 1 1 0; min-height: 0; position: relative;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  #skewerCanvas {
+    width: 100%; height: 100%;
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; touch-action: none; display: block;
+  }
+
+  /* 舞台右上角工具条 */
+  .stage-top-tools {
+    position: absolute; top: 9px; right: 10px; z-index: 12;
+    display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .scene-pill {
+    padding: 4px 10px; border-radius: 14px;
+    background: rgba(255, 253, 248, 0.88); backdrop-filter: blur(6px);
+    border: 1px solid var(--border-gold); color: var(--text-main);
+    font-size: 10.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 8px rgba(85, 71, 59, 0.12); transition: all 0.15s;
+  }
+  .scene-pill:active { transform: scale(0.94); }
+  .scene-pill.active { background: var(--sauce-red); color: #FFF; border-color: #7D2F1B; }
+
+  /* 左上角下方：可折叠 6 维烧烤风味与火候状态浮窗（默认仅显示「状态 ▾」，点击展开） */
+  .flavor-hud {
+    position: absolute; left: 10px; top: 44px; z-index: 15;
+    background: rgba(255, 253, 248, 0.92); backdrop-filter: blur(7px);
+    border: 1px solid var(--border-gold); border-radius: 13px;
+    padding: 6px 8px; color: var(--text-main); font-size: 9.5px;
+    display: flex; flex-direction: column; gap: 4px; min-width: 150px; max-width: 210px;
+    box-shadow: 0 4px 14px rgba(85, 71, 59, 0.14);
+    pointer-events: auto;
+  }
+  .flavor-hud.collapsed {
+    min-width: 0; padding: 0; border-radius: 999px;
+    background: rgba(255, 253, 248, 0.86);
+  }
+  .flavor-hud-toggle {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 5px;
+    width: 100%; border: none; background: transparent; color: var(--text-main);
+    font-size: 10.5px; font-weight: 800; font-family: inherit; cursor: pointer;
+    padding: 1px 2px; line-height: 1.2; white-space: nowrap;
+  }
+  .flavor-hud.collapsed .flavor-hud-toggle { padding: 4px 9px; }
+  .hud-caret { display: inline-block; font-size: 10px; color: var(--sauce-red); transition: transform 0.18s ease; }
+  .flavor-hud:not(.collapsed) .hud-caret { transform: rotate(180deg); }
+  .flavor-hud-body { display: flex; flex-direction: column; gap: 2.5px; padding-top: 2px; border-top: 1px dashed rgba(176, 141, 102, 0.35); }
+  .flavor-hud.collapsed .flavor-hud-body { display: none; }
+  .flavor-tags-line { display: flex; gap: 3px; flex-wrap: wrap; margin-bottom: 2px; }
+  .flavor-mini-tag { background: var(--sauce-soft); color: var(--sauce-red); border-radius: 6px; padding: 1px 5px; font-size: 9px; font-weight: 800; }
+  .flavor-row { display: flex; align-items: center; gap: 4px; }
+  .flavor-lbl { width: 28px; color: var(--text-mid); font-weight: 800; }
+  .flavor-bar { flex: 1; height: 4px; background: rgba(85, 71, 59, 0.12); border-radius: 3px; overflow: hidden; }
+  .flavor-fill { height: 100%; border-radius: 3px; transition: width 0.25s ease; }
+
+  /* 舞台底边单行精简操作提示条（不换行、不与状态栏重叠、不遮挡烤串） */
+  .stage-hint-pill {
+    position: absolute; left: 8px; right: 8px; bottom: 5px; z-index: 12;
+    padding: 3px 10px; border-radius: 999px;
+    background: rgba(255, 253, 248, 0.82); backdrop-filter: blur(6px);
+    border: 1px solid var(--border-gold); color: var(--text-mid);
+    font-size: 10px; font-weight: 700; pointer-events: none;
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 2px 8px rgba(85, 71, 59, 0.08);
+  }
+  @media (max-width: 480px) {
+    .flavor-hud { left: 8px; top: 42px; }
+    .stage-hint-pill { font-size: 9.5px; padding: 2.5px 8px; bottom: 4px; }
+  }
+
+  /* 底部手绘风控制坞 */
+  .bottom-dock {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #FFFDF8 0%, #F2E8DA 100%);
+    border-top: 1.5px solid var(--border-gold);
+    border-radius: 20px 20px 0 0;
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 26px rgba(85, 71, 59, 0.14);
+    z-index: 20; display: flex; flex-direction: column; gap: 6px;
+  }
+  .dock-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .dock-instruction { font-size: 12.5px; font-weight: 800; color: var(--text-main); letter-spacing: 0.3px; }
+  .dock-sub-tabs { display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .dock-sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tab {
+    padding: 3px 9px; border-radius: 11px; border: 1px solid var(--border-warm);
+    background: #FFF; color: var(--text-mid); font-size: 10.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap;
+  }
+  .sub-tab.active { background: var(--sauce-red); color: #FFF; border-color: #7D2F1B; }
+
+  /* 参考图同款：浅青灰木纹手绘食材卡片滚动区 */
+  .options-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; align-items: stretch; }
+  .options-scroll::-webkit-scrollbar { display: none; }
+  .thumb-card {
+    flex: 0 0 auto; min-width: 72px; padding: 5px 7px; border-radius: 12px;
+    /* 参考图标志性的浅青灰木纹卡片底色与柔和墨线框 */
+    background: linear-gradient(180deg, #DDE7E5 0%, #CFE0DD 100%);
+    border: 1.5px solid var(--celadon-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 5px rgba(85, 71, 59, 0.08);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; transition: all 0.16s; position: relative;
+  }
+  .thumb-card:active { transform: scale(0.94); }
+  .thumb-card.active {
+    border-color: var(--sauce-red);
+    background: linear-gradient(180deg, #FFF5EE 0%, #F9E5D8 100%);
+    box-shadow: 0 3px 10px rgba(169, 71, 45, 0.22);
+  }
+  .thumb-card canvas { display: block; }
+  .thumb-label { font-size: 11px; font-weight: 800; color: #3F352C; white-space: nowrap; }
+  .thumb-sub { font-size: 9px; color: #6E6257; white-space: nowrap; }
+
+  /* 滑块参数控制网格 */
+  .sliders-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px 10px;
+    background: rgba(255, 253, 248, 0.86); border: 1px solid var(--border-warm);
+    border-radius: 13px; padding: 6px 10px;
+  }
+  .slider-item { display: flex; align-items: center; gap: 5px; font-size: 10.5px; }
+  .slider-item label { width: 48px; font-weight: 800; color: var(--text-mid); flex-shrink: 0; }
+  .slider-item input[type="range"] { flex: 1; accent-color: var(--sauce-red); height: 4px; cursor: pointer; min-width: 0; }
+  .slider-num {
+    width: 32px; border: 1px solid var(--border-warm); border-radius: 6px; background: #FFF;
+    text-align: center; font-size: 10px; font-weight: 800; color: var(--text-main); padding: 1px 0; font-family: inherit;
+  }
+
+  /* 底部操作行 */
+  .dock-action-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .dock-action-row::-webkit-scrollbar { display: none; }
+  .small-pill-btn {
+    padding: 5px 10px; border-radius: 13px; border: 1.2px solid var(--border-warm);
+    background: var(--card-bg); color: var(--text-mid);
+    font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .small-pill-btn:active { transform: scale(0.95); }
+  .small-pill-btn.active { border-color: var(--celadon-dark); background: var(--celadon-card); color: #2C403B; }
+  .small-pill-btn.danger { color: var(--sauce-red); border-color: #E8B8AC; background: #FFF6F4; }
+  .primary-next-btn {
+    margin-left: auto; padding: 6px 14px; border-radius: 15px;
+    border: 1.5px solid #7D2F1B;
+    background: linear-gradient(135deg, #C7573B 0%, #993820 100%);
+    color: #FFF; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    box-shadow: 0 3px 9px rgba(153, 56, 32, 0.25);
+  }
+  .primary-next-btn:active { transform: scale(0.96); }
+
+  /* 名士对话气泡 */
+  .coop-speaker-pill { position: absolute; left: 10px; top: 10px; z-index: 18; display: none; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent-gold); background: rgba(255, 252, 245, 0.95); color: var(--sauce-red); font-size: 11px; font-weight: 800; cursor: pointer; }
+  .coop-speaker-pill.show { display: inline-flex; }
+  .coop-bubble { position: absolute; left: 12px; right: 12px; top: 10px; z-index: 19; background: rgba(255, 253, 248, 0.97); border: 1.5px solid var(--accent-gold); border-radius: 16px; padding: 9px 12px; box-shadow: 0 10px 28px rgba(85, 71, 59, 0.24); display: none; flex-direction: column; gap: 5px; }
+  .coop-bubble.show { display: flex; }
+
+  /* 弹窗与参考图同款 4×4 烤串图鉴网格 */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(28, 22, 18, 0.64); backdrop-filter: blur(5px); z-index: 50; display: none; align-items: center; justify-content: center; padding: 12px; }
+  .modal-overlay.show { display: flex; }
+  .card-modal { width: 100%; max-width: 430px; background: var(--bg-page); border-radius: 22px; border: 1.5px solid var(--border-gold); padding: 14px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.38); display: flex; flex-direction: column; gap: 9px; max-height: 92dvh; overflow-y: auto; align-items: center; }
+
+  /* 参考图 4 列青灰木纹图鉴网格 */
+  .encyclopedia-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%;
+    max-height: 62dvh; overflow-y: auto; padding: 4px 2px;
+  }
+  .encyc-card {
+    background: linear-gradient(180deg, #DCE6E4 0%, #CBD9D6 100%);
+    border: 2px solid #8A9995;
+    border-radius: 10px;
+    padding: 6px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; transition: all 0.16s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.65), 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .encyc-card:hover, .encyc-card:active {
+    transform: translateY(-2px);
+    border-color: var(--sauce-red);
+    box-shadow: 0 4px 12px rgba(169, 71, 45, 0.24);
+  }
+  .encyc-card canvas { width: 72px; height: 88px; display: block; }
+  .encyc-title { font-size: 10.5px; font-weight: 800; color: #3B322B; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+
+  .card-input, .card-textarea { width: 100%; border: 1px solid var(--border-warm); background: #FFF; border-radius: 10px; padding: 7px 10px; font-size: 12.5px; color: var(--text-main); font-family: inherit; outline: none; }
+  .card-textarea { resize: none; height: 52px; line-height: 1.45; }
+  .sig-pad-wrap { width: 100%; border: 1px dashed var(--text-light); border-radius: 10px; background: #FFF; position: relative; height: 66px; overflow: hidden; }
+  #sigCanvas { width: 100%; height: 100%; touch-action: none; display: block; }
+  .sig-hint { position: absolute; top: 4px; left: 8px; font-size: 10px; color: var(--text-light); pointer-events: none; }
+  .sig-clear { position: absolute; top: 4px; right: 6px; font-size: 10px; padding: 2px 7px; border-radius: 7px; background: var(--bg-page); border: 1px solid var(--border-warm); color: var(--text-mid); cursor: pointer; }
+  .poster-img { width: 100%; max-width: 310px; border-radius: 12px; border: 1.5px solid var(--border-gold); box-shadow: 0 10px 26px rgba(85, 71, 59, 0.2); background: repeating-conic-gradient(#EFE8DC 0% 25%, #FFF 0% 50%) 50% / 16px 16px; }
+  .btn-roast-large { width: 100%; padding: 10px; border-radius: 14px; border: 1.5px solid #7D2F1B; background: linear-gradient(135deg, #C7573B 0%, #993820 100%); color: #FFF; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .btn-outline-large { width: 100%; padding: 8px; border-radius: 13px; border: 1.2px solid var(--border-warm); background: #FFF; color: var(--text-main); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .history-list { width: 100%; display: flex; flex-direction: column; gap: 8px; max-height: 60dvh; overflow-y: auto; }
+  .history-card { display: flex; gap: 9px; align-items: center; background: #FFF; border: 1.2px solid var(--border-warm); border-radius: 13px; padding: 8px; }
+  .history-thumb { width: 54px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-warm); flex-shrink: 0; background: #F5EFE6; }
+  .history-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .history-title { font-size: 12.5px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-desc { font-size: 10.5px; color: var(--text-mid); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .history-time { font-size: 9.5px; color: var(--text-light); }
+  .history-ops { display: flex; flex-direction: column; gap: 4px; }
+
+  @media (max-height: 750px) {
+    .top-header { padding: 5px 10px 4px; }
+    .header-row { margin-bottom: 3px; }
+    .brand-title { font-size: 13.5px; }
+    .coop-bar { margin-bottom: 3px; }
+    .stepper { font-size: 9.5px; padding: 2px; }
+    .step-item { padding: 2px 1px; }
+    .bottom-dock { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); gap: 4px; }
+    .thumb-card { min-width: 64px; padding: 4px 5px; }
+    .sliders-grid { padding: 4px 8px; gap: 4px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- 顶部导航栏 -->
+  <header class="top-header">
+    <div class="header-row">
+      <div class="brand-title">
+        <button class="icon-btn" id="backToWorkshopBtn" title="返回工坊" style="width:25px;height:25px;font-size:13px;">‹</button>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <line x1="12" y1="2" x2="12" y2="22" stroke="#9C6B3B" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="10" y="18" width="4" height="4.5" rx="1.5" fill="#C89B68" stroke="#55382B" stroke-width="1.3"/>
+          <rect x="7" y="5" width="10" height="4" rx="1.8" fill="#D96B43" stroke="#55382B" stroke-width="1.3"/>
+          <circle cx="12" cy="11.5" r="2.8" fill="#E8B84B" stroke="#55382B" stroke-width="1.3"/>
+          <rect x="7.5" y="14" width="9" height="3.5" rx="1.5" fill="#B84B32" stroke="#55382B" stroke-width="1.3"/>
+        </svg>
+        <span>烟火炙坊 · 烤串研究所</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn text-pill celadon-pill" id="openEncyclopediaBtn" title="打开参考图同款16宫格烤串图鉴">烤串图鉴</button>
+        <button class="icon-btn" id="undoBtn" title="撤销 (Ctrl+Z)" disabled>↶</button>
+        <button class="icon-btn" id="redoBtn" title="重做 (Ctrl+Y)" disabled>↷</button>
+        <button class="icon-btn text-pill" id="openHistoryBtn">作品集</button>
+        <button class="icon-btn" id="soundToggleBtn" title="滋滋烤肉音效">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        </button>
+        <button class="icon-btn" id="resetGameBtn" title="清空重串">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 名士共创与多串拼盘切换栏 -->
+    <div class="coop-bar" id="coopBar">
+      <select class="coop-select" id="coopCharSelect"><option value="">夜宵食客…</option></select>
+      <select class="coop-select" id="coopModeSelect" style="max-width:110px;">
+        <option value="user_make_char_eat">我烤·TA撸串</option>
+        <option value="relay_coop">你一串·TA一刷</option>
+        <option value="char_make_user_eat">TA烤·招待我</option>
+      </select>
+      <button class="coop-btn" id="coopSwapTurnBtn" style="display:none;">我先手</button>
+      <button class="coop-btn primary" id="coopActionBtn" style="display:none;">请TA烤一串</button>
+
+      <div class="skewer-tabs-right" id="skewerSlotsBar">
+        <button type="button" class="skewer-slot-btn active" data-slot="0">第1串</button>
+        <button type="button" class="skewer-slot-btn" data-slot="1">第2串</button>
+        <button type="button" class="skewer-slot-btn" data-slot="2">第3串</button>
+        <button type="button" class="skewer-slot-btn" id="platterToggleBtn" title="三串同盘展示">拼盘</button>
+      </div>
+    </div>
+
+    <!-- 6 步研发工艺导航 -->
+    <div class="stepper" id="stepperBar">
+      <span class="step-item active" data-step="0">01 选签图鉴</span>
+      <span class="step-item" data-step="1">02 挑食材</span>
+      <span class="step-item" data-step="2">03 自由串制</span>
+      <span class="step-item" data-step="3">04 刷酱调味</span>
+      <span class="step-item" data-step="4">05 炭火烤制</span>
+      <span class="step-item" data-step="5">06 创意上传</span>
+    </div>
+  </header>
+
+  <!-- 中央烤串实时渲染舞台 -->
+  <div class="stage-wrap">
+    <canvas id="skewerCanvas" width="720" height="820"></canvas>
+
+    <!-- 舞台右上角：炭火动态炙烤 / 自动整理间距 / 背景切换 -->
+    <div class="stage-top-tools">
+      <button type="button" class="scene-pill" id="liveGrillBtn" title="开启炭火滋滋冒油与动态焦香炙烤">🔥 炭火炙烤</button>
+      <button type="button" class="scene-pill" id="tidySkewerBtn" title="按每块食材真实包围盒高度自动紧密排布">📏 整理串距</button>
+      <button type="button" class="scene-pill" id="sceneThemeBtn">背景：青灰木案</button>
+    </div>
+
+    <!-- 左上角下方：可折叠 6 维烧烤风味状态面板（默认收起仅显示「状态 ▾」） -->
+    <div class="flavor-hud collapsed" id="flavorHud">
+      <button type="button" class="flavor-hud-toggle" id="flavorHudToggle" aria-expanded="false">
+        <span>状态</span>
+        <span class="hud-caret">▾</span>
+      </button>
+      <div class="flavor-hud-body" id="flavorHudBody">
+        <div class="flavor-tags-line" id="flavorTagsLine">
+          <span class="flavor-mini-tag">原味鲜切</span>
+        </div>
+        <div class="flavor-row"><span class="flavor-lbl">孜然</span><div class="flavor-bar"><div class="flavor-fill" id="barCumin" style="width:0%;background:#A66E38;"></div></div></div>
+        <div class="flavor-row"><span class="flavor-lbl">香辣</span><div class="flavor-bar"><div class="flavor-fill" id="barChili" style="width:0%;background:#D94230;"></div></div></div>
+        <div class="flavor-row"><span class="flavor-lbl">蒜香</span><div class="flavor-bar"><div class="flavor-fill" id="barGarlic" style="width:0%;background:#E6B84C;"></div></div></div>
+        <div class="flavor-row"><span class="flavor-lbl">酱甜</span><div class="flavor-bar"><div class="flavor-fill" id="barSweet" style="width:0%;background:#C95D3A;"></div></div></div>
+        <div class="flavor-row"><span class="flavor-lbl">咸鲜</span><div class="flavor-bar"><div class="flavor-fill" id="barSalty" style="width:0%;background:#6A948B;"></div></div></div>
+        <div class="flavor-row"><span class="flavor-lbl">芝麻</span><div class="flavor-bar"><div class="flavor-fill" id="barSesame" style="width:0%;background:#D9B882;"></div></div></div>
+      </div>
+    </div>
+
+    <!-- 右下角操作提示 -->
+    <div class="stage-hint-pill" id="stageHintPill">点击食材卡串入竹签 · 在舞台上下拖动可自由调整每块位置</div>
+
+    <!-- 名士共创气泡 -->
+    <button class="coop-speaker-pill" id="coopSpeakerPill" type="button">
+      <span id="coopPillName">食客</span><span style="font-size:10px;">▸</span>
+    </button>
+    <div class="coop-bubble" id="coopBubble">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:800;color:var(--sauce-red);" id="coopBubbleName">食客</span>
+          <span style="font-size:10px;padding:1px 7px;border-radius:999px;background:var(--sauce-soft);color:var(--sauce-red);font-weight:700;" id="coopBubbleTag">炙烤中</span>
+        </div>
+        <button type="button" id="coopBubbleCollapseBtn" style="border:none;background:transparent;color:var(--text-mid);font-size:11px;font-weight:700;cursor:pointer;">收起 ▴</button>
+      </div>
+      <div id="coopBubbleText" style="font-size:12px;line-height:1.55;color:var(--text-main);"></div>
+      <div id="coopStepActions" style="display:none;gap:6px;margin-top:6px;">
+        <button type="button" class="small-pill-btn" id="coopNextStepBtn" style="flex:1;background:var(--sauce-red);color:#FFF;border-color:#7D2F1B;">看下一步</button>
+        <button type="button" class="small-pill-btn" id="coopSkipAllBtn">直达成品</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部动态控制坞 -->
+  <div class="bottom-dock" id="bottomDock"></div>
+</div>
+
+<!-- 隐藏的自定义食材图片上传控件 -->
+<input type="file" id="customIngInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
+
+<!-- 参考图同款 16 宫格烤串图鉴弹窗 -->
+<div class="modal-overlay" id="encyclopediaModal">
+  <div class="card-modal" style="max-width:460px;">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--text-main);">📖 烤串图鉴 · 16款招牌手绘串品</h3>
+      <button class="icon-btn" id="closeEncyclopediaBtn">×</button>
+    </div>
+    <div style="font-size:11px;color:var(--text-mid);width:100%;">点击任意图鉴卡片，即可生成一份可自由拆改的烤串副本：</div>
+    <div class="encyclopedia-grid" id="encyclopediaGrid"></div>
+  </div>
+</div>
+
+<!-- 题写菜单卡与落款弹窗 -->
+<div class="modal-overlay" id="cardModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--text-main);">深夜食堂 · 封存烤串作品卡</h3>
+      <button class="icon-btn" id="closeCardModalBtn">×</button>
+    </div>
+    <input type="text" class="card-input" id="recipeTitleInput" maxlength="16" placeholder="为这串烧烤命名" value="炭火秘制五花肉大串">
+    <input type="text" class="card-input" id="recipeToInput" maxlength="18" placeholder="招待知音" value="致：深夜撸串知己">
+    <textarea class="card-textarea" id="recipeMsgInput" maxlength="90" placeholder="烧烤风味说明（自动生成，可自由编辑）"></textarea>
+
+    <div style="width:100%;display:flex;gap:6px;align-items:center;font-size:11px;color:var(--text-mid);">
+      <span style="font-weight:800;">导出格式：</span>
+      <button type="button" class="sub-tab active" data-expbg="card">手绘菜单分享卡</button>
+      <button type="button" class="sub-tab" data-expbg="transparent">透明背景烤串 PNG</button>
+      <button type="button" class="sub-tab" data-expbg="scene">带木纹案板全图</button>
+    </div>
+
+    <div class="sig-pad-wrap">
+      <span class="sig-hint">在此挥毫落款摊主签名（支持笔速粗细压感）</span>
+      <button class="sig-clear" id="clearSigBtn">重签</button>
+      <canvas id="sigCanvas" width="340" height="66"></canvas>
+    </div>
+    <button type="button" class="btn-roast-large" id="saveCardBtn">生成高清烤串卡并存入作品集</button>
+  </div>
+</div>
+
+<!-- 成品海报与导出弹窗 -->
+<div class="modal-overlay" id="posterModal">
+  <div class="card-modal">
+    <div style="display:flex;gap:6px;width:100%;">
+      <button type="button" class="sub-tab active" id="posterTabCard" style="flex:1;">成品纪念卡</button>
+      <button type="button" class="sub-tab" id="posterTabNotes" style="flex:1;">TA 的选料心意</button>
+    </div>
+    <div id="posterCardPane" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <img id="posterImage" class="poster-img" alt="烤串作品卡">
+      <div style="font-size:12.5px;font-weight:800;color:var(--text-main);text-align:center;" id="posterFlavorLine">炭火焦香，油润入味。</div>
+      <div id="posterReviewBox" style="display:none;width:100%;background:#FFF7F2;border:1.2px solid #E5B8A8;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.55;"></div>
+      <div id="posterFeedbackRow" style="display:none;width:100%;gap:6px;align-items:center;">
+        <input type="text" class="card-input" id="userFeedbackInput" maxlength="60" placeholder="写一句试吃感想发给TA..." style="flex:1;padding:6px 9px;font-size:12px;">
+        <button type="button" class="small-pill-btn" id="sendFeedbackBtn" style="background:var(--sauce-red);color:#FFF;border-color:#7D2F1B;padding:6px 10px;">回应</button>
+      </div>
+    </div>
+    <div id="posterNotesPane" style="display:none;width:100%;max-height:280px;overflow-y:auto;background:#FFFDF9;border:1px solid #E5D6C8;border-radius:12px;padding:10px;font-size:12px;line-height:1.6;color:var(--text-main);"></div>
+    <button type="button" class="btn-roast-large" id="downloadPosterBtn">下载高清 PNG 作品 ↓</button>
+    <div style="display:flex;gap:6px;width:100%;">
+      <button type="button" class="btn-outline-large" id="askCharTasteBtn" style="flex:1;font-size:11.5px;padding:8px 5px;">请TA试吃</button>
+      <button type="button" class="btn-outline-large" id="saveBackpackBtn" style="flex:0.85;font-size:11.5px;padding:8px 5px;">收入行囊</button>
+      <button type="button" class="btn-outline-large" id="openForwardModalBtn" style="flex:0.95;font-size:11.5px;padding:8px 5px;">请好友撸串</button>
+    </div>
+    <div style="display:flex;gap:8px;width:100%;">
+      <button type="button" class="btn-outline-large" id="continueEditBtn" style="flex:1;">继续加料</button>
+      <button type="button" class="btn-outline-large" id="remakeBtn" style="flex:1;">再烤一串</button>
+    </div>
+    <div id="posterActionToast" style="font-size:11px;color:var(--sauce-red);font-weight:700;min-height:14px;"></div>
+  </div>
+</div>
+
+<!-- 作品收藏馆弹窗 (IndexedDB) -->
+<div class="modal-overlay" id="historyModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--text-main);">炙坊作品集 · 历史烤串与配方</h3>
+      <button class="icon-btn" id="closeHistoryModalBtn">×</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="modal-overlay" id="forwardModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--text-main);">深夜传串 · 请好友撸串</h3>
+      <button class="icon-btn" id="closeForwardModalBtn">×</button>
+    </div>
+    <select class="card-input" id="forwardCharSelect"><option value="">选择好友</option></select>
+    <input type="text" class="card-input" id="forwardNoteInput" maxlength="40" placeholder="附上一句夜宵招呼" value="刚下炭火的秘制烤串，撒满了孜然辣椒面，趁热吃！">
+    <button type="button" class="btn-roast-large" id="confirmForwardBtn">送出烤串</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+   * 0. 基础数学工具与炭火滋滋声学引擎 (Web Audio 拟真烤肉滋滋声/刷酱/穿签声)
+   * ============================================================================ */
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `skw_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+  function hexToRgb(hex) {
+    const h = String(hex || '#B66B43').replace('#', '');
+    return [parseInt(h.slice(0, 2), 16) || 182, parseInt(h.slice(2, 4), 16) || 107, parseInt(h.slice(4, 6), 16) || 67];
+  }
+  function rgbCss(r, g, b, a = 1) {
+    return `rgba(${Math.round(clamp(r, 0, 255))},${Math.round(clamp(g, 0, 255))},${Math.round(clamp(b, 0, 255))},${clamp(a, 0, 1).toFixed(3)})`;
+  }
+  function createSeededRandom(seed = 12345) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  class GrillSoundEngine {
+    constructor() { this.ctx = null; this.enabled = true; this.lastBrush = 0; }
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+    playSkewerPierce() {
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(480, now + 0.09);
+      g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.12);
+    }
+    playSizzle(duration = 0.22) {
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const len = Math.floor(this.ctx.sampleRate * duration);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.sin((i / len) * Math.PI);
+        d[i] = (Math.random() * 2 - 1) * env * 0.32;
+      }
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1850 + Math.random() * 600, now); bp.Q.value = 1.8;
+      const g = this.ctx.createGain(); g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.002, now + duration);
+      src.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+      src.start(now);
+    }
+    playBrushSauce() {
+      const nowMs = performance.now();
+      if (nowMs - this.lastBrush < 70) return;
+      this.lastBrush = nowMs;
+      this.playSizzle(0.12);
+    }
+    playPop(freq = 540) {
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq * 0.8, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.08);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.1);
+    }
+    playChime() {
+      if (!this.enabled) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.playPop(f), i * 80));
+    }
+  }
+  const sfx = new GrillSoundEngine();
+
+  /* ============================================================================
+   * 1. 核心数据目录：场景背景、签子类型、6大类24种手绘立体食材、参考图16款图鉴
+   * ============================================================================ */
+  const SCENE_THEMES = [
+    { id: 'celadon_wood', name: '青灰木案', bgTop: '#DDE6E4', bgMid: '#CFDCD9', bgBot: '#BCCBC8', strokeCol: 'rgba(105, 128, 122, 0.22)', isCeladonCard: true },
+    { id: 'warm_paper', name: '暖米手账', bgTop: '#F8F3EB', bgMid: '#EFE6D8', bgBot: '#E2D5C1', strokeCol: 'rgba(165, 140, 110, 0.18)' },
+    { id: 'charcoal_grill', name: '炭火铁网', bgTop: '#2B2320', bgMid: '#211A17', bgBot: '#17110F', strokeCol: 'rgba(235, 110, 45, 0.22)', isGrill: true },
+    { id: 'bamboo_mat', name: '竹编食盘', bgTop: '#E8D9B8', bgMid: '#DBC69C', bgBot: '#C7AE7E', strokeCol: 'rgba(130, 96, 52, 0.22)', isBamboo: true }
+  ];
+
+  // 6 种签子（包含参考图中标志性的带木柄握把竹签 & 锡纸托盘无签模式）
+  const STICK_TYPES = [
+    { id: 'handle_bamboo', name: '木柄竹签', sub: '图鉴同款握把', width: 8, color1: '#DFC18D', color2: '#A67B44', hasHandle: true },
+    { id: 'classic_bamboo', name: '修长青竹签', sub: '传统细竹签', width: 7, color1: '#E5CA99', color2: '#B58950', hasHandle: false },
+    { id: 'dark_bamboo', name: '碳化老竹签', sub: '深褐耐烤', width: 8, color1: '#8F6239', color2: '#59381C', hasHandle: true },
+    { id: 'iron_skewer', name: '冷轧扁铁签', sub: '东北大串铁签', width: 9, color1: '#E6ECEF', color2: '#7D8B94', isIron: true, hasHandle: true },
+    { id: 'flat_paddle', name: '日式扁木签', sub: '关东烧鸟签', width: 12, color1: '#E8C996', color2: '#B3884E', hasHandle: true },
+    { id: 'foil_tray', name: '锡纸托盘', sub: '烤脑花/海鲜船', width: 0, color1: 'transparent', color2: 'transparent', isFoilMode: true }
+  ];
+
+  // 六大类 24 种食材配置（完全覆盖参考图 4×4 网格中的所有特殊造型食材与经典烧烤食材！）
+  const INGREDIENT_CATALOG = [
+    // A. 肉类 (meat)
+    { id: 'pork_belly', name: '厚切五花肉', category: 'meat', shape: 'pork_belly_cube', w: 66, h: 52, thickness: 13, color: '#C96850', tag: '红白肥瘦三层' },
+    { id: 'lamb_chunk', name: '脆骨羊肉块', category: 'meat', shape: 'jagged_meat', w: 62, h: 54, thickness: 14, color: '#B85A3A', tag: '图1第2款脆骨肉' },
+    { id: 'chicken_wing', name: '黄金烤鸡翅', category: 'meat', shape: 'chicken_wing', w: 92, h: 52, thickness: 14, color: '#D6893E', tag: '图1第5款弯翘翅' },
+    { id: 'enoki_bacon', name: '金针菇培根卷', category: 'meat', shape: 'enoki_roll', w: 78, h: 46, thickness: 13, color: '#C44D34', tag: '图1第6款金针卷' },
+    { id: 'scallion_meat', name: '大葱烤肉段', category: 'meat', shape: 'scallion_roll', w: 54, h: 64, thickness: 13, color: '#B84A2C', tag: '图1第9款葱段卷' },
+    { id: 'beef_cube', name: '雪花牛肉粒', category: 'meat', shape: 'irregular_cube', w: 58, h: 50, thickness: 14, color: '#8F3D2B', tag: '大理石纹肌理' },
+    { id: 'sausage_link', name: '脆皮开花肠', category: 'meat', shape: 'sausage_cut', w: 54, h: 62, thickness: 14, color: '#C94436', tag: '斜刀开花烤痕' },
+    { id: 'foil_pork_brain', name: '锡纸烤猪脑', category: 'meat', shape: 'foil_long_brain', w: 108, h: 210, thickness: 16, color: '#E07845', tag: '图1第1款锡纸盘' },
+
+    // B. 海鲜类 (seafood)
+    { id: 'golden_fishball', name: '黄金炸鱼丸', category: 'seafood', shape: 'bumpy_ball', w: 66, h: 62, thickness: 15, color: '#D9893B', tag: '图1第7款大丸子' },
+    { id: 'whole_crab', name: '香辣烤整蟹', category: 'seafood', shape: 'whole_crab', w: 112, h: 74, thickness: 15, color: '#D95B30', tag: '图1第14款整蟹' },
+    { id: 'whole_grilled_fish', name: '焦香烤全鱼', category: 'seafood', shape: 'whole_fish', w: 106, h: 215, thickness: 16, color: '#C98A3A', tag: '图1第15款柠檬鱼' },
+    { id: 'foil_seafood_mix', name: '锡纸海鲜船', category: 'seafood', shape: 'foil_seafood_boat', w: 116, h: 225, thickness: 16, color: '#E07A3E', tag: '图1第13款虾贝菇' },
+    { id: 'grilled_prawn', name: '凤尾大明虾', category: 'seafood', shape: 'curved_prawn', w: 78, h: 56, thickness: 12, color: '#E86F38', tag: '弯虾红壳焦香' },
+    { id: 'squid_tentacle', name: '铁板鱿鱼须', category: 'seafood', shape: 'squid_legs', w: 86, h: 64, thickness: 11, color: '#C95A42', tag: '卷曲吸盘须' },
+
+    // C. 蔬菜与菌菇 (veg)
+    { id: 'coiled_pepper', name: '盘卷虎皮青椒', category: 'veg', shape: 'spiral_pepper', w: 112, h: 110, thickness: 13, color: '#6E8F38', tag: '图1第4款盘旋椒' },
+    { id: 'sweet_potato', name: '爆瓤烤红薯', category: 'veg', shape: 'split_potato', w: 96, h: 175, thickness: 18, color: '#6E3D34', tag: '图1第3款金瓤薯' },
+    { id: 'shiitake_cap', name: '十字花刀香菇', category: 'veg', shape: 'shiitake_star', w: 64, h: 56, thickness: 13, color: '#6B4835', tag: '奶油十字花纹' },
+    { id: 'green_pepper_pc', name: '翠绿青椒片', category: 'veg', shape: 'rounded_tile', w: 56, h: 42, thickness: 9, color: '#5E9E42', tag: '清脆解腻' },
+    { id: 'corn_cob', name: '甜糯玉米段', category: 'veg', shape: 'corn_wheel', w: 64, h: 52, thickness: 15, color: '#F2C138', tag: '饱满金黄玉米粒' },
+    { id: 'lotus_root', name: '脆爽莲藕片', category: 'veg', shape: 'lotus_wheel', w: 66, h: 62, thickness: 10, color: '#E8D5BC', tag: '九孔透亮藕片' },
+
+    // D. 豆制品与面点主食 (tofu_staple)
+    { id: 'puffed_rice_cake', name: '软糯白年糕', category: 'tofu_staple', shape: 'puffed_mochi', w: 56, h: 78, thickness: 13, color: '#F2E3C9', tag: '图1第10款烤年糕' },
+    { id: 'golden_tofu_cube', name: '黄金臭豆腐块', category: 'tofu_staple', shape: 'tofu_square', w: 58, h: 56, thickness: 13, color: '#E8AD4A', tag: '图1第11款方豆腐' },
+    { id: 'stuffed_stinky_tofu', name: '夹菜大臭豆腐', category: 'tofu_staple', shape: 'stuffed_tofu_pocket', w: 96, h: 136, thickness: 15, color: '#D99B48', tag: '图1第12款夹菜腐' },
+    { id: 'spiral_gluten', name: '螺旋烤面筋', category: 'tofu_staple', shape: 'spiral_gluten', w: 62, h: 88, thickness: 14, color: '#C96A38', tag: '弹牙螺旋纹' },
+
+    // E. 水果与创意甜品 (creative)
+    { id: 'pineapple_wedge', name: '焦糖烤菠萝', category: 'creative', shape: 'rounded_tile', w: 64, h: 52, thickness: 12, color: '#F2B830', tag: '酸甜焦糖果香' },
+    { id: 'marshmallow_roast', name: '流心烤棉花糖', category: 'creative', shape: 'puffed_mochi', w: 58, h: 54, thickness: 14, color: '#FFF8F0', tag: '外焦里嫩拉丝' }
+  ];
+
+  // 参考图 4×4 全部 16 款招牌烤串图鉴预设（点击任一卡片即可复制一份可编辑的烤串到舞台）
+  const ENCYCLOPEDIA_PRESETS = [
+    { id: 'enc_01', name: '锡纸烤猪脑', stick: 'foil_tray', items: ['foil_pork_brain'], roast: 0.55, sauce: 0.85, chili: 75, scallion: 80 },
+    { id: 'enc_02', name: '脆骨羊肉串', stick: 'handle_bamboo', items: ['lamb_chunk', 'lamb_chunk', 'lamb_chunk', 'lamb_chunk'], roast: 0.52, sauce: 0.65, cumin: 85, chili: 65 },
+    { id: 'enc_03', name: '爆瓤烤红薯', stick: 'foil_tray', items: ['sweet_potato'], roast: 0.60, sauce: 0.15, sweet: 90, cumin: 0, chili: 0 },
+    { id: 'enc_04', name: '盘卷虎皮青椒', stick: 'handle_bamboo', items: ['coiled_pepper'], roast: 0.48, sauce: 0.60, chili: 70, sesame: 75 },
+    { id: 'enc_05', name: '黄金烤鸡翅串', stick: 'handle_bamboo', items: ['chicken_wing', 'chicken_wing', 'chicken_wing', 'chicken_wing'], roast: 0.58, sauce: 0.60, sweet: 70 },
+    { id: 'enc_06', name: '金针菇培根卷', stick: 'handle_bamboo', items: ['enoki_bacon', 'enoki_bacon', 'enoki_bacon', 'enoki_bacon'], roast: 0.55, sauce: 0.75, chili: 70, scallion: 65 },
+    { id: 'enc_07', name: '黄金大鱼丸串', stick: 'handle_bamboo', items: ['golden_fishball', 'golden_fishball', 'golden_fishball'], roast: 0.45, sauce: 0.55, cumin: 65 },
+    { id: 'enc_08', name: '蒜香彩椒肉串', stick: 'handle_bamboo', items: ['lamb_chunk', 'green_pepper_pc', 'lamb_chunk', 'shiitake_cap', 'lamb_chunk'], roast: 0.58, sauce: 0.78, garlic: 88 },
+    { id: 'enc_09', name: '大葱烤肉卷串', stick: 'handle_bamboo', items: ['scallion_meat', 'scallion_meat'], roast: 0.62, sauce: 0.82, cumin: 80, scallion: 75 },
+    { id: 'enc_10', name: '脆皮糯米年糕', stick: 'handle_bamboo', items: ['puffed_rice_cake', 'puffed_rice_cake'], roast: 0.35, sauce: 0.30, sweet: 80, sesame: 70 },
+    { id: 'enc_11', name: '爆汁方臭豆腐', stick: 'handle_bamboo', items: ['golden_tofu_cube', 'golden_tofu_cube', 'golden_tofu_cube'], roast: 0.48, sauce: 0.50, garlic: 80 },
+    { id: 'enc_12', name: '夹菜大臭豆腐', stick: 'handle_bamboo', items: ['stuffed_stinky_tofu'], roast: 0.55, sauce: 0.75, chili: 85, scallion: 90 },
+    { id: 'enc_13', name: '锡纸海鲜船', stick: 'foil_tray', items: ['foil_seafood_mix'], roast: 0.50, sauce: 0.72, garlic: 92, scallion: 75 },
+    { id: 'enc_14', name: '香辣烤整蟹串', stick: 'handle_bamboo', items: ['whole_crab', 'whole_crab', 'whole_crab'], roast: 0.55, sauce: 0.75, chili: 85 },
+    { id: 'enc_15', name: '柠檬焦香烤鱼', stick: 'handle_bamboo', items: ['whole_grilled_fish'], roast: 0.62, sauce: 0.68, cumin: 80, chili: 65 },
+    { id: 'enc_16', name: '招牌五花肉串', stick: 'handle_bamboo', items: ['pork_belly', 'green_pepper_pc', 'pork_belly', 'shiitake_cap', 'pork_belly'], roast: 0.60, sauce: 0.85, cumin: 88, chili: 78, sesame: 82 }
+  ];
+
+  // 酱料色泽与口味模板
+  const SAUCE_TYPES = [
+    { id: 'secret_bbq', name: '秘制红亮烧烤酱', color: [169, 58, 32], gloss: 0.75 },
+    { id: 'honey_glaze', name: '广式琥珀蜜汁酱', color: [217, 138, 42], gloss: 0.92 },
+    { id: 'garlic_butter', name: '金银蒜蓉黄油酱', color: [224, 178, 62], gloss: 0.82 },
+    { id: 'spicy_red', name: '川味红油香辣酱', color: [184, 34, 24], gloss: 0.88 },
+    { id: 'sesame_paste', name: '醇厚花生芝麻酱', color: [168, 122, 74], gloss: 0.45 }
+  ];
+
+  /* ============================================================================
+   * 2. IndexedDB 数据库系统 (SkewerAtelierDB · 7 大对象仓库 + Blob 存储)
+   * ============================================================================ */
+  const DB_NAME = 'SkewerAtelierDB';
+  const DB_VERSION = 1;
+  const STORES = ['projects', 'skewers', 'ingredients', 'assets', 'recipes', 'presets', 'settings'];
+
+  function openSkewerDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        STORES.forEach(s => {
+          if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
+        });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbPut(storeName, record) {
+    try {
+      const db = await openSkewerDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(record);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {
+      if (storeName === 'settings' && record.id === 'autosave_project') {
+        try { localStorage.setItem('skewer_atelier_autosave', JSON.stringify(record)); } catch (__) {}
+      }
+    }
+  }
+
+  async function dbGet(storeName, id) {
+    try {
+      const db = await openSkewerDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_) {
+      if (storeName === 'settings' && id === 'autosave_project') {
+        try { return JSON.parse(localStorage.getItem('skewer_atelier_autosave') || 'null'); } catch (__) { return null; }
+      }
+      return null;
+    }
+  }
+
+  async function dbGetAll(storeName) {
+    try {
+      const db = await openSkewerDB();
+      const list = await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+      return list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    } catch (_) { return []; }
+  }
+
+  async function dbDelete(storeName, id) {
+    try {
+      const db = await openSkewerDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {}
+  }
+
+  /* ============================================================================
+   * 3. 全局状态、多串拼盘管理与食材实例构建 (含固定随机变体种子)
+   * ============================================================================ */
+  const canvas = document.getElementById('skewerCanvas');
+  const ctx = canvas.getContext('2d');
+  const STAGE_W = 720, STAGE_H = 820;
+  const CX = 360, CY = 420;
+
+  // 上传图片运行时缓存 (assetId -> { img, extrudedCanvas, blob, name })
+  const customAssetCache = new Map();
+
+  const state = {
+    step: 0, // 0:选签图鉴 1:挑食材 2:自由串制 3:刷酱调味 4:炭火烤制 5:创意上传
+    sceneIdx: 0,
+    platterMode: false, // false=单串精修, true=三串烧烤拼盘同台
+    activeSkewerIdx: 0,
+    ingredientCat: 'meat',
+    selectedItemId: null,
+    liveGrilling: false, // 动态炭火炙烤开关
+    sauceScope: 'all',   // 'all' (整串刷酱) | 'single' (单块刷酱) | 'brush' (手指涂抹刷酱)
+    activeSauceId: 'secret_bbq',
+    // 三串烤串数组
+    skewers: [
+      createEmptySkewer(0, 360),
+      createEmptySkewer(1, 200),
+      createEmptySkewer(2, 520)
+    ],
+    // 全局调味配比条 (0..100 独立强度，初始为 0，由用户主动刷酱撒料触发)
+    recipe: {
+      cumin: 0,
+      chili: 0,
+      garlic: 0,
+      sweet: 0,
+      salty: 0,
+      sesame: 0,
+      scallion: 0
+    },
+    // 全局烤制控制面板（初始为 0 原生鲜切态）
+    roastCtrl: {
+      roastLevel: 0,
+      charLevel: 0,
+      oilLevel: 0,
+      crispyLevel: 0,
+      edgeChar: 0
+    },
+    customUploadCfg: {
+      mode: 'raw_sticker', // 'raw_sticker' (纯图展示) | 'slice_chunk' (圆角切块) | 'stamp_3d' (立体阴影)
+      thickness: 14,
+      removeWhiteBg: true
+    },
+    smokeParticles: [],
+    exportOpts: {
+      bgMode: 'card' // 'card' | 'transparent' | 'scene'
+    },
+    card: {
+      title: '炭火秘制五花肉大串',
+      to: '致：深夜撸串知己',
+      msg: ''
+    }
+  };
+
+  function createEmptySkewer(slotIdx, defaultX = 360) {
+    return {
+      id: `skewer_slot_${slotIdx}`,
+      stick: { ...STICK_TYPES[0] },
+      ingredients: [],
+      transform: { x: defaultX, y: CY, scale: 1.0, rotation: 0 }
+    };
+  }
+
+  function getActiveSkewer() {
+    return state.skewers[state.activeSkewerIdx] || state.skewers[0];
+  }
+
+  // 创建一块具有固定随机变体（尺寸浮动±8%、角度浮动±6°、固定焦痕与调料粒子种子）的独立食材实例
+  function createIngredientInstance(ingredientId, skewer, customAssetId = null, customName = '') {
+    const tpl = INGREDIENT_CATALOG.find(x => x.id === ingredientId) || INGREDIENT_CATALOG[0];
+    const seed = Math.floor(Math.random() * 999999) + 1;
+    const rand = createSeededRandom(seed);
+
+    // 方案 3.4：创建时生成固定随机变体，不在渲染时随机，杜绝画面闪烁
+    const isLargeSingle = tpl.w > 95 || tpl.h > 130;
+    const varW = isLargeSingle ? 1.0 : (0.93 + rand() * 0.14);
+    const varH = isLargeSingle ? 1.0 : (0.92 + rand() * 0.16);
+    const varRot = isLargeSingle ? 0 : ((rand() - 0.5) * 0.16);
+    const w = Math.round(tpl.w * varW);
+    const h = Math.round(tpl.h * varH);
+
+    // 方案 4.2：按前一块食材的实际包围盒高度计算下一个穿串位置，绝不重叠穿插
+    const nextOffsetY = calculateNextPositionOnStick(skewer, h);
+
+    return {
+      id: uid(),
+      ingredientId: tpl.id,
+      name: customName || tpl.name,
+      category: customAssetId ? 'custom' : tpl.category,
+      shape: customAssetId ? 'custom_asset' : tpl.shape,
+      width: w,
+      height: h,
+      thickness: customAssetId ? state.customUploadCfg.thickness : (tpl.thickness || 13),
+      color: tpl.color,
+      seed,
+      assetId: customAssetId,
+      customMode: customAssetId ? state.customUploadCfg.mode : null,
+      position: {
+        offsetX: 0,
+        offsetY: nextOffsetY
+      },
+      transform: {
+        scaleX: 1.0,
+        scaleY: 1.0,
+        rotation: varRot
+      },
+      appearance: {
+        roastLevel: 0,
+        charLevel: 0,
+        oilLevel: 0,
+        sauceLevel: 0,
+        spiceLevel: 0,
+        sauceId: state.activeSauceId,
+        showTexture: true
+      }
+    };
+  }
+
+  // 方案 4.2：根据竹签上已有食材的真实高度与缩放包围盒计算下一块食材的局部 Y 坐标（从签尖往下或从下往上紧密串入）
+  function calculateNextPositionOnStick(skewer, newItemHeight) {
+    const items = skewer.ingredients;
+    if (!items || items.length === 0) {
+      // 第一块食材放在签子偏上方或居中位置
+      return newItemHeight > 140 ? -15 : -135;
+    }
+    // 找到最下方一块食材的实际底边
+    let maxBottomY = -999;
+    items.forEach(it => {
+      const actualH = it.height * (it.transform.scaleY || 1);
+      const bot = it.position.offsetY + actualH * 0.5;
+      if (bot > maxBottomY) maxBottomY = bot;
+    });
+    const overlapGap = -4; // 轻微挤压接触感，像真实串在签子上
+    return clamp(maxBottomY + newItemHeight * 0.5 + overlapGap, -210, 175);
+  }
+
+  // 一键整理当前烤串上所有食材的间距（按实际包围盒高度从上往下紧密排列）
+  function tidySkewerIngredients(skewer) {
+    const items = skewer.ingredients;
+    if (!items.length) return;
+    items.sort((a, b) => a.position.offsetY - b.position.offsetY);
+    const totalH = items.reduce((acc, it) => acc + it.height * (it.transform.scaleY || 1) - 4, 0);
+    let curTop = clamp(-totalH * 0.5 - 15, -210, -40);
+    items.forEach((it, idx) => {
+      const h = it.height * (it.transform.scaleY || 1);
+      it.position.offsetX = Math.sin(idx * 2.1) * 1.5;
+      it.position.offsetY = curTop + h * 0.5;
+      curTop += h - 4;
+    });
+  }
+
+  /* ============================================================================
+   * 4. 撤销/重做管理器 (HistoryManager) 与防抖自动保存
+   * ============================================================================ */
+  class HistoryManager {
+    constructor(limit = 35) {
+      this.stack = [];
+      this.pointer = -1;
+      this.limit = limit;
+      this.saveTimer = null;
+    }
+    serialize() {
+      return JSON.stringify({
+        sceneIdx: state.sceneIdx,
+        platterMode: state.platterMode,
+        activeSkewerIdx: state.activeSkewerIdx,
+        activeSauceId: state.activeSauceId,
+        skewers: state.skewers,
+        recipe: state.recipe,
+        roastCtrl: state.roastCtrl,
+        card: state.card
+      });
+    }
+    push() {
+      const snap = this.serialize();
+      if (this.pointer >= 0 && this.stack[this.pointer] === snap) return;
+      this.stack = this.stack.slice(0, this.pointer + 1);
+      this.stack.push(snap);
+      if (this.stack.length > this.limit) this.stack.shift();
+      this.pointer = this.stack.length - 1;
+      this.updateButtons();
+      this.scheduleAutoSave(snap);
+    }
+    restore(snapStr) {
+      try {
+        const d = JSON.parse(snapStr);
+        state.sceneIdx = d.sceneIdx ?? 0;
+        state.platterMode = Boolean(d.platterMode);
+        state.activeSkewerIdx = d.activeSkewerIdx ?? 0;
+        state.activeSauceId = d.activeSauceId || 'secret_bbq';
+        if (Array.isArray(d.skewers) && d.skewers.length === 3) state.skewers = d.skewers;
+        if (d.recipe) Object.assign(state.recipe, d.recipe);
+        if (d.roastCtrl) Object.assign(state.roastCtrl, d.roastCtrl);
+        if (d.card) Object.assign(state.card, d.card);
+        syncSkewerSlotsUI();
+        updateFlavorHUD();
+        renderDock();
+      } catch (_) {}
+    }
+    undo() {
+      if (this.pointer > 0) {
+        this.pointer--;
+        this.restore(this.stack[this.pointer]);
+        this.updateButtons();
+        sfx.playPop(440);
+      }
+    }
+    redo() {
+      if (this.pointer < this.stack.length - 1) {
+        this.pointer++;
+        this.restore(this.stack[this.pointer]);
+        this.updateButtons();
+        sfx.playPop(580);
+      }
+    }
+    updateButtons() {
+      const u = document.getElementById('undoBtn');
+      const r = document.getElementById('redoBtn');
+      if (u) u.disabled = this.pointer <= 0;
+      if (r) r.disabled = this.pointer >= this.stack.length - 1;
+    }
+    scheduleAutoSave(snapStr) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = setTimeout(() => {
+        dbPut('settings', { id: 'autosave_project', payload: snapStr, updatedAt: Date.now() });
+      }, 500);
+    }
+  }
+  const history = new HistoryManager();
+
+  /* ============================================================================
+   * 5. 核心视觉突破：三层立体食材渲染引擎 (3-Layer 3D Thickness + Texture + Roast/Sauce)
+   *    ① 厚度与穿签光影层  ② 主体与手绘纹理层  ③ 烤制焦痕、油光与调料颗粒层
+   * ============================================================================ */
+
+  // 描绘每一种食材独特的不规则手绘外轮廓路径
+  function traceIngredientShapePath(c, item) {
+    const w = item.width, h = item.height;
+    const hw = w * 0.5, hh = h * 0.5;
+    const sh = item.shape;
+    const rand = createSeededRandom(item.seed || 77);
+
+    c.beginPath();
+    if (sh === 'pork_belly_cube' || sh === 'irregular_cube' || sh === 'tofu_square') {
+      // 带自然手绘微凹凸的圆角厚肉块/臭豆腐块
+      c.roundRect(-hw, -hh, w, h, sh === 'tofu_square' ? 8 : 13);
+    } else if (sh === 'jagged_meat') {
+      // 图1第2款：边缘带不规则肉块棱角的脆骨羊肉块
+      const pts = [
+        [-hw * 0.88, -hh * 0.92], [hw * 0.1, -hh * 0.98], [hw * 0.92, -hh * 0.85],
+        [hw * 0.98, 0], [hw * 0.85, hh * 0.92], [-hw * 0.15, hh * 0.96],
+        [-hw * 0.92, hh * 0.86], [-hw * 0.98, -hh * 0.1]
+      ];
+      pts.forEach(([px, py], i) => {
+        const jx = (rand() - 0.5) * 4, jy = (rand() - 0.5) * 4;
+        if (i === 0) c.moveTo(px + jx, py + jy);
+        else c.lineTo(px + jx, py + jy);
+      });
+      c.closePath();
+    } else if (sh === 'chicken_wing') {
+      // 图1第5款：一侧鼓起、翅尖向右上弯翘的黄金烤鸡翅
+      c.moveTo(-hw * 0.78, -hh * 0.65);
+      c.quadraticCurveTo(0, -hh * 0.95, hw * 0.96, -hh * 0.55);
+      c.quadraticCurveTo(hw * 1.05, 0, hw * 0.55, hh * 0.45);
+      c.quadraticCurveTo(-hw * 0.1, hh * 0.95, -hw * 0.75, hh * 0.68);
+      c.quadraticCurveTo(-hw * 1.02, 0, -hw * 0.78, -hh * 0.65);
+      c.closePath();
+    } else if (sh === 'enoki_roll') {
+      // 图1第6款：左右两端露出金针菇伞簇的培根卷
+      c.roundRect(-hw * 0.95, -hh * 0.85, w * 0.95, h * 0.85, 11);
+    } else if (sh === 'bumpy_ball') {
+      // 图1第7款：手工挤压不规则丸子/黄金鱼丸
+      const N = 18;
+      for (let i = 0; i <= N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        const rScale = 0.94 + Math.sin(a * 4 + item.seed) * 0.06;
+        const px = Math.cos(a) * hw * rScale;
+        const py = Math.sin(a) * hh * rScale;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath();
+    } else if (sh === 'scallion_roll' || sh === 'puffed_mochi' || sh === 'spiral_gluten') {
+      // 图1第9/10款：微收腰长筒肉卷 / 鼓泡烤年糕 / 螺旋面筋
+      c.moveTo(-hw * 0.88, -hh * 0.92);
+      c.quadraticCurveTo(0, -hh * 0.98, hw * 0.88, -hh * 0.92);
+      c.quadraticCurveTo(hw * 0.98, 0, hw * 0.88, hh * 0.92);
+      c.quadraticCurveTo(0, hh * 0.98, -hw * 0.88, hh * 0.92);
+      c.quadraticCurveTo(-hw * 0.98, 0, -hw * 0.88, -hh * 0.92);
+      c.closePath();
+    } else if (sh === 'split_potato') {
+      // 图1第3款：两头尖纺锤形爆瓤烤红薯
+      c.moveTo(0, -hh * 0.98);
+      c.bezierCurveTo(hw * 0.95, -hh * 0.55, hw * 0.98, hh * 0.45, 0, hh * 0.98);
+      c.bezierCurveTo(-hw * 0.98, hh * 0.45, -hw * 0.95, -hh * 0.55, 0, -hh * 0.98);
+      c.closePath();
+    } else if (sh === 'spiral_pepper') {
+      // 图1第4款：盘旋成圆盘状的虎皮青椒圈
+      c.arc(0, 0, Math.min(hw, hh) * 0.94, 0, Math.PI * 2);
+    } else if (sh === 'stuffed_tofu_pocket') {
+      // 图1第12款：夹满香菜辣椒的长方大臭豆腐块
+      c.roundRect(-hw * 0.88, -hh * 0.92, w * 0.88, h * 0.92, 10);
+    } else if (sh === 'whole_crab') {
+      // 图1第14款：带蟹钳与蟹脚的整只烤螃蟹轮廓
+      c.ellipse(0, 0, hw * 0.72, hh * 0.65, 0, 0, Math.PI * 2);
+    } else if (sh === 'whole_fish') {
+      // 图1第15款：带尾鳍的整条焦香烤鱼
+      c.moveTo(0, -hh * 0.96);
+      c.bezierCurveTo(hw * 0.88, -hh * 0.45, hw * 0.78, hh * 0.35, hw * 0.22, hh * 0.72);
+      c.lineTo(hw * 0.58, hh * 0.96);
+      c.lineTo(-hw * 0.58, hh * 0.96);
+      c.lineTo(-hw * 0.22, hh * 0.72);
+      c.bezierCurveTo(-hw * 0.78, hh * 0.35, -hw * 0.88, -hh * 0.45, 0, -hh * 0.96);
+      c.closePath();
+    } else if (sh === 'foil_long_brain' || sh === 'foil_seafood_boat') {
+      // 图1第1/13款：褶皱锡纸长托盘轮廓
+      c.moveTo(-hw * 0.82, -hh * 0.94);
+      c.lineTo(hw * 0.82, -hh * 0.94);
+      c.quadraticCurveTo(hw * 0.96, 0, hw * 0.88, hh * 0.92);
+      c.quadraticCurveTo(0, hh * 1.0, -hw * 0.88, hh * 0.92);
+      c.quadraticCurveTo(-hw * 0.96, 0, -hw * 0.82, -hh * 0.94);
+      c.closePath();
+    } else if (sh === 'curved_prawn') {
+      // 凤尾大明虾：真实C形弯卷虾身 + 张开的凤尾尾扇
+      c.moveTo(-hw * 0.56, -hh * 0.52);
+      c.bezierCurveTo(-hw * 0.12, -hh * 1.04, hw * 0.92, -hh * 0.86, hw * 0.94, -hh * 0.04);
+      c.bezierCurveTo(hw * 0.96, hh * 0.64, hw * 0.34, hh * 0.94, -hw * 0.16, hh * 0.72);
+      // 凤尾扇形双叉尾鳍
+      c.lineTo(-hw * 0.62, hh * 0.96);
+      c.quadraticCurveTo(-hw * 0.58, hh * 0.66, -hw * 0.88, hh * 0.52);
+      c.quadraticCurveTo(-hw * 0.52, hh * 0.36, -hw * 0.22, hh * 0.40);
+      // 内弯虾腹弧线回连虾头
+      c.bezierCurveTo(hw * 0.28, hh * 0.42, hw * 0.36, -hh * 0.26, -hw * 0.12, -hh * 0.28);
+      c.quadraticCurveTo(-hw * 0.58, -hh * 0.22, -hw * 0.56, -hh * 0.52);
+      c.closePath();
+    } else if (sh === 'squid_legs') {
+      // 铁板鱿鱼须：顶部冠基 + 3根波浪卷曲分叉触须轮廓
+      c.moveTo(-hw * 0.44, -hh * 0.88);
+      c.quadraticCurveTo(0, -hh * 1.02, hw * 0.44, -hh * 0.88);
+      // 右须外侧波浪卷曲
+      c.bezierCurveTo(hw * 0.72, -hh * 0.42, hw * 1.02, hh * 0.10, hw * 0.86, hh * 0.72);
+      c.quadraticCurveTo(hw * 0.74, hh * 0.96, hw * 0.54, hh * 0.82);
+      c.bezierCurveTo(hw * 0.52, hh * 0.40, hw * 0.36, hh * 0.08, hw * 0.24, -hh * 0.06);
+      // 中须波浪下垂
+      c.bezierCurveTo(hw * 0.30, hh * 0.38, hw * 0.14, hh * 0.92, -hw * 0.06, hh * 0.96);
+      c.quadraticCurveTo(-hw * 0.24, hh * 0.94, -hw * 0.18, hh * 0.66);
+      c.bezierCurveTo(-hw * 0.10, hh * 0.32, -hw * 0.14, hh * 0.06, -hw * 0.22, -hh * 0.06);
+      // 左须卷曲外展
+      c.bezierCurveTo(-hw * 0.34, hh * 0.24, -hw * 0.52, hh * 0.66, -hw * 0.68, hh * 0.86);
+      c.quadraticCurveTo(-hw * 0.90, hh * 0.92, -hw * 0.92, hh * 0.62);
+      c.bezierCurveTo(-hw * 0.94, hh * 0.06, -hw * 0.68, -hh * 0.42, -hw * 0.44, -hh * 0.88);
+      c.closePath();
+    } else {
+      c.ellipse(0, 0, hw * 0.92, hh * 0.92, 0, 0, Math.PI * 2);
+    }
+  }
+
+  // 【视觉层 ①：3D 侧边厚度挤出层 + 穿签孔洞凹陷阴影】
+  function renderLayer1ThicknessAndShadow(c, item, hasStick = true) {
+    const thick = clamp(item.thickness || 13, 4, 24);
+    const [cr, cg, cb] = hexToRgb(item.color);
+    const roast = item.appearance.roastLevel || 0.4;
+    // 随烤制加深，侧边厚度层颜色也同步变深焦褐
+    const sideR = cr * (0.64 - roast * 0.18);
+    const sideG = cg * (0.58 - roast * 0.20);
+    const sideB = cb * (0.52 - roast * 0.20);
+
+    // 1. 投射在签子与案板上的柔和底部落影
+    c.save();
+    c.translate(4, thick + 6);
+    traceIngredientShapePath(c, item);
+    c.fillStyle = 'rgba(42, 26, 18, 0.24)';
+    c.fill();
+    c.restore();
+
+    // 2. 多步挤出 3D 侧边厚度体积（让每块肉和豆腐都有真实的块状肉感厚度！）
+    const steps = Math.max(3, Math.round(thick * 0.5));
+    for (let s = steps; s >= 1; s--) {
+      const ratio = s / steps;
+      const ox = ratio * (thick * 0.35);
+      const oy = ratio * thick;
+      c.save();
+      c.translate(ox, oy);
+      traceIngredientShapePath(c, item);
+      c.fillStyle = rgbCss(sideR, sideG, sideB, 1);
+      c.fill();
+      if (s === steps) {
+        // 最底缘手绘墨线轮廓
+        c.strokeStyle = '#4A3326';
+        c.lineWidth = 1.8;
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    // 3. 若不是锡纸托盘，在食材上下两端绘制竹签穿孔处的凹陷暗窝
+    if (hasStick && item.shape !== 'foil_long_brain' && item.shape !== 'foil_seafood_boat') {
+      const hh = item.height * 0.5;
+      c.save();
+      c.fillStyle = 'rgba(55, 30, 18, 0.45)';
+      c.beginPath(); c.ellipse(0, -hh + 3, 7, 3.5, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(0, hh + thick * 0.65, 7.5, 4, 0, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+  }
+
+  // 【视觉层 ②：手绘主体颜色、内部体积渐变与食材特色纹理】
+  function renderLayer2BaseAndHandDrawnTexture(c, item) {
+    const w = item.width, h = item.height;
+    const hw = w * 0.5, hh = h * 0.5;
+    const sh = item.shape;
+    const [cr, cg, cb] = hexToRgb(item.color);
+
+    // 若是用户上传的自定义食材图片：纯净呈现图片本身，不附着肉块底托
+    if (item.assetId && customAssetCache.has(item.assetId)) {
+      const entry = customAssetCache.get(item.assetId);
+      if (entry && entry.img) {
+        c.save();
+        if (item.customMode === 'slice_chunk') {
+          c.beginPath(); c.roundRect(-hw, -hh, w, h, 10); c.clip();
+        }
+        c.shadowColor = 'rgba(42, 26, 18, 0.16)';
+        c.shadowBlur = 4;
+        c.shadowOffsetX = 1.5;
+        c.shadowOffsetY = 2.5;
+        c.drawImage(entry.img, -hw, -hh, w, h);
+        c.restore();
+        return;
+      }
+    }
+
+    // 1. 绘制食材主体底色与左上35°受光体积渐变
+    c.save();
+    traceIngredientShapePath(c, item);
+    const bg = c.createRadialGradient(-hw * 0.28, -hh * 0.28, 4, 0, 0, Math.max(hw, hh) * 1.15);
+    bg.addColorStop(0, rgbCss(cr + 42, cg + 38, cb + 32));
+    bg.addColorStop(0.55, item.color);
+    bg.addColorStop(1, rgbCss(cr * 0.76, cg * 0.72, cb * 0.68));
+    c.fillStyle = bg;
+    c.fill();
+
+    // 2. 在食材轮廓内裁剪绘制手绘食物内部肌理（参考图全套细节复刻）
+    if (item.appearance.showTexture !== false) {
+      c.save();
+      c.clip();
+
+      if (sh === 'pork_belly_cube') {
+        // 五花肉：粉白脂膏层与瘦肉层相间
+        c.fillStyle = 'rgba(255, 236, 218, 0.78)';
+        c.beginPath();
+        c.moveTo(-hw, -hh * 0.32); c.quadraticCurveTo(0, -hh * 0.15, hw, -hh * 0.36);
+        c.lineTo(hw, -hh * 0.04); c.quadraticCurveTo(0, hh * 0.12, -hw, -hh * 0.06);
+        c.closePath(); c.fill();
+        c.beginPath();
+        c.moveTo(-hw, hh * 0.28); c.quadraticCurveTo(0, hh * 0.42, hw, hh * 0.24);
+        c.lineTo(hw, hh * 0.52); c.quadraticCurveTo(0, hh * 0.65, -hw, hh * 0.48);
+        c.closePath(); c.fill();
+      } else if (sh === 'enoki_roll') {
+        // 图1第6款：左右两侧伸出的金针菇细丝与小菌盖
+        c.fillStyle = '#F5E2B8';
+        c.strokeStyle = '#8C5E3C'; c.lineWidth = 1.1;
+        [-1, 1].forEach(dir => {
+          for (let k = -2; k <= 2; k++) {
+            const ey = k * 6.5;
+            c.beginPath();
+            c.roundRect(dir > 0 ? hw * 0.42 : -hw * 0.92, ey - 2.2, hw * 0.48, 4.4, 2);
+            c.fill(); c.stroke();
+            c.beginPath();
+            c.arc(dir * hw * 0.88, ey, 3.4, 0, Math.PI * 2);
+            c.fill(); c.stroke();
+          }
+        });
+        // 中间培根红白条带
+        c.fillStyle = '#B83A28';
+        c.fillRect(-hw * 0.45, -hh, w * 0.45, h);
+        c.fillStyle = 'rgba(255, 228, 210, 0.65)';
+        c.fillRect(-hw * 0.18, -hh, w * 0.18, h);
+      } else if (sh === 'spiral_pepper') {
+        // 图1第4款：盘旋三圈的虎皮青椒纹理与红辣椒碎
+        c.strokeStyle = '#445E20';
+        c.lineWidth = 3.2;
+        c.lineCap = 'round';
+        c.beginPath();
+        for (let a = 0; a < Math.PI * 5.2; a += 0.15) {
+          const r = (a / (Math.PI * 5.2)) * (Math.min(hw, hh) * 0.84);
+          const px = Math.cos(a) * r, py = Math.sin(a) * r;
+          if (a === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+        // 虎皮浅绿高光弧
+        c.strokeStyle = 'rgba(186, 218, 118, 0.55)';
+        c.lineWidth = 4;
+        c.beginPath(); c.arc(0, 0, hw * 0.55, 0.4, 2.2); c.stroke();
+      } else if (sh === 'split_potato') {
+        // 图1第3款：纵向裂开露出金黄流蜜红薯瓤的烤红薯
+        c.fillStyle = '#4D2822';
+        c.beginPath();
+        c.ellipse(2, 0, hw * 0.52, hh * 0.74, 0.04, 0, Math.PI * 2);
+        c.fill();
+        const pg = c.createRadialGradient(0, 0, 4, 2, 0, hh * 0.68);
+        pg.addColorStop(0, '#FFF099');
+        pg.addColorStop(0.45, '#F5A623');
+        pg.addColorStop(0.85, '#C95B16');
+        pg.addColorStop(1, '#7D2E0C');
+        c.fillStyle = pg;
+        c.beginPath();
+        c.moveTo(2, -hh * 0.68);
+        c.quadraticCurveTo(hw * 0.52, 0, 2, hh * 0.68);
+        c.quadraticCurveTo(-hw * 0.46, 0, 2, -hh * 0.68);
+        c.fill();
+      } else if (sh === 'foil_long_brain') {
+        // 图1第1款：银白褶皱锡纸碗 + 鲜红红油汤底 + 绵密烤猪脑与葱花
+        c.fillStyle = '#D8E0E5';
+        c.fillRect(-hw, -hh, w, h);
+        c.strokeStyle = '#8A969E'; c.lineWidth = 1.5;
+        for (let y = -hh + 14; y < hh; y += 22) {
+          c.beginPath(); c.moveTo(-hw, y); c.lineTo(-hw + 12, y + 6);
+          c.moveTo(hw, y); c.lineTo(hw - 12, y + 6); c.stroke();
+        }
+        // 红油内胆
+        c.fillStyle = '#C84628';
+        c.beginPath(); c.roundRect(-hw * 0.72, -hh * 0.84, w * 0.72, h * 0.84, 18); c.fill();
+        // 脑花脑回纹理
+        c.fillStyle = '#F2B880'; c.strokeStyle = '#BA5E32'; c.lineWidth = 2;
+        c.beginPath(); c.roundRect(-hw * 0.56, -hh * 0.72, w * 0.56, h * 0.72, 16); c.fill(); c.stroke();
+        for (let by = -hh * 0.55; by <= hh * 0.55; by += 22) {
+          c.beginPath();
+          c.moveTo(-hw * 0.42, by);
+          c.quadraticCurveTo(0, by + 10, hw * 0.42, by);
+          c.stroke();
+        }
+      } else if (sh === 'foil_seafood_boat') {
+        // 图1第13款：锡纸海鲜船（上部烤大虾、中部白扇贝柱、下部口蘑粒）
+        c.fillStyle = '#D8E0E5'; c.fillRect(-hw, -hh, w, h);
+        c.fillStyle = '#9E5834';
+        c.beginPath(); c.roundRect(-hw * 0.76, -hh * 0.86, w * 0.76, h * 0.86, 20); c.fill();
+        // 上部两只红虾
+        [[-8, -hh * 0.48, 0.2], [10, -hh * 0.32, -0.3]].forEach(([px, py, pr]) => {
+          c.save(); c.translate(px, py); c.rotate(pr);
+          c.strokeStyle = '#EB7A36'; c.lineWidth = 13; c.lineCap = 'round';
+          c.beginPath(); c.arc(0, 0, 18, 0.2, Math.PI * 1.45); c.stroke();
+          c.restore();
+        });
+        // 中部两颗白玉扇贝
+        [[-14, 12], [14, 16]].forEach(([sx, sy]) => {
+          c.fillStyle = '#FFF6E5'; c.strokeStyle = '#C98A4B'; c.lineWidth = 2;
+          c.beginPath(); c.arc(sx, sy, 14, 0, Math.PI * 2); c.fill(); c.stroke();
+        });
+        // 下部口蘑粒簇
+        c.fillStyle = '#C89B6E'; c.strokeStyle = '#6E4826'; c.lineWidth = 1.4;
+        [[-18, 52], [0, 48], [18, 54], [-12, 72], [8, 70], [0, 86]].forEach(([mx, my]) => {
+          c.beginPath(); c.arc(mx, my, 9.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        });
+      } else if (sh === 'stuffed_tofu_pocket') {
+        // 图1第12款：侧面开口塞满红椒与翠绿香菜的黄金大臭豆腐
+        c.fillStyle = '#C9382B';
+        c.beginPath(); c.ellipse(-hw * 0.72, 0, 18, hh * 0.55, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#4E8C3A';
+        [[-hw * 0.68, -28], [-hw * 0.75, 18], [-hw * 0.62, 42], [hw * 0.65, -20], [hw * 0.62, 26]].forEach(([lx, ly]) => {
+          c.beginPath(); c.arc(lx, ly, 11, 0, Math.PI * 2); c.fill();
+        });
+        // 豆腐表面蜂窝气孔与纵切口
+        c.strokeStyle = '#8C5A2B'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(2, -hh * 0.35); c.lineTo(2, hh * 0.45); c.stroke();
+      } else if (sh === 'whole_fish') {
+        // 图1第15款：斜切花刀烤全鱼 + 侧面金黄柠檬片
+        c.fillStyle = '#F5C842'; c.strokeStyle = '#C98A1E'; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(hw * 0.62, 12, 22, -Math.PI * 0.5, Math.PI * 0.5); c.fill(); c.stroke();
+        // 鱼身十字花刀与鱼眼
+        c.strokeStyle = '#6E3D19'; c.lineWidth = 2.2;
+        [-32, -6, 20, 44].forEach(fy => {
+          c.beginPath(); c.moveTo(-hw * 0.45, fy - 6); c.lineTo(hw * 0.45, fy + 6); c.stroke();
+        });
+        c.beginPath();
+        c.moveTo(-10, -hh * 0.68); c.lineTo(-2, -hh * 0.60);
+        c.moveTo(-2, -hh * 0.68); c.lineTo(-10, -hh * 0.60);
+        c.stroke();
+      } else if (sh === 'shiitake_star') {
+        // 香菇顶部奶油色十字花刀
+        c.strokeStyle = '#F2DEC2'; c.lineWidth = 4.5; c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(-hw * 0.48, -hh * 0.38); c.lineTo(hw * 0.48, hh * 0.38);
+        c.moveTo(hw * 0.48, -hh * 0.38); c.lineTo(-hw * 0.48, hh * 0.38);
+        c.stroke();
+      } else if (sh === 'corn_wheel') {
+        // 玉米粒网格
+        c.strokeStyle = 'rgba(185, 115, 18, 0.45)'; c.lineWidth = 1.5;
+        for (let x = -hw * 0.7; x <= hw * 0.7; x += 11) {
+          c.beginPath(); c.moveTo(x, -hh); c.lineTo(x, hh); c.stroke();
+        }
+        for (let y = -hh * 0.6; y <= hh * 0.6; y += 10) {
+          c.beginPath(); c.moveTo(-hw, y); c.lineTo(hw, y); c.stroke();
+        }
+      } else if (sh === 'lotus_wheel') {
+        // 莲藕九孔
+        c.fillStyle = '#8C6E58';
+        c.beginPath(); c.arc(0, 0, 4.5, 0, Math.PI * 2); c.fill();
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 7) * Math.PI * 2;
+          c.beginPath(); c.ellipse(Math.cos(a) * 14, Math.sin(a) * 13, 4.5, 3.2, a, 0, Math.PI * 2); c.fill();
+        }
+      } else if (sh === 'curved_prawn') {
+        // 凤尾大明虾：分段橘红虾壳节纹 + 艳红凤尾扇 + 黑亮虾眼
+        // 艳红凤尾尾扇染色
+        c.fillStyle = '#C92C1D';
+        c.beginPath();
+        c.moveTo(-hw * 0.18, hh * 0.50);
+        c.lineTo(-hw * 0.70, hh * 1.02);
+        c.lineTo(-hw * 0.96, hh * 0.52);
+        c.lineTo(-hw * 0.24, hh * 0.34);
+        c.closePath(); c.fill();
+        // 尾扇放射细纹
+        c.strokeStyle = 'rgba(255, 224, 195, 0.6)'; c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(-hw * 0.24, hh * 0.52); c.lineTo(-hw * 0.66, hh * 0.80);
+        c.moveTo(-hw * 0.26, hh * 0.46); c.lineTo(-hw * 0.76, hh * 0.58);
+        c.stroke();
+        // 虾背分节弧线与暖白条纹
+        const segs = [
+          [hw * 0.04, -hh * 0.88, hw * 0.06, -hh * 0.28],
+          [hw * 0.48, -hh * 0.72, hw * 0.24, -hh * 0.14],
+          [hw * 0.86, -hh * 0.24, hw * 0.30, hh * 0.08],
+          [hw * 0.84, hh * 0.34, hw * 0.22, hh * 0.30],
+          [hw * 0.40, hh * 0.76, hw * 0.04, hh * 0.42]
+        ];
+        segs.forEach(([x1, y1, x2, y2]) => {
+          c.strokeStyle = 'rgba(255, 236, 206, 0.72)'; c.lineWidth = 4.2; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) * 0.5 + 3, (y1 + y2) * 0.5, x2, y2); c.stroke();
+          c.strokeStyle = '#9E3216'; c.lineWidth = 1.8;
+          c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) * 0.5 + 3, (y1 + y2) * 0.5, x2, y2); c.stroke();
+        });
+        // 乌黑小虾眼
+        c.fillStyle = '#241814';
+        c.beginPath(); c.arc(-hw * 0.34, -hh * 0.48, 3.2, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#FFFFFF';
+        c.beginPath(); c.arc(-hw * 0.37, -hh * 0.51, 1.1, 0, Math.PI * 2); c.fill();
+      } else if (sh === 'squid_legs') {
+        // 铁板鱿鱼须：三根触须立体明暗脊线 + 沿须排列的奶油色圆吸盘
+        // 冠部柔和高光
+        c.fillStyle = 'rgba(255, 224, 204, 0.42)';
+        c.beginPath(); c.ellipse(0, -hh * 0.56, hw * 0.34, hh * 0.22, 0, 0, Math.PI * 2); c.fill();
+        // 触须内部纵脊线
+        c.strokeStyle = 'rgba(110, 38, 28, 0.52)'; c.lineWidth = 2; c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(-hw * 0.22, -hh * 0.32); c.quadraticCurveTo(-hw * 0.56, hh * 0.16, -hw * 0.74, hh * 0.70);
+        c.moveTo(0, -hh * 0.28); c.quadraticCurveTo(hw * 0.08, hh * 0.26, -hw * 0.06, hh * 0.80);
+        c.moveTo(hw * 0.22, -hh * 0.32); c.quadraticCurveTo(hw * 0.60, hh * 0.14, hw * 0.70, hh * 0.70);
+        c.stroke();
+        // 卷曲吸盘点阵（奶油白小圆环）
+        const suckers = [
+          [-hw * 0.48, -hh * 0.06], [-hw * 0.62, hh * 0.18], [-hw * 0.72, hh * 0.42], [-hw * 0.76, hh * 0.64],
+          [hw * 0.04, hh * 0.10], [hw * 0.06, hh * 0.36], [0, hh * 0.60], [-hw * 0.08, hh * 0.80],
+          [hw * 0.48, -hh * 0.04], [hw * 0.64, hh * 0.20], [hw * 0.72, hh * 0.44], [hw * 0.68, hh * 0.66]
+        ];
+        suckers.forEach(([sx, sy], idx) => {
+          const sr = idx % 4 === 3 ? 2.6 : 3.4;
+          c.fillStyle = '#F7DFC4';
+          c.strokeStyle = '#7D3222'; c.lineWidth = 1.1;
+          c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = '#A84E3A';
+          c.beginPath(); c.arc(sx, sy, sr * 0.38, 0, Math.PI * 2); c.fill();
+        });
+      } else if (sh === 'spiral_gluten' || sh === 'sausage_cut') {
+        // 螺旋面筋 / 开花香肠斜切沟槽
+        c.strokeStyle = 'rgba(92, 34, 18, 0.55)'; c.lineWidth = 2.6;
+        for (let y = -hh * 0.65; y <= hh * 0.65; y += 15) {
+          c.beginPath(); c.moveTo(-hw, y - 6); c.quadraticCurveTo(0, y + 6, hw, y - 2); c.stroke();
+        }
+      }
+      c.restore();
+    }
+
+    // 螃蟹的四对蟹足与双螯在主体外补充绘制（对应图1第14款）
+    if (sh === 'whole_crab') {
+      c.save();
+      c.fillStyle = item.color; c.strokeStyle = '#4A2C1D'; c.lineWidth = 1.8;
+      [-1, 1].forEach(dir => {
+        // 蟹钳
+        c.beginPath();
+        c.ellipse(dir * hw * 0.75, -hh * 0.42, 13, 8, dir * 0.4, 0, Math.PI * 2);
+        c.fill(); c.stroke();
+        // 三对蟹腿
+        [-0.1, 0.22, 0.52].forEach(ly => {
+          c.beginPath();
+          c.ellipse(dir * hw * 0.82, hh * ly, 14, 4.5, dir * (0.2 + ly * 0.5), 0, Math.PI * 2);
+          c.fill(); c.stroke();
+        });
+      });
+      c.restore();
+    }
+
+    // 手绘暖深棕描边
+    traceIngredientShapePath(c, item);
+    c.strokeStyle = '#4A3224';
+    c.lineWidth = 2.0;
+    c.stroke();
+    c.restore();
+  }
+
+  // 【视觉层 ③：独立烤制美拉德上色、不规则焦痕斑、沸腾油光与 6 种调料颗粒层】
+  function renderLayer3RoastSauceAndSpices(c, item, t = 0) {
+    const w = item.width, h = item.height;
+    const hw = w * 0.5, hh = h * 0.5;
+    const app = item.appearance;
+    const roast = clamp(app.roastLevel ?? 0.5, 0, 1);
+    const charLv = clamp(app.charLevel ?? 0.4, 0, 1);
+    const oilLv = clamp(app.oilLevel ?? 0.6, 0, 1);
+    const sauceLv = clamp(app.sauceLevel ?? 0.6, 0, 1);
+    const rand = createSeededRandom((item.seed || 101) + 333);
+
+    c.save();
+    if (item.assetId && item.customMode === 'raw_sticker') {
+      // 原图贴附模式仍允许轻微油光与撒料，但不强制裁剪为几何框
+    } else {
+      traceIngredientShapePath(c, item);
+      c.clip();
+    }
+
+    // 1. 刷酱红亮涂层（限制在食材轮廓内部，绝不溢出到签子或背景）
+    if (sauceLv > 0.05) {
+      const sauceObj = SAUCE_TYPES.find(s => s.id === (app.sauceId || state.activeSauceId)) || SAUCE_TYPES[0];
+      const [sr, sg, sb] = sauceObj.color;
+      const sgGrad = c.createRadialGradient(-hw * 0.15, -hh * 0.15, 4, 0, 0, Math.max(hw, hh));
+      sgGrad.addColorStop(0, rgbCss(sr + 25, sg + 18, sb + 10, sauceLv * 0.42));
+      sgGrad.addColorStop(0.7, rgbCss(sr, sg, sb, sauceLv * 0.54));
+      sgGrad.addColorStop(1, rgbCss(sr * 0.7, sg * 0.6, sb * 0.5, sauceLv * 0.62));
+      c.fillStyle = sgGrad;
+      c.fillRect(-hw * 1.2, -hh * 1.2, w * 1.2, h * 1.2);
+    }
+
+    // 2. 烤制程度美拉德焦黄/红褐暖色叠加 (roastLevel: 0 未烤 -> 1 金褐焦香)
+    if (roast > 0.05) {
+      const rg = c.createRadialGradient(0, 0, Math.min(hw, hh) * 0.2, 0, 0, Math.max(hw, hh) * 1.05);
+      rg.addColorStop(0, `rgba(215, 118, 36, ${(roast * 0.25).toFixed(3)})`);
+      rg.addColorStop(0.65, `rgba(158, 68, 24, ${(roast * 0.42).toFixed(3)})`);
+      rg.addColorStop(1, `rgba(78, 32, 14, ${(roast * 0.62).toFixed(3)})`);
+      c.fillStyle = rg;
+      c.fillRect(-hw * 1.2, -hh * 1.2, w * 1.2, h * 1.2);
+    }
+
+    // 3. 多层不规则炭烤焦痕（方案 7.2：边缘焦化 + 铁网烙条纹 + 不规则深褐斑点，非全黑涂抹）
+    if (charLv > 0.06) {
+      // 3.1 铁网斜向炙烤烙痕
+      c.strokeStyle = `rgba(62, 32, 20, ${(charLv * 0.52).toFixed(3)})`;
+      c.lineWidth = 3.2;
+      c.lineCap = 'round';
+      const stripeCount = Math.max(2, Math.floor(h / 24));
+      for (let i = 0; i < stripeCount; i++) {
+        const sy = -hh * 0.55 + i * 22 + (rand() - 0.5) * 6;
+        c.beginPath();
+        c.moveTo(-hw * 0.65, sy - 4);
+        c.quadraticCurveTo(0, sy + 3, hw * 0.65, sy - 2);
+        c.stroke();
+      }
+
+      // 3.2 边缘与局部不规则焦斑颗粒
+      const blisterCount = Math.round(6 + charLv * 16);
+      for (let i = 0; i < blisterCount; i++) {
+        const ang = rand() * Math.PI * 2;
+        // 偏向边缘产生焦香斑点，中心保留食材本色
+        const dist = (0.45 + rand() * 0.52);
+        const bx = Math.cos(ang) * hw * dist;
+        const by = Math.sin(ang) * hh * dist;
+        const br = 2.2 + rand() * 4.8 * charLv;
+        c.fillStyle = i % 3 === 0
+          ? `rgba(45, 24, 16, ${(charLv * 0.72).toFixed(3)})`
+          : `rgba(88, 46, 28, ${(charLv * 0.58).toFixed(3)})`;
+        c.beginPath();
+        c.ellipse(bx, by, br * 1.3, br * 0.8, rand() * Math.PI, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
+    // 4. 调味颗粒实时渲染（仅在食材主动撒料 spiceLevel > 0 且对应滑块 > 0 时绘制，兼容旧存档）
+    const spiceFactor = app.spiceLevel !== undefined
+      ? clamp(app.spiceLevel, 0, 1)
+      : (sauceLv > 0.05 ? 1 : 0);
+    const rec = state.recipe;
+    const areaFactor = clamp((w * h) / 3400, 0.6, 3.2) * spiceFactor;
+
+    if (spiceFactor > 0.02) {
+      // 4.1 孜然粉与孜然整粒 (深褐细长椭圆颗粒)
+      const cuminCnt = Math.round(((rec.cumin || 0) / 100) * 20 * areaFactor);
+      c.fillStyle = '#5E3A1E';
+      for (let i = 0; i < cuminCnt; i++) {
+        const px = (rand() - 0.5) * w * 0.78;
+        const py = (rand() - 0.5) * h * 0.78;
+        c.save(); c.translate(px, py); c.rotate(rand() * Math.PI);
+        c.beginPath(); c.ellipse(0, 0, 2.3, 0.9, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+
+      // 4.2 辣椒粉与粗辣椒碎 (艳红/暗红不规则碎粒)
+      const chiliCnt = Math.round(((rec.chili || 0) / 100) * 22 * areaFactor);
+      for (let i = 0; i < chiliCnt; i++) {
+        const px = (rand() - 0.5) * w * 0.80;
+        const py = (rand() - 0.5) * h * 0.80;
+        c.fillStyle = i % 2 === 0 ? '#D92B1E' : '#9E1C12';
+        c.beginPath(); c.arc(px, py, 1.3 + rand() * 1.2, 0, Math.PI * 2); c.fill();
+      }
+
+      // 4.3 金银蒜蓉小颗粒 (金黄微立体小方粒)
+      const garlicCnt = Math.round(((rec.garlic || 0) / 100) * 14 * areaFactor);
+      c.fillStyle = '#F7DF8B';
+      for (let i = 0; i < garlicCnt; i++) {
+        const px = (rand() - 0.5) * w * 0.72;
+        const py = (rand() - 0.5) * h * 0.72;
+        c.fillRect(px - 1.5, py - 1.5, 3.0, 2.6);
+      }
+
+      // 4.4 熟白芝麻 (饱满奶白水滴粒)
+      const sesameCnt = Math.round(((rec.sesame || 0) / 100) * 16 * areaFactor);
+      c.fillStyle = '#FFF9E6';
+      c.strokeStyle = 'rgba(160, 120, 65, 0.45)'; c.lineWidth = 0.6;
+      for (let i = 0; i < sesameCnt; i++) {
+        const px = (rand() - 0.5) * w * 0.75;
+        const py = (rand() - 0.5) * h * 0.75;
+        c.save(); c.translate(px, py); c.rotate(rand() * Math.PI);
+        c.beginPath(); c.ellipse(0, 0, 2.2, 1.2, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.restore();
+      }
+
+      // 4.5 鲜绿小葱花圈 (参考图多款烤串表面的翠绿点缀)
+      const scallionCnt = Math.round(((rec.scallion || 0) / 100) * 12 * areaFactor);
+      for (let i = 0; i < scallionCnt; i++) {
+        const px = (rand() - 0.5) * w * 0.74;
+        const py = (rand() - 0.5) * h * 0.74;
+        c.fillStyle = i % 2 === 0 ? '#4E9E38' : '#76C452';
+        c.beginPath(); c.arc(px, py, 2.1, 0, Math.PI * 2); c.fill();
+      }
+    }
+
+    // 5. 热油光泽与炭火滋滋动态微油泡 (oilLevel)
+    if (oilLv > 0.08) {
+      const shimmer = state.liveGrilling ? (Math.sin(t * 0.014 + item.seed) * 0.15 + 0.85) : 1;
+      c.fillStyle = `rgba(255, 252, 238, ${(oilLv * 0.68 * shimmer).toFixed(3)})`;
+      c.beginPath();
+      c.ellipse(-hw * 0.34, -hh * 0.34, Math.max(4, hw * 0.22), Math.max(2.5, hh * 0.09), -0.55, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.arc(-hw * 0.16, -hh * 0.42, Math.max(1.8, hw * 0.06), 0, Math.PI * 2);
+      c.fill();
+
+      // 开启“🔥 炭火炙烤”时表面沸腾冒出的细小油珠
+      if (state.liveGrilling) {
+        for (let b = 0; b < 4; b++) {
+          const ph = ((t * 0.004 + b * 0.27 + item.seed * 0.1) % 1);
+          const bx = Math.sin(b * 3.1 + item.seed) * hw * 0.52;
+          const by = Math.cos(b * 2.3 + item.seed) * hh * 0.52;
+          c.strokeStyle = `rgba(255, 250, 220, ${(1 - ph) * 0.85})`;
+          c.lineWidth = 1.2;
+          c.beginPath(); c.arc(bx, by, 1.5 + ph * 4.5, 0, Math.PI * 2); c.stroke();
+        }
+      }
+    }
+
+    c.restore();
+  }
+
+  // 统一三层食材绘制接口 (方案 10.3)
+  function renderCompleteIngredient(c, item, hasStick = true, t = 0, isSelected = false, forExport = false) {
+    c.save();
+    c.translate(item.position.offsetX, item.position.offsetY);
+    c.rotate(item.transform.rotation || 0);
+    c.scale(item.transform.scaleX || 1, item.transform.scaleY || 1);
+
+    const isCustomImg = Boolean(item.assetId && customAssetCache.has(item.assetId));
+    if (isCustomImg) {
+      // 上传图案食材：只显示图片本身，不绘制肉块 3D 底托与焦酱遮盖
+      renderLayer2BaseAndHandDrawnTexture(c, item);
+    } else {
+      // 层①：厚度挤出层与穿签孔洞阴影
+      renderLayer1ThicknessAndShadow(c, item, hasStick);
+      // 层②：手绘食材主体与丰富内部肌理
+      renderLayer2BaseAndHandDrawnTexture(c, item);
+      // 层③：烤制美拉德变色、不规则焦痕、刷酱油光与调料颗粒
+      renderLayer3RoastSauceAndSpices(c, item, t);
+    }
+
+    // 选中状态编辑控制框（导出时绝不绘制）
+    if (isSelected && !forExport) {
+      const hw = item.width * 0.5 + 7, hh = item.height * 0.5 + 7;
+      c.strokeStyle = '#C94A2E';
+      c.lineWidth = 2.2;
+      c.setLineDash([6, 4]);
+      c.beginPath(); c.roundRect(-hw, -hh, hw * 2, hh * 2, 10); c.stroke();
+      c.setLineDash([]);
+    }
+    c.restore();
+  }
+
+  /* ============================================================================
+   * 6. 签子前后分段穿插渲染与完整舞台绘制 (方案 5：签子分成后段与前段尖端，真实穿过食材)
+   * ============================================================================ */
+  function drawSkewerStickBackAndFront(c, stickObj, isFrontTipOnly = false) {
+    if (!stickObj || stickObj.isFoilMode || stickObj.width <= 0) return;
+    const w = stickObj.width;
+    const hw = w * 0.5;
+    const topY = -265, botY = 235;
+    const tipLen = 42;
+
+    c.save();
+    if (!isFrontTipOnly) {
+      // 1. 签子整体投影
+      c.fillStyle = 'rgba(55, 36, 22, 0.20)';
+      c.beginPath();
+      c.moveTo(4, topY);
+      c.lineTo(hw + 5, topY + tipLen);
+      c.lineTo(hw + 5, botY + 45);
+      c.lineTo(-hw + 3, botY + 45);
+      c.lineTo(-hw + 3, topY + tipLen);
+      c.closePath();
+      c.fill();
+
+      // 2. 签杆主体（在食材后方）
+      const g = c.createLinearGradient(-hw, 0, hw, 0);
+      g.addColorStop(0, stickObj.color2);
+      g.addColorStop(0.35, stickObj.color1);
+      g.addColorStop(0.7, stickObj.color1);
+      g.addColorStop(1, stickObj.color2);
+      c.fillStyle = g;
+      c.strokeStyle = '#4A3222';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(0, topY);
+      c.lineTo(hw, topY + tipLen);
+      c.lineTo(hw, botY);
+      c.lineTo(-hw, botY);
+      c.lineTo(-hw, topY + tipLen);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // 3. 参考图标志性的底部圆柱木柄握把（带红棕色绑线箍环）
+      if (stickObj.hasHandle) {
+        const hTop = botY - 8;
+        const hBot = botY + 58;
+        const handleW = Math.max(11, hw * 2.3);
+        // 箍环
+        c.fillStyle = '#B85A38';
+        c.strokeStyle = '#4A3222';
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.roundRect(-handleW * 0.72, hTop - 6, handleW * 1.44, 10, 3);
+        c.fill(); c.stroke();
+
+        // 圆柱木柄主体
+        const hg = c.createLinearGradient(-handleW, 0, handleW, 0);
+        hg.addColorStop(0, '#9E7344');
+        hg.addColorStop(0.4, '#DEC192');
+        hg.addColorStop(1, '#7D5830');
+        c.fillStyle = hg;
+        c.beginPath();
+        c.roundRect(-handleW * 0.85, hTop + 3, handleW * 1.7, hBot - hTop, 8);
+        c.fill(); c.stroke();
+      }
+    } else {
+      // 前段签尖（从最上方一块食材顶部穿出，体现竹签真实贯穿食材的层次关系）
+      const g = c.createLinearGradient(-hw, 0, hw, 0);
+      g.addColorStop(0, stickObj.color2);
+      g.addColorStop(0.5, stickObj.color1);
+      g.addColorStop(1, stickObj.color2);
+      c.fillStyle = g;
+      c.strokeStyle = '#4A3222';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(0, topY);
+      c.lineTo(hw * 0.85, topY + tipLen * 0.85);
+      c.quadraticCurveTo(0, topY + tipLen * 0.95, -hw * 0.85, topY + tipLen * 0.85);
+      c.closePath();
+      c.fill(); c.stroke();
+    }
+    c.restore();
+  }
+
+  // 绘制单串完整烤串（遵循方案 10.2 的局部坐标变换：签子后段 -> 食材按顺序叠加 -> 签子前段穿出尖端）
+  function renderSingleSkewerObject(c, skewer, isCurrentSkewer, t = 0, forExport = false) {
+    c.save();
+    c.translate(skewer.transform.x, skewer.transform.y);
+    c.rotate(skewer.transform.rotation || 0);
+    c.scale(skewer.transform.scale || 1, skewer.transform.scale || 1);
+
+    const hasStick = !skewer.stick.isFoilMode && skewer.stick.width > 0;
+
+    // 1. 绘制后方签子主体与木柄握把
+    drawSkewerStickBackAndFront(c, skewer.stick, false);
+
+    // 2. 按从下往上或从上往下的物理顺序绘制每块食材的三层立体结构
+    const sorted = [...skewer.ingredients].sort((a, b) => a.position.offsetY - b.position.offsetY);
+    sorted.forEach(item => {
+      const isSel = isCurrentSkewer && state.selectedItemId === item.id;
+      renderCompleteIngredient(c, item, hasStick, t, isSel, forExport);
+    });
+
+    // 3. 若最顶部食材未完全遮住签尖，补绘穿出食材上方的签尖
+    if (hasStick) {
+      drawSkewerStickBackAndFront(c, skewer.stick, true);
+    }
+
+    c.restore();
+  }
+
+  // 绘制参考图同款青灰木纹卡片背景 / 炭火铁网 / 暖米手账背景 + 秘制红油蘸料碟
+  function drawStageBackground(c, W, H, t, bgMode = 'scene') {
+    if (bgMode === 'transparent') {
+      c.clearRect(0, 0, W, H);
+      return;
+    }
+    const theme = SCENE_THEMES[state.sceneIdx] || SCENE_THEMES[0];
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, theme.bgTop);
+    g.addColorStop(0.55, theme.bgMid);
+    g.addColorStop(1, theme.bgBot);
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    if (theme.isCeladonCard) {
+      // 参考图同款：浅青灰木纹手绘桌面 + 柔和木纹曲线 + 内嵌手绘细线框
+      c.save();
+      c.strokeStyle = theme.strokeCol;
+      c.lineWidth = 1.6;
+      for (let y = 70; y < H; y += 95) {
+        c.beginPath();
+        c.moveTo(30, y);
+        c.bezierCurveTo(W * 0.3, y - 14, W * 0.7, y + 16, W - 30, y - 4);
+        c.stroke();
+      }
+      // 图鉴式圆角双层外框
+      c.strokeStyle = '#7E918C';
+      c.lineWidth = 3.5;
+      c.beginPath(); c.roundRect(24, 24, W - 48, H - 48, 18); c.stroke();
+      c.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      c.lineWidth = 1.5;
+      c.beginPath(); c.roundRect(30, 30, W - 60, H - 60, 14); c.stroke();
+      c.restore();
+    } else if (theme.isGrill) {
+      // 炭火烧烤铁网与底部跳跃红炭火光
+      c.save();
+      const glow = 0.28 + Math.sin(t * 0.004) * 0.08;
+      const cg = c.createRadialGradient(CX, CY + 60, 30, CX, CY + 60, 340);
+      cg.addColorStop(0, `rgba(235, 78, 24, ${glow})`);
+      cg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = cg;
+      c.fillRect(0, 0, W, H);
+
+      // 交叉铁网
+      c.strokeStyle = 'rgba(95, 88, 84, 0.45)';
+      c.lineWidth = 3;
+      for (let x = 40; x < W; x += 48) {
+        c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke();
+      }
+      for (let y = 40; y < H; y += 48) {
+        c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+      }
+      c.restore();
+    } else {
+      // 暖米纸张手账纹理
+      c.save();
+      c.strokeStyle = theme.strokeCol;
+      c.lineWidth = 1.2;
+      for (let y = 48; y < H; y += 48) {
+        c.beginPath(); c.moveTo(24, y); c.lineTo(W - 24, y); c.stroke();
+      }
+      c.restore();
+    }
+
+    // 右下角绘制参考图第16格同款「黑陶描花红油蘸料钵」（点击可直接给整串刷满秘制红油酱！）
+    drawSauceDipBowl(c, 608, 692);
+  }
+
+  // 参考图右下角同款：黑陶粉花尖嘴红油蘸料碗
+  function drawSauceDipBowl(c, bx, by) {
+    const sauceObj = SAUCE_TYPES.find(s => s.id === state.activeSauceId) || SAUCE_TYPES[0];
+    const [sr, sg, sb] = sauceObj.color;
+    c.save();
+    c.translate(bx, by);
+    // 碗底投影
+    c.fillStyle = 'rgba(40, 25, 18, 0.24)';
+    c.beginPath(); c.ellipse(2, 22, 46, 14, 0, 0, Math.PI * 2); c.fill();
+    // 黑陶碗身与左侧导流尖嘴
+    c.fillStyle = '#332E2C';
+    c.strokeStyle = '#1C1817';
+    c.lineWidth = 2.2;
+    c.beginPath();
+    c.moveTo(-54, -8);
+    c.quadraticCurveTo(-40, 26, 0, 28);
+    c.quadraticCurveTo(44, 28, 46, -6);
+    c.closePath();
+    c.fill(); c.stroke();
+    // 碗肚粉色手绘小花纹（复刻参考图第16格）
+    c.fillStyle = '#E88B9C';
+    c.beginPath(); c.ellipse(4, 16, 13, 5.5, -0.1, 0, Math.PI * 2); c.fill();
+    // 碗口椭圆与晶亮酱汁面
+    c.fillStyle = '#4A4340';
+    c.beginPath();
+    c.moveTo(-56, -8);
+    c.quadraticCurveTo(-35, -24, 4, -22);
+    c.ellipse(4, -6, 42, 16, 0, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+
+    const sgGrad = c.createRadialGradient(-4, -8, 3, 4, -6, 36);
+    sgGrad.addColorStop(0, rgbCss(sr + 45, sg + 25, sb + 15, 0.95));
+    sgGrad.addColorStop(0.7, rgbCss(sr, sg, sb, 0.96));
+    sgGrad.addColorStop(1, rgbCss(sr * 0.65, sg * 0.5, sb * 0.4, 0.98));
+    c.fillStyle = sgGrad;
+    c.beginPath(); c.ellipse(4, -6, 36, 12.5, 0, 0, Math.PI * 2); c.fill();
+    // 酱汁高光弧
+    c.strokeStyle = 'rgba(255, 235, 215, 0.65)';
+    c.lineWidth = 2;
+    c.beginPath(); c.arc(4, -6, 24, 0.2, 1.3); c.stroke();
+    c.restore();
+  }
+
+  // 主画面完整渲染
+  function renderSkewerStage(targetCtx, t = 0, forExport = false, bgMode = 'scene') {
+    drawStageBackground(targetCtx, STAGE_W, STAGE_H, t, bgMode);
+
+    if (state.platterMode) {
+      // 多串烧烤拼盘模式：同时展示3串烤串
+      const positions = [205, 360, 515];
+      state.skewers.forEach((sk, idx) => {
+        const savedX = sk.transform.x;
+        sk.transform.x = positions[idx];
+        renderSingleSkewerObject(targetCtx, sk, idx === state.activeSkewerIdx, t, forExport);
+        sk.transform.x = savedX;
+      });
+    } else {
+      // 单串精制模式
+      const activeSk = getActiveSkewer();
+      activeSk.transform.x = CX;
+      renderSingleSkewerObject(targetCtx, activeSk, true, t, forExport);
+    }
+
+    // 动态炭火炊烟与火星粒子
+    if ((state.liveGrilling || state.sceneIdx === 2) && !forExport) {
+      if (Math.random() < 0.35) {
+        state.smokeParticles.push({
+          x: CX + (Math.random() - 0.5) * (state.platterMode ? 320 : 120),
+          y: 560 + Math.random() * 60,
+          r: 8 + Math.random() * 14,
+          vy: 1.1 + Math.random() * 1.2,
+          alpha: 0.26,
+          isSpark: Math.random() < 0.25
+        });
+      }
+      targetCtx.save();
+      state.smokeParticles.forEach(p => {
+        p.y -= p.vy;
+        p.x += Math.sin(t * 0.003 + p.y * 0.03) * 0.6;
+        p.r += 0.15;
+        p.alpha *= 0.982;
+        if (p.isSpark) {
+          targetCtx.fillStyle = `rgba(255, 165, 55, ${p.alpha * 2.5})`;
+          targetCtx.beginPath(); targetCtx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); targetCtx.fill();
+        } else {
+          targetCtx.fillStyle = `rgba(235, 228, 218, ${p.alpha})`;
+          targetCtx.beginPath(); targetCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); targetCtx.fill();
+        }
+      });
+      targetCtx.restore();
+      state.smokeParticles = state.smokeParticles.filter(p => p.alpha > 0.02 && p.y > 60).slice(-45);
+    }
+  }
+
+  /* ============================================================================
+   * 7. 图鉴预设加载与 6 维风味 HUD 更新
+   * ============================================================================ */
+  function loadEncyclopediaPresetIntoActiveSkewer(presetId, recordHistory = true, withSeasoning = false) {
+    const p = ENCYCLOPEDIA_PRESETS.find(x => x.id === presetId) || ENCYCLOPEDIA_PRESETS[0];
+    const sk = getActiveSkewer();
+    const stickTpl = STICK_TYPES.find(s => s.id === p.stick) || STICK_TYPES[0];
+    sk.stick = { ...stickTpl };
+    sk.ingredients = [];
+
+    if (withSeasoning) {
+      if (typeof p.cumin === 'number') state.recipe.cumin = p.cumin;
+      if (typeof p.chili === 'number') state.recipe.chili = p.chili;
+      if (typeof p.garlic === 'number') state.recipe.garlic = p.garlic;
+      if (typeof p.sweet === 'number') state.recipe.sweet = p.sweet;
+      if (typeof p.sesame === 'number') state.recipe.sesame = p.sesame;
+      if (typeof p.scallion === 'number') state.recipe.scallion = p.scallion;
+      state.roastCtrl.roastLevel = Math.round((p.roast ?? 0.55) * 100);
+    } else {
+      Object.assign(state.recipe, { cumin: 0, chili: 0, garlic: 0, sweet: 0, salty: 0, sesame: 0, scallion: 0 });
+      Object.assign(state.roastCtrl, { roastLevel: 0, charLevel: 0, oilLevel: 0, crispyLevel: 0, edgeChar: 0 });
+    }
+
+    p.items.forEach(ingId => {
+      const inst = createIngredientInstance(ingId, sk);
+      if (withSeasoning) {
+        inst.appearance.roastLevel = p.roast ?? 0.55;
+        inst.appearance.sauceLevel = p.sauce ?? 0.72;
+        inst.appearance.charLevel = clamp((p.roast ?? 0.55) * 0.85, 0.15, 0.88);
+        inst.appearance.spiceLevel = 1;
+      }
+      sk.ingredients.push(inst);
+    });
+    tidySkewerIngredients(sk);
+    state.selectedItemId = sk.ingredients[0] ? sk.ingredients[0].id : null;
+    updateFlavorHUD();
+    if (recordHistory) history.push();
+  }
+
+  function generateFlavorTags() {
+    const r = state.recipe;
+    const rc = state.roastCtrl;
+    const totalSpice = (r.cumin || 0) + (r.chili || 0) + (r.garlic || 0) + (r.sweet || 0) + (r.salty || 0) + (r.sesame || 0) + (r.scallion || 0);
+    const totalRoast = (rc.roastLevel || 0) + (rc.charLevel || 0) + (rc.oilLevel || 0);
+    if (totalSpice === 0 && totalRoast === 0) {
+      return ['原味鲜切', '待调味'];
+    }
+    const tags = [];
+    if (rc.roastLevel >= 72 || rc.charLevel >= 65) tags.push('炭火焦香');
+    else if (rc.roastLevel <= 30) tags.push('鲜嫩多汁');
+    else tags.push('外焦里嫩');
+
+    if (r.cumin >= 65 && r.chili >= 60) tags.push('重口孜然香辣');
+    else if (r.garlic >= 75) tags.push('金银蒜香浓郁');
+    else if (r.sweet >= 65) tags.push('蜜汁回甜');
+    else if (r.cumin >= 60) tags.push('大漠孜然');
+
+    if (r.sesame >= 65) tags.push('白芝麻酥香');
+    return tags.slice(0, 3);
+  }
+
+  function updateFlavorHUD() {
+    const r = state.recipe;
+    document.getElementById('barCumin').style.width = `${r.cumin}%`;
+    document.getElementById('barChili').style.width = `${r.chili}%`;
+    document.getElementById('barGarlic').style.width = `${r.garlic}%`;
+    document.getElementById('barSweet').style.width = `${r.sweet}%`;
+    document.getElementById('barSalty').style.width = `${r.salty}%`;
+    document.getElementById('barSesame').style.width = `${r.sesame}%`;
+
+    const tags = generateFlavorTags();
+    document.getElementById('flavorTagsLine').innerHTML = tags.map(t => `<span class="flavor-mini-tag">${t}</span>`).join('');
+  }
+
+  function syncSkewerSlotsUI() {
+    document.querySelectorAll('[data-slot]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.slot) === state.activeSkewerIdx);
+    });
+    const pBtn = document.getElementById('platterToggleBtn');
+    if (pBtn) pBtn.classList.toggle('active', state.platterMode);
+  }
+
+  /* ============================================================================
+   * 8. 底部 6 步动态控制坞渲染 (renderDock)
+   * ============================================================================ */
+  const bottomDock = document.getElementById('bottomDock');
+  const stageHintPill = document.getElementById('stageHintPill');
+
+  function drawMiniIngCardThumb(cvs, tpl) {
+    const c = cvs.getContext('2d');
+    c.clearRect(0, 0, cvs.width, cvs.height);
+    const dummySk = createEmptySkewer(0, 0);
+    const dummy = createIngredientInstance(tpl.id, dummySk);
+    dummy.position.offsetX = 0;
+    dummy.position.offsetY = 0;
+    dummy.transform.rotation = 0;
+    const maxDim = Math.max(dummy.width, dummy.height);
+    const sc = Math.min(34 / maxDim, 0.58);
+    c.save();
+    c.translate(cvs.width * 0.5, cvs.height * 0.48);
+    c.scale(sc, sc);
+    renderCompleteIngredient(c, dummy, false, 0, false, true);
+    c.restore();
+  }
+
+  function updateStepperUI() {
+    document.querySelectorAll('.step-item').forEach((el, idx) => {
+      el.classList.toggle('active', idx === state.step);
+      el.classList.toggle('done', idx < state.step);
+    });
+  }
+
+  function goToStep(s) {
+    state.step = clamp(s, 0, 5);
+    renderDock();
+  }
+
+  function renderDock() {
+    updateStepperUI();
+    updateFlavorHUD();
+    bottomDock.innerHTML = '';
+    const sk = getActiveSkewer();
+
+    // -------------------------------------------------------------------------
+    // 步骤 0：01 选签子与参考图 16 款招牌图鉴快选
+    // -------------------------------------------------------------------------
+    if (state.step === 0) {
+      stageHintPill.textContent = '选择竹签/铁签/锡纸盘，或直接点选参考图同款16款招牌串品开始改装';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第一步 · 选择签子与招牌图鉴模板</div>
+        <div class="dock-sub-tabs">
+          ${STICK_TYPES.map(st => `<button type="button" class="sub-tab ${sk.stick.id === st.id ? 'active' : ''}" data-stick="${st.id}">${st.name}</button>`).join('')}
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-stick]').forEach(btn => {
+        btn.onclick = () => {
+          const st = STICK_TYPES.find(x => x.id === btn.dataset.stick) || STICK_TYPES[0];
+          sk.stick = { ...st };
+          history.push();
+          sfx.playSkewerPierce();
+          renderDock();
+        };
+      });
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      ENCYCLOPEDIA_PRESETS.forEach(ep => {
+        const card = document.createElement('div'); card.className = 'thumb-card';
+        const c = document.createElement('canvas'); c.width = 46; c.height = 44;
+        const firstTpl = INGREDIENT_CATALOG.find(x => x.id === ep.items[0]) || INGREDIENT_CATALOG[0];
+        drawMiniIngCardThumb(c, firstTpl);
+        card.appendChild(c);
+        const l1 = document.createElement('div'); l1.className = 'thumb-label'; l1.textContent = ep.name;
+        const l2 = document.createElement('div'); l2.className = 'thumb-sub'; l2.textContent = `${ep.items.length}块 · 图鉴同款`;
+        card.appendChild(l1); card.appendChild(l2);
+        card.onclick = () => {
+          loadEncyclopediaPresetIntoActiveSkewer(ep.id, true);
+          sfx.playSkewerPierce();
+          renderDock();
+        };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const openFullEncBtn = document.createElement('button');
+      openFullEncBtn.type = 'button'; openFullEncBtn.className = 'small-pill-btn active';
+      openFullEncBtn.textContent = '📖 展开16宫格烤串图鉴';
+      openFullEncBtn.onclick = openEncyclopediaModal;
+
+      const randBtn = document.createElement('button');
+      randBtn.type = 'button'; randBtn.className = 'small-pill-btn';
+      randBtn.textContent = '🎲 随机来一串';
+      randBtn.onclick = () => {
+        const pick = ENCYCLOPEDIA_PRESETS[Math.floor(Math.random() * ENCYCLOPEDIA_PRESETS.length)];
+        loadEncyclopediaPresetIntoActiveSkewer(pick.id, true);
+        sfx.playChime();
+        renderDock();
+      };
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn';
+      nextBtn.textContent = '下一步：挑食材 ›';
+      nextBtn.onclick = () => goToStep(1);
+      row.appendChild(openFullEncBtn); row.appendChild(randBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+
+    // -------------------------------------------------------------------------
+    // 步骤 1：02 挑选食材自由串入（5大分类 24种手绘立体食材）
+    // -------------------------------------------------------------------------
+    else if (state.step === 1) {
+      stageHintPill.textContent = `当前签上共 ${sk.ingredients.length} 块食材 · 点击卡片自动按实际高度串入下一空位`;
+      const cats = [
+        { id: 'meat', name: '肉类/培根卷' },
+        { id: 'seafood', name: '海鲜/鱼丸/蟹' },
+        { id: 'veg', name: '蔬菜/盘椒/薯' },
+        { id: 'tofu_staple', name: '臭豆腐/年糕' },
+        { id: 'creative', name: '创意甜串' }
+      ];
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第二步 · 挑选食材穿签 (${sk.ingredients.length}/9)</div>
+        <div class="dock-sub-tabs">
+          ${cats.map(c => `<button type="button" class="sub-tab ${state.ingredientCat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.name}</button>`).join('')}
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.onclick = () => { state.ingredientCat = btn.dataset.cat; renderDock(); };
+      });
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      INGREDIENT_CATALOG.filter(x => x.category === state.ingredientCat).forEach(tpl => {
+        const card = document.createElement('div'); card.className = 'thumb-card';
+        const c = document.createElement('canvas'); c.width = 46; c.height = 44;
+        drawMiniIngCardThumb(c, tpl);
+        card.appendChild(c);
+        const l1 = document.createElement('div'); l1.className = 'thumb-label'; l1.textContent = tpl.name;
+        const l2 = document.createElement('div'); l2.className = 'thumb-sub'; l2.textContent = tpl.tag;
+        card.appendChild(l1); card.appendChild(l2);
+        card.onclick = () => {
+          if (tpl.shape === 'foil_long_brain' || tpl.shape === 'foil_seafood_boat') {
+            sk.stick = { ...STICK_TYPES.find(s => s.id === 'foil_tray') };
+            sk.ingredients = [];
+          } else if (sk.stick.isFoilMode) {
+            sk.stick = { ...STICK_TYPES[0] };
+          }
+          if (sk.ingredients.length >= 9) {
+            // 已满9块时替换当前选中块
+            const idx = sk.ingredients.findIndex(i => i.id === state.selectedItemId);
+            if (idx >= 0) {
+              const repl = createIngredientInstance(tpl.id, sk);
+              repl.position = { ...sk.ingredients[idx].position };
+              sk.ingredients[idx] = repl;
+              state.selectedItemId = repl.id;
+            }
+          } else {
+            const inst = createIngredientInstance(tpl.id, sk);
+            sk.ingredients.push(inst);
+            state.selectedItemId = inst.id;
+            tidySkewerIngredients(sk);
+          }
+          history.push();
+          sfx.playSkewerPierce();
+          renderDock();
+        };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 选签';
+      prevBtn.onclick = () => goToStep(0);
+      const dupBtn = document.createElement('button'); dupBtn.type = 'button'; dupBtn.className = 'small-pill-btn'; dupBtn.textContent = '+ 再来一块同款';
+      dupBtn.onclick = () => {
+        const sel = sk.ingredients.find(i => i.id === state.selectedItemId) || sk.ingredients[sk.ingredients.length - 1];
+        if (!sel || sk.ingredients.length >= 9) return;
+        const copy = createIngredientInstance(sel.ingredientId, sk, sel.assetId, sel.name);
+        sk.ingredients.push(copy);
+        state.selectedItemId = copy.id;
+        tidySkewerIngredients(sk);
+        history.push(); sfx.playSkewerPierce(); renderDock();
+      };
+      const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'small-pill-btn danger'; delBtn.textContent = '拔掉选中块';
+      delBtn.onclick = () => {
+        if (!sk.ingredients.length) return;
+        const idx = sk.ingredients.findIndex(i => i.id === state.selectedItemId);
+        if (idx >= 0) sk.ingredients.splice(idx, 1); else sk.ingredients.pop();
+        state.selectedItemId = sk.ingredients[sk.ingredients.length - 1]?.id || null;
+        tidySkewerIngredients(sk);
+        history.push(); sfx.playPop(380); renderDock();
+      };
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：排布厚度 ›';
+      nextBtn.onclick = () => goToStep(2);
+      row.appendChild(prevBtn); row.appendChild(dupBtn); row.appendChild(delBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+
+    // -------------------------------------------------------------------------
+    // 步骤 2：03 自由串制与单块属性精调（大小、厚度感、旋转角、次序交换）
+    // -------------------------------------------------------------------------
+    else if (state.step === 2) {
+      const sel = sk.ingredients.find(i => i.id === state.selectedItemId) || sk.ingredients[0];
+      stageHintPill.textContent = sel
+        ? `当前选中「${sel.name}」· 直接在竹签上拖动可自由调整间距或上下顺序`
+        : '点击竹签上的任意食材块，可单独调节其大小、3D厚度与旋转角';
+
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第三步 · 自由排布与 3D 厚度精修</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab active" id="tidyBtnInDock">📏 自动紧密排布</button>
+          <button type="button" class="sub-tab" id="flipSkewerBtn">⇅ 整串上下颠倒</button>
+        </div>`;
+      bottomDock.appendChild(head);
+
+      document.getElementById('tidyBtnInDock').onclick = () => {
+        tidySkewerIngredients(sk); history.push(); sfx.playSkewerPierce();
+      };
+      document.getElementById('flipSkewerBtn').onclick = () => {
+        sk.ingredients.reverse();
+        sk.ingredients.forEach((it, idx) => { it.position.offsetY = -140 + idx * 55; });
+        tidySkewerIngredients(sk);
+        history.push(); sfx.playPop(520);
+      };
+
+      if (sel) {
+        const scPct = Math.round((sel.transform.scaleX || 1) * 100);
+        const thickVal = Math.round(sel.thickness || 13);
+        const rotDeg = Math.round(((sel.transform.rotation || 0) * 180) / Math.PI);
+        const grid = document.createElement('div'); grid.className = 'sliders-grid';
+        grid.innerHTML = `
+          <div class="slider-item">
+            <label>食材尺寸</label>
+            <input type="range" id="ingScaleR" min="60" max="155" value="${scPct}">
+            <input type="number" class="slider-num" id="ingScaleN" min="60" max="155" value="${scPct}">
+          </div>
+          <div class="slider-item">
+            <label>立体厚度</label>
+            <input type="range" id="ingThickR" min="4" max="24" value="${thickVal}">
+            <input type="number" class="slider-num" id="ingThickN" min="4" max="24" value="${thickVal}">
+          </div>
+          <div class="slider-item" style="grid-column:span 2;">
+            <label>旋转角度</label>
+            <input type="range" id="ingRotR" min="-60" max="60" value="${rotDeg}">
+            <input type="number" class="slider-num" id="ingRotN" min="-60" max="60" value="${rotDeg}">
+          </div>`;
+        bottomDock.appendChild(grid);
+
+        const bindProp = (rId, nId, cb) => {
+          const r = document.getElementById(rId), n = document.getElementById(nId);
+          r.oninput = () => { n.value = r.value; cb(Number(r.value)); };
+          r.onchange = () => history.push();
+          n.onchange = () => { r.value = n.value; cb(Number(n.value)); history.push(); };
+        };
+        bindProp('ingScaleR', 'ingScaleN', v => {
+          sel.transform.scaleX = clamp(v / 100, 0.6, 1.55);
+          sel.transform.scaleY = clamp(v / 100, 0.6, 1.55);
+        });
+        bindProp('ingThickR', 'ingThickN', v => { sel.thickness = clamp(v, 4, 24); });
+        bindProp('ingRotR', 'ingRotN', v => { sel.transform.rotation = (v * Math.PI) / 180; });
+      }
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 挑食材';
+      prevBtn.onclick = () => goToStep(1);
+      const upBtn = document.createElement('button'); upBtn.type = 'button'; upBtn.className = 'small-pill-btn'; upBtn.textContent = '↑ 上移';
+      upBtn.onclick = () => {
+        const idx = sk.ingredients.findIndex(i => i.id === state.selectedItemId);
+        if (idx > 0) {
+          const tmp = sk.ingredients[idx - 1].position.offsetY;
+          sk.ingredients[idx - 1].position.offsetY = sk.ingredients[idx].position.offsetY - 10;
+          sk.ingredients[idx].position.offsetY = tmp - 10;
+          tidySkewerIngredients(sk); history.push(); sfx.playPop(540);
+        }
+      };
+      const downBtn = document.createElement('button'); downBtn.type = 'button'; downBtn.className = 'small-pill-btn'; downBtn.textContent = '↓ 下移';
+      downBtn.onclick = () => {
+        const idx = sk.ingredients.findIndex(i => i.id === state.selectedItemId);
+        if (idx >= 0 && idx < sk.ingredients.length - 1) {
+          const tmp = sk.ingredients[idx + 1].position.offsetY;
+          sk.ingredients[idx + 1].position.offsetY = sk.ingredients[idx].position.offsetY + 10;
+          sk.ingredients[idx].position.offsetY = tmp + 10;
+          tidySkewerIngredients(sk); history.push(); sfx.playPop(480);
+        }
+      };
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：刷酱调味 ›';
+      nextBtn.onclick = () => goToStep(3);
+      row.appendChild(prevBtn); row.appendChild(upBtn); row.appendChild(downBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+
+    // -------------------------------------------------------------------------
+    // 步骤 3：04 刷酱与 6 维调味系统（5款秘制酱料 + 6条独立调味滑块 + 手指涂刷模式）
+    // -------------------------------------------------------------------------
+    else if (state.step === 3) {
+      stageHintPill.textContent = state.sauceScope === 'brush'
+        ? '自由刷酱模式：按住鼠标或手指在烤串食材表面来回涂刷，酱汁自动限制在食材轮廓内'
+        : '调节孜然、辣椒、蒜蓉、白芝麻配比条，食材表面实时浮现对应调味颗粒';
+
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第四步 · 刷酱与烧烤调味配方</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab ${state.sauceScope === 'all' ? 'active' : ''}" data-sscope="all">整串刷酱</button>
+          <button type="button" class="sub-tab ${state.sauceScope === 'single' ? 'active' : ''}" data-sscope="single">单块刷酱</button>
+          <button type="button" class="sub-tab ${state.sauceScope === 'brush' ? 'active' : ''}" data-sscope="brush">🖌️ 手指涂刷</button>
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-sscope]').forEach(btn => {
+        btn.onclick = () => { state.sauceScope = btn.dataset.sscope; renderDock(); };
+      });
+
+      // 5 款秘制酱料卡片
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      SAUCE_TYPES.forEach(sc => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${state.activeSauceId === sc.id ? 'active' : ''}`;
+        const [r, g, b] = sc.color;
+        card.innerHTML = `<div style="width:20px;height:20px;border-radius:50%;background:${rgbCss(r, g, b, 0.92)};border:1.5px solid #FFF;box-shadow:0 2px 4px rgba(0,0,0,0.18);"></div>
+          <div class="thumb-label">${sc.name}</div>`;
+        card.onclick = () => {
+          state.activeSauceId = sc.id;
+          if (state.sauceScope === 'single') {
+            const sel = sk.ingredients.find(i => i.id === state.selectedItemId) || sk.ingredients[0];
+            if (sel) { sel.appearance.sauceId = sc.id; sel.appearance.sauceLevel = 0.85; }
+          } else {
+            sk.ingredients.forEach(it => { it.appearance.sauceId = sc.id; it.appearance.sauceLevel = 0.82; });
+          }
+          history.push(); sfx.playBrushSauce(); renderDock();
+        };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      // 6 条独立调味配比滑块 (方案 6.2)
+      const dims = [
+        { key: 'cumin', label: '孜然粒' },
+        { key: 'chili', label: '辣椒面' },
+        { key: 'garlic', label: '金蒜蓉' },
+        { key: 'sesame', label: '白芝麻' },
+        { key: 'sweet', label: '蜜汁甜' },
+        { key: 'scallion', label: '香葱花' }
+      ];
+      const grid = document.createElement('div'); grid.className = 'sliders-grid';
+      grid.innerHTML = dims.map(d => `
+        <div class="slider-item">
+          <label>${d.label}</label>
+          <input type="range" data-rkey="${d.key}" min="0" max="100" value="${state.recipe[d.key]}">
+          <input type="number" class="slider-num" data-rnum="${d.key}" min="0" max="100" value="${state.recipe[d.key]}">
+        </div>`).join('');
+      bottomDock.appendChild(grid);
+
+      const applySpiceActive = () => {
+        const anySpice = (state.recipe.cumin || 0) + (state.recipe.chili || 0) + (state.recipe.garlic || 0) + (state.recipe.sesame || 0) + (state.recipe.scallion || 0) > 0;
+        const lv = anySpice ? 1 : 0;
+        if (state.sauceScope === 'single') {
+          const sel = sk.ingredients.find(i => i.id === state.selectedItemId) || sk.ingredients[0];
+          if (sel) sel.appearance.spiceLevel = lv;
+        } else {
+          sk.ingredients.forEach(it => { it.appearance.spiceLevel = lv; });
+        }
+      };
+
+      grid.querySelectorAll('[data-rkey]').forEach(rEl => {
+        const key = rEl.dataset.rkey;
+        const nEl = grid.querySelector(`[data-rnum="${key}"]`);
+        rEl.oninput = () => {
+          state.recipe[key] = clamp(Number(rEl.value), 0, 100);
+          nEl.value = state.recipe[key];
+          applySpiceActive();
+          updateFlavorHUD();
+        };
+        rEl.onchange = () => { history.push(); sfx.playPop(560); };
+        nEl.onchange = () => {
+          state.recipe[key] = clamp(Number(nEl.value), 0, 100);
+          rEl.value = state.recipe[key];
+          applySpiceActive();
+          updateFlavorHUD();
+          history.push();
+        };
+      });
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 排布';
+      prevBtn.onclick = () => goToStep(2);
+      const heavyBtn = document.createElement('button'); heavyBtn.type = 'button'; heavyBtn.className = 'small-pill-btn'; heavyBtn.textContent = '🌶️ 灵魂重口满料';
+      heavyBtn.onclick = () => {
+        Object.assign(state.recipe, { cumin: 95, chili: 92, garlic: 90, sesame: 88, scallion: 85 });
+        sk.ingredients.forEach(it => { it.appearance.spiceLevel = 1; });
+        history.push(); sfx.playSizzle(); renderDock();
+      };
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：炭火烤制 ›';
+      nextBtn.onclick = () => goToStep(4);
+      row.appendChild(prevBtn); row.appendChild(heavyBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+
+    // -------------------------------------------------------------------------
+    // 步骤 4：05 炭火烤制系统（5阶火候 + 焦痕程度 + 油光程度 + 单块/整串随机烤制）
+    // -------------------------------------------------------------------------
+    else if (state.step === 4) {
+      stageHintPill.textContent = '调节炭火熟度、铁网焦痕与热油光泽，点击右上“🔥 炭火炙烤”可看油泡滋滋跳动';
+      const stages = [
+        { lv: 0, name: '未烤鲜坯' },
+        { lv: 28, name: '微烤锁汁' },
+        { lv: 55, name: '金黄半熟' },
+        { lv: 78, name: '焦香全熟' },
+        { lv: 96, name: '重炭焦脆' }
+      ];
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第五步 · 炭火火候与焦痕油光控制</div>
+        <div class="dock-sub-tabs">
+          ${stages.map(s => `<button type="button" class="sub-tab ${Math.abs(state.roastCtrl.roastLevel - s.lv) < 13 ? 'active' : ''}" data-rlv="${s.lv}">${s.name}</button>`).join('')}
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-rlv]').forEach(btn => {
+        btn.onclick = () => {
+          const lv = Number(btn.dataset.rlv);
+          state.roastCtrl.roastLevel = lv;
+          state.roastCtrl.charLevel = Math.round(lv * 0.82);
+          sk.ingredients.forEach(it => {
+            it.appearance.roastLevel = lv / 100;
+            it.appearance.charLevel = (lv * 0.82) / 100;
+          });
+          history.push(); sfx.playSizzle(); renderDock();
+        };
+      });
+
+      const grid = document.createElement('div'); grid.className = 'sliders-grid';
+      grid.innerHTML = `
+        <div class="slider-item">
+          <label>烤制火候</label>
+          <input type="range" id="rcRoastR" min="0" max="100" value="${state.roastCtrl.roastLevel}">
+          <input type="number" class="slider-num" id="rcRoastN" min="0" max="100" value="${state.roastCtrl.roastLevel}">
+        </div>
+        <div class="slider-item">
+          <label>炭火焦痕</label>
+          <input type="range" id="rcCharR" min="0" max="100" value="${state.roastCtrl.charLevel}">
+          <input type="number" class="slider-num" id="rcCharN" min="0" max="100" value="${state.roastCtrl.charLevel}">
+        </div>
+        <div class="slider-item">
+          <label>滋滋油光</label>
+          <input type="range" id="rcOilR" min="0" max="100" value="${state.roastCtrl.oilLevel}">
+          <input type="number" class="slider-num" id="rcOilN" min="0" max="100" value="${state.roastCtrl.oilLevel}">
+        </div>
+        <div class="slider-item">
+          <label>刷酱浓度</label>
+          <input type="range" id="rcSauceR" min="0" max="100" value="${Math.round((sk.ingredients[0]?.appearance.sauceLevel ?? 0) * 100)}">
+          <input type="number" class="slider-num" id="rcSauceN" min="0" max="100" value="${Math.round((sk.ingredients[0]?.appearance.sauceLevel ?? 0) * 100)}">
+        </div>`;
+      bottomDock.appendChild(grid);
+
+      const bindRoast = (rId, nId, applyFn) => {
+        const r = document.getElementById(rId), n = document.getElementById(nId);
+        r.oninput = () => { n.value = r.value; applyFn(Number(r.value)); updateFlavorHUD(); };
+        r.onchange = () => { history.push(); sfx.playSizzle(0.14); };
+        n.onchange = () => { r.value = n.value; applyFn(Number(n.value)); updateFlavorHUD(); history.push(); };
+      };
+      bindRoast('rcRoastR', 'rcRoastN', v => {
+        state.roastCtrl.roastLevel = v;
+        sk.ingredients.forEach(it => { it.appearance.roastLevel = v / 100; });
+      });
+      bindRoast('rcCharR', 'rcCharN', v => {
+        state.roastCtrl.charLevel = v;
+        sk.ingredients.forEach(it => { it.appearance.charLevel = v / 100; });
+      });
+      bindRoast('rcOilR', 'rcOilN', v => {
+        state.roastCtrl.oilLevel = v;
+        sk.ingredients.forEach(it => { it.appearance.oilLevel = v / 100; });
+      });
+      bindRoast('rcSauceR', 'rcSauceN', v => {
+        sk.ingredients.forEach(it => { it.appearance.sauceLevel = v / 100; });
+      });
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 调味';
+      prevBtn.onclick = () => goToStep(3);
+      const randRoastBtn = document.createElement('button'); randRoastBtn.type = 'button'; randRoastBtn.className = 'small-pill-btn active';
+      randRoastBtn.textContent = '🔥 随机自然炭火焦斑';
+      randRoastBtn.onclick = () => {
+        sk.ingredients.forEach(it => {
+          it.seed = Math.floor(Math.random() * 999999);
+          it.appearance.roastLevel = clamp(0.42 + Math.random() * 0.45, 0.2, 0.95);
+          it.appearance.charLevel = clamp(0.32 + Math.random() * 0.48, 0.15, 0.90);
+          it.appearance.oilLevel = clamp(0.55 + Math.random() * 0.4, 0.3, 0.98);
+        });
+        history.push(); sfx.playSizzle(); renderDock();
+      };
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：自定义上传 ›';
+      nextBtn.onclick = () => goToStep(5);
+      row.appendChild(prevBtn); row.appendChild(randRoastBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+
+    // -------------------------------------------------------------------------
+    // 步骤 5：06 自定义图片直接串上竹签（纯图展示，不附着肉底）+ 导出
+    // -------------------------------------------------------------------------
+    else {
+      stageHintPill.textContent = '上传任意卡通图/食物照/表情包，自动去白底并直接串上竹签纯图展示';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第六步 · 上传自定义食材与封存导出</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab active" id="triggerCustomIngBtn">＋ 上传图片变烤串食材</button>
+          <button type="button" class="sub-tab ${state.customUploadCfg.mode === 'stamp_3d' ? 'active' : ''}" data-cmode="stamp_3d">立体厚度印章</button>
+          <button type="button" class="sub-tab ${state.customUploadCfg.mode === 'slice_chunk' ? 'active' : ''}" data-cmode="slice_chunk">食材切块</button>
+          <button type="button" class="sub-tab ${state.customUploadCfg.mode === 'raw_sticker' ? 'active' : ''}" data-cmode="raw_sticker">原图贴附</button>
+        </div>`;
+      bottomDock.appendChild(head);
+
+      document.getElementById('triggerCustomIngBtn').onclick = () => document.getElementById('customIngInput').click();
+      head.querySelectorAll('[data-cmode]').forEach(btn => {
+        btn.onclick = () => {
+          state.customUploadCfg.mode = btn.dataset.cmode;
+          sk.ingredients.filter(i => i.assetId).forEach(i => { i.customMode = state.customUploadCfg.mode; });
+          history.push(); renderDock();
+        };
+      });
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 烤制';
+      prevBtn.onclick = () => goToStep(4);
+      const bgCutBtn = document.createElement('button'); bgCutBtn.type = 'button';
+      bgCutBtn.className = `small-pill-btn ${state.customUploadCfg.removeWhiteBg ? 'active' : ''}`;
+      bgCutBtn.textContent = state.customUploadCfg.removeWhiteBg ? '自动去白底：开' : '自动去白底：关';
+      bgCutBtn.onclick = () => {
+        state.customUploadCfg.removeWhiteBg = !state.customUploadCfg.removeWhiteBg;
+        renderDock();
+      };
+      const doneBtn = document.createElement('button'); doneBtn.type = 'button'; doneBtn.className = 'primary-next-btn';
+      doneBtn.textContent = '完成出炉 · 导出 PNG ›';
+      doneBtn.onclick = openCardModal;
+      row.appendChild(prevBtn); row.appendChild(bgCutBtn); row.appendChild(doneBtn);
+      bottomDock.appendChild(row);
+    }
+  }
+
+  /* ============================================================================
+   * 9. 自定义图片上传转立体食材 & IndexedDB Blob 持久化 (方案 8)
+   * ============================================================================ */
+  const customIngInput = document.getElementById('customIngInput');
+  customIngInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const assetId = `skw_asset_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      await dbPut('assets', { id: assetId, blob: file, name: file.name || '自定义食材', createdAt: Date.now() });
+      const img = await loadBlobToIngredientImage(assetId, file, file.name, state.customUploadCfg.removeWhiteBg);
+      if (img) {
+        const sk = getActiveSkewer();
+        const cleanName = (file.name || '创意食材').replace(/\.[^.]+$/, '').slice(0, 8);
+        const inst = createIngredientInstance('pork_belly', sk, assetId, cleanName);
+        const maxStageDim = 86;
+        const ratio = Math.min(maxStageDim / Math.max(1, img.width), maxStageDim / Math.max(1, img.height));
+        inst.width = Math.max(38, Math.round(img.width * ratio));
+        inst.height = Math.max(38, Math.round(img.height * ratio));
+        sk.ingredients.push(inst);
+        tidySkewerIngredients(sk);
+        state.selectedItemId = inst.id;
+        history.push();
+        sfx.playChime();
+        renderDock();
+      }
+    } catch (_) {}
+    customIngInput.value = '';
+  });
+
+  function loadBlobToIngredientImage(assetId, blob, name = '', removeWhite = true) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(blob);
+      const rawImg = new Image();
+      rawImg.onload = () => {
+        URL.revokeObjectURL(url);
+        // 1. 保留原图宽高比缩放（最长边不超过 220px）
+        const maxSrc = 220;
+        const sc = Math.min(maxSrc / Math.max(1, rawImg.width), maxSrc / Math.max(1, rawImg.height), 1);
+        const sw = Math.max(16, Math.round(rawImg.width * sc));
+        const sh = Math.max(16, Math.round(rawImg.height * sc));
+        const off = document.createElement('canvas');
+        off.width = sw; off.height = sh;
+        const oc = off.getContext('2d', { willReadFrequently: true });
+        oc.drawImage(rawImg, 0, 0, sw, sh);
+
+        const idata = oc.getImageData(0, 0, sw, sh);
+        const d = idata.data;
+
+        // 2. 边缘连通去白底（仅抠除与图像四边连通的浅白背景，保护主体内部白色高光）
+        if (removeWhite) {
+          const isNearWhite = (idx) => {
+            const o = idx * 4;
+            return d[o + 3] > 0 && d[o] > 236 && d[o + 1] > 236 && d[o + 2] > 236;
+          };
+          const visited = new Uint8Array(sw * sh);
+          const stack = [];
+          for (let x = 0; x < sw; x++) {
+            const top = x, bot = (sh - 1) * sw + x;
+            if (isNearWhite(top)) { visited[top] = 1; stack.push(top); }
+            if (isNearWhite(bot)) { visited[bot] = 1; stack.push(bot); }
+          }
+          for (let y = 1; y < sh - 1; y++) {
+            const left = y * sw, right = y * sw + (sw - 1);
+            if (isNearWhite(left)) { visited[left] = 1; stack.push(left); }
+            if (isNearWhite(right)) { visited[right] = 1; stack.push(right); }
+          }
+          while (stack.length) {
+            const p = stack.pop();
+            const o = p * 4;
+            d[o + 3] = 0;
+            const x = p % sw, y = (p - x) / sw;
+            if (x > 0 && !visited[p - 1] && isNearWhite(p - 1)) { visited[p - 1] = 1; stack.push(p - 1); }
+            if (x < sw - 1 && !visited[p + 1] && isNearWhite(p + 1)) { visited[p + 1] = 1; stack.push(p + 1); }
+            if (y > 0 && !visited[p - sw] && isNearWhite(p - sw)) { visited[p - sw] = 1; stack.push(p - sw); }
+            if (y < sh - 1 && !visited[p + sw] && isNearWhite(p + sw)) { visited[p + sw] = 1; stack.push(p + sw); }
+          }
+          oc.putImageData(idata, 0, 0);
+        }
+
+        // 3. 自动紧裁透明边缘，避免选中框与串距出现多余留白
+        let minX = sw, minY = sh, maxX = -1, maxY = -1;
+        for (let y = 0; y < sh; y++) {
+          const row = y * sw * 4;
+          for (let x = 0; x < sw; x++) {
+            if (d[row + x * 4 + 3] > 10) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        let finalCanvas = off;
+        if (maxX >= minX && maxY >= minY) {
+          const pad = 2;
+          minX = Math.max(0, minX - pad);
+          minY = Math.max(0, minY - pad);
+          maxX = Math.min(sw - 1, maxX + pad);
+          maxY = Math.min(sh - 1, maxY + pad);
+          const cw = maxX - minX + 1;
+          const ch = maxY - minY + 1;
+          finalCanvas = document.createElement('canvas');
+          finalCanvas.width = cw;
+          finalCanvas.height = ch;
+          finalCanvas.getContext('2d').drawImage(off, minX, minY, cw, ch, 0, 0, cw, ch);
+        }
+        customAssetCache.set(assetId, { img: finalCanvas, blob, name });
+        resolve(finalCanvas);
+      };
+      rawImg.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+      rawImg.src = url;
+    });
+  }
+
+  async function restoreAllSavedAssets() {
+    const assets = await dbGetAll('assets');
+    for (const a of assets) {
+      if (a && a.id && a.blob) {
+        await loadBlobToIngredientImage(a.id, a.blob, a.name, true);
+      }
+    }
+  }
+
+  /* ============================================================================
+   * 10. 参考图同款 16 宫格烤串图鉴弹窗渲染 (方案 9)
+   * ============================================================================ */
+  function openEncyclopediaModal() {
+    const gridEl = document.getElementById('encyclopediaGrid');
+    gridEl.innerHTML = '';
+    ENCYCLOPEDIA_PRESETS.forEach(ep => {
+      const card = document.createElement('div');
+      card.className = 'encyc-card';
+      const c = document.createElement('canvas');
+      c.width = 144; c.height = 176;
+      const cc = c.getContext('2d');
+
+      // 在缩略画布上完整绘制这串图鉴烤串的预览
+      const tempSk = createEmptySkewer(0, 72);
+      tempSk.transform.y = 86;
+      tempSk.transform.scale = 0.28;
+      tempSk.stick = { ...(STICK_TYPES.find(s => s.id === ep.stick) || STICK_TYPES[0]) };
+      ep.items.forEach(ingId => {
+        const inst = createIngredientInstance(ingId, tempSk);
+        inst.appearance.roastLevel = ep.roast ?? 0.55;
+        inst.appearance.sauceLevel = ep.sauce ?? 0.72;
+        tempSk.ingredients.push(inst);
+      });
+      tidySkewerIngredients(tempSk);
+      renderSingleSkewerObject(cc, tempSk, false, 0, true);
+
+      card.appendChild(c);
+      const title = document.createElement('div');
+      title.className = 'encyc-title';
+      title.textContent = ep.name;
+      card.appendChild(title);
+
+      card.onclick = () => {
+        loadEncyclopediaPresetIntoActiveSkewer(ep.id, true);
+        document.getElementById('encyclopediaModal').classList.remove('show');
+        sfx.playChime();
+        renderDock();
+      };
+      gridEl.appendChild(card);
+    });
+    document.getElementById('encyclopediaModal').classList.add('show');
+  }
+
+  /* ============================================================================
+   * 11. 画布指针交互（拖拽每块食材移动/排序、点击右下角酱料碗刷酱、手指涂刷刷酱）
+   * ============================================================================ */
+  let dragItemCtx = null;
+
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (STAGE_W / rect.width),
+      y: (e.clientY - rect.top) * (STAGE_H / rect.height)
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = getCanvasCoords(e);
+
+    // 1. 检测是否点击了右下角的参考图同款红油蘸料碗 (608, 692)
+    if (Math.hypot(pt.x - 608, pt.y - 692) < 56) {
+      const sk = getActiveSkewer();
+      sk.ingredients.forEach(it => {
+        it.appearance.sauceId = state.activeSauceId;
+        it.appearance.sauceLevel = Math.min(1.0, (it.appearance.sauceLevel || 0.5) + 0.25);
+        it.appearance.oilLevel = Math.min(1.0, (it.appearance.oilLevel || 0.6) + 0.15);
+      });
+      history.push();
+      sfx.playSizzle();
+      stageHintPill.textContent = '已蘸取秘制红油酱汁！整串色泽更加红亮诱人';
+      return;
+    }
+
+    // 2. 若在拼盘模式下点击了左/中/右某一串，自动切换当前激活烤串
+    if (state.platterMode) {
+      const slotXs = [205, 360, 515];
+      let bestSlot = state.activeSkewerIdx;
+      let minDist = 999;
+      slotXs.forEach((sx, idx) => {
+        const d = Math.abs(pt.x - sx);
+        if (d < minDist && d < 78) { minDist = d; bestSlot = idx; }
+      });
+      if (bestSlot !== state.activeSkewerIdx) {
+        state.activeSkewerIdx = bestSlot;
+        syncSkewerSlotsUI();
+        renderDock();
+      }
+    }
+
+    const sk = getActiveSkewer();
+    const skX = state.platterMode ? [205, 360, 515][state.activeSkewerIdx] : CX;
+    const localX = (pt.x - skX) / (sk.transform.scale || 1);
+    const localY = (pt.y - sk.transform.y) / (sk.transform.scale || 1);
+
+    // 3. 从上层往下层命中检测点击的是哪一块食材
+    for (let i = sk.ingredients.length - 1; i >= 0; i--) {
+      const it = sk.ingredients[i];
+      const hw = (it.width * (it.transform.scaleX || 1)) * 0.55;
+      const hh = (it.height * (it.transform.scaleY || 1)) * 0.55;
+      if (Math.abs(localX - it.position.offsetX) <= hw && Math.abs(localY - it.position.offsetY) <= hh) {
+        state.selectedItemId = it.id;
+
+        // 若处于第4步的“🖌️ 手指涂刷”模式，按下即给该块食材刷酱提亮
+        if (state.step === 3 && state.sauceScope === 'brush') {
+          it.appearance.sauceId = state.activeSauceId;
+          it.appearance.sauceLevel = clamp((it.appearance.sauceLevel || 0.3) + 0.18, 0, 1);
+          dragItemCtx = { mode: 'brush_sauce' };
+          canvas.setPointerCapture(e.pointerId);
+          sfx.playBrushSauce();
+          return;
+        }
+
+        dragItemCtx = {
+          mode: 'move_item',
+          item: it,
+          skewer: sk,
+          ox: it.position.offsetX - localX,
+          oy: it.position.offsetY - localY,
+          moved: false
+        };
+        canvas.setPointerCapture(e.pointerId);
+        sfx.playPop(520);
+        renderDock();
+        return;
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragItemCtx) return;
+    const pt = getCanvasCoords(e);
+    const sk = getActiveSkewer();
+    const skX = state.platterMode ? [205, 360, 515][state.activeSkewerIdx] : CX;
+    const localX = (pt.x - skX) / (sk.transform.scale || 1);
+    const localY = (pt.y - sk.transform.y) / (sk.transform.scale || 1);
+
+    if (dragItemCtx.mode === 'brush_sauce') {
+      // 手指滑过哪块食材，就给哪块食材加深秘制酱汁与油光（天然限制在食材蒙版内，绝不溢出）
+      sk.ingredients.forEach(it => {
+        const hw = (it.width * (it.transform.scaleX || 1)) * 0.55;
+        const hh = (it.height * (it.transform.scaleY || 1)) * 0.55;
+        if (Math.abs(localX - it.position.offsetX) <= hw && Math.abs(localY - it.position.offsetY) <= hh) {
+          it.appearance.sauceId = state.activeSauceId;
+          it.appearance.sauceLevel = clamp((it.appearance.sauceLevel || 0.2) + 0.05, 0, 1);
+          it.appearance.oilLevel = clamp((it.appearance.oilLevel || 0.4) + 0.03, 0, 1);
+          sfx.playBrushSauce();
+        }
+      });
+      return;
+    }
+
+    if (dragItemCtx.mode === 'move_item' && dragItemCtx.item) {
+      dragItemCtx.moved = true;
+      const it = dragItemCtx.item;
+      // 允许沿竹签上下自由滑动，左右小幅偏摆（确保不脱离竹签轴线太远）
+      it.position.offsetX = clamp(localX + dragItemCtx.ox, -28, 28);
+      it.position.offsetY = clamp(localY + dragItemCtx.oy, -215, 185);
+    }
+  });
+
+  const endPointerInteraction = () => {
+    if (!dragItemCtx) return;
+    if (dragItemCtx.moved || dragItemCtx.mode === 'brush_sauce') {
+      history.push();
+    }
+    dragItemCtx = null;
+  };
+  canvas.addEventListener('pointerup', endPointerInteraction);
+  canvas.addEventListener('pointercancel', endPointerInteraction);
+
+  /* ============================================================================
+   * 12. 压感签名板、高清作品分享卡导出与 IndexedDB 作品集 (方案 11 & 14)
+   * ============================================================================ */
+  const sigCanvas = document.getElementById('sigCanvas');
+  const sigCtx = sigCanvas.getContext('2d');
+  let sigDrawing = false, sigLast = null, sigWidth = 3.0;
+
+  sigCanvas.addEventListener('pointerdown', (e) => {
+    const r = sigCanvas.getBoundingClientRect();
+    sigDrawing = true; sigWidth = 3.4;
+    sigLast = { x: (e.clientX - r.left) * (sigCanvas.width / r.width), y: (e.clientY - r.top) * (sigCanvas.height / r.height), t: performance.now() };
+    sigCanvas.setPointerCapture(e.pointerId);
+  });
+  sigCanvas.addEventListener('pointermove', (e) => {
+    if (!sigDrawing || !sigLast) return;
+    const r = sigCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (sigCanvas.width / r.width);
+    const y = (e.clientY - r.top) * (sigCanvas.height / r.height);
+    const now = performance.now();
+    const speed = Math.hypot(x - sigLast.x, y - sigLast.y) / Math.max(4, now - sigLast.t);
+    sigWidth = lerp(sigWidth, clamp(4.4 - speed * 2.0, 1.3, 4.6), 0.35);
+
+    sigCtx.strokeStyle = '#55473B';
+    sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round';
+    sigCtx.lineWidth = sigWidth;
+    sigCtx.beginPath(); sigCtx.moveTo(sigLast.x, sigLast.y); sigCtx.lineTo(x, y); sigCtx.stroke();
+    sigLast = { x, y, t: now };
+  });
+  sigCanvas.addEventListener('pointerup', () => { sigDrawing = false; sigLast = null; });
+  document.getElementById('clearSigBtn').onclick = () => sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+
+  document.querySelectorAll('[data-expbg]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-expbg]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.exportOpts.bgMode = btn.dataset.expbg;
+    };
+  });
+
+  function generateAutoSkewerDescription() {
+    const sk = getActiveSkewer();
+    const counts = {};
+    sk.ingredients.forEach(i => { counts[i.name] = (counts[i.name] || 0) + 1; });
+    const listStr = Object.entries(counts).map(([k, v]) => `${k}×${v}`).join('、') || '招牌烤肉';
+    const sauceObj = SAUCE_TYPES.find(s => s.id === state.activeSauceId) || SAUCE_TYPES[0];
+    const tags = generateFlavorTags().join('、');
+    return `精选${listStr}以${sk.stick.name}穿制，刷满${sauceObj.name}，配比孜然${state.recipe.cumin}%、香辣${state.recipe.chili}%、蒜蓉${state.recipe.garlic}%，炭火炙烤至${tags}。`;
+  }
+
+  function suggestSkewerTitle() {
+    const sk = getActiveSkewer();
+    const names = [...new Set(sk.ingredients.map(i => i.name.slice(-3)))].slice(0, 2).join('');
+    const tag = generateFlavorTags()[0] || '炭火';
+    return `${tag}${names || '大串'}`;
+  }
+
+  function openCardModal() {
+    document.getElementById('recipeTitleInput').value = suggestSkewerTitle();
+    document.getElementById('recipeMsgInput').value = generateAutoSkewerDescription();
+    document.getElementById('cardModal').classList.add('show');
+  }
+
+  function getBestExportSkewer() {
+    const active = getActiveSkewer();
+    if (active && Array.isArray(active.ingredients) && active.ingredients.length > 0) return active;
+    const nonEmpty = (state.skewers || []).find(s => s && Array.isArray(s.ingredients) && s.ingredients.length > 0);
+    return nonEmpty || active;
+  }
+
+  function exportTransparentSkewerSprite() {
+    try {
+      const sk = getBestExportSkewer();
+      const off = document.createElement('canvas');
+      off.width = STAGE_W;
+      off.height = STAGE_H;
+      const oc = off.getContext('2d');
+      const savedX = sk.transform.x;
+      const savedY = sk.transform.y;
+      sk.transform.x = CX;
+      sk.transform.y = sk.transform.y || CY;
+      renderSingleSkewerObject(oc, sk, false, 0, true);
+      sk.transform.x = savedX;
+      sk.transform.y = savedY;
+
+      try {
+        const img = oc.getImageData(0, 0, STAGE_W, STAGE_H);
+        const d = img.data;
+        let minX = STAGE_W, minY = STAGE_H, maxX = 0, maxY = 0;
+        for (let y = 0; y < STAGE_H; y += 2) {
+          for (let x = 0; x < STAGE_W; x += 2) {
+            if (d[(y * STAGE_W + x) * 4 + 3] > 18) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX > minX && maxY > minY) {
+          const pad = 10;
+          const sx = Math.max(0, minX - pad);
+          const sy = Math.max(0, minY - pad);
+          const sw = Math.min(STAGE_W - sx, maxX - minX + pad * 2);
+          const sh = Math.min(STAGE_H - sy, maxY - minY + pad * 2);
+          const scale = Math.min(140 / sw, 280 / sh, 1);
+          const tw = Math.max(24, Math.round(sw * scale));
+          const th = Math.max(24, Math.round(sh * scale));
+          const out = document.createElement('canvas');
+          out.width = tw;
+          out.height = th;
+          out.getContext('2d').drawImage(off, sx, sy, sw, sh, 0, 0, tw, th);
+          return out.toDataURL('image/png');
+        }
+      } catch (_) {}
+
+      // 若包围盒扫描受限，直接等比缩放整张透明画布兜底，绝不返回空串
+      const fb = document.createElement('canvas');
+      fb.width = 140;
+      fb.height = 160;
+      fb.getContext('2d').drawImage(off, 0, 0, STAGE_W, STAGE_H, 0, 0, 140, 160);
+      return fb.toDataURL('image/png');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function buildSkewerRecipeData() {
+    const sk = getBestExportSkewer();
+    const ingIds = (sk.ingredients || []).map(it => it.ingredientId || it.typeId || it.id).filter(Boolean);
+    const ingNames = (sk.ingredients || []).map(it => {
+      if (it.name) return it.name;
+      const tpl = INGREDIENT_CATALOG.find(x => x.id === (it.ingredientId || it.typeId));
+      return tpl ? tpl.name : '';
+    }).filter(Boolean);
+    const sauceObj = SAUCE_TYPES.find(s => s.id === state.activeSauceId) || SAUCE_TYPES[0];
+    return {
+      stickId: (sk.stick && sk.stick.id) || 'handle_bamboo',
+      stickName: (sk.stick && sk.stick.name) || '木柄竹签',
+      ingredientIds: ingIds,
+      ingredientNames: ingNames,
+      sauceId: sauceObj.id,
+      sauceName: sauceObj.name,
+      roastLevel: state.roastCtrl.roastLevel,
+      spices: { ...state.recipe }
+    };
+  }
+
+  async function generateAndShowPoster() {
+    state.card.title = document.getElementById('recipeTitleInput').value.trim() || suggestSkewerTitle();
+    state.card.to = document.getElementById('recipeToInput').value.trim() || '致：深夜撸串知己';
+    state.card.msg = document.getElementById('recipeMsgInput').value.trim() || generateAutoSkewerDescription();
+
+    const PW = 1200, PH = 1600;
+    const poster = document.createElement('canvas');
+    poster.width = PW; poster.height = PH;
+    const pc = poster.getContext('2d');
+
+    // 先在 720×820 离屏画布渲染不含任何选中框与UI的高清舞台图
+    const stageSnap = document.createElement('canvas');
+    stageSnap.width = STAGE_W; stageSnap.height = STAGE_H;
+    const snapBg = state.exportOpts.bgMode === 'transparent' ? 'transparent' : 'scene';
+    renderSkewerStage(stageSnap.getContext('2d'), performance.now(), true, snapBg);
+
+    if (state.exportOpts.bgMode === 'transparent' || state.exportOpts.bgMode === 'scene') {
+      const sc = Math.min(PW / STAGE_W, PH / STAGE_H);
+      const dw = STAGE_W * sc, dh = STAGE_H * sc;
+      pc.drawImage(stageSnap, (PW - dw) * 0.5, (PH - dh) * 0.5, dw, dh);
+    } else {
+      // 方案 14.2：日系温暖手绘烧烤作品分享卡
+      pc.fillStyle = '#F5F0E8';
+      pc.fillRect(0, 0, PW, PH);
+      pc.strokeStyle = '#BD8C55';
+      pc.lineWidth = 5;
+      pc.strokeRect(32, 32, PW - 64, PH - 64);
+      pc.strokeStyle = 'rgba(169, 71, 45, 0.35)';
+      pc.lineWidth = 2;
+      pc.strokeRect(44, 44, PW - 88, PH - 88);
+
+      const frameX = 64, frameY = 64, frameW = PW - 128, frameH = 1060;
+      pc.save();
+      pc.beginPath(); pc.roundRect(frameX, frameY, frameW, frameH, 22); pc.clip();
+      const sc = Math.max(frameW / STAGE_W, frameH / STAGE_H);
+      const dw = STAGE_W * sc, dh = STAGE_H * sc;
+      pc.drawImage(stageSnap, frameX + (frameW - dw) * 0.5, frameY + (frameH - dh) * 0.5, dw, dh);
+      pc.restore();
+      pc.strokeStyle = '#8FA39E'; pc.lineWidth = 3;
+      pc.beginPath(); pc.roundRect(frameX, frameY, frameW, frameH, 22); pc.stroke();
+
+      // 作品名称与炙坊朱砂印
+      pc.fillStyle = '#55473B';
+      pc.font = '800 48px "Songti SC", serif';
+      pc.textAlign = 'left';
+      pc.fillText(state.card.title, 72, 1202);
+
+      pc.fillStyle = '#A9472D';
+      pc.beginPath(); pc.roundRect(PW - 172, 1152, 96, 96, 14); pc.fill();
+      pc.fillStyle = '#FFFDF8';
+      pc.font = '800 30px "Songti SC", serif';
+      pc.textAlign = 'center';
+      pc.fillText('烟火', PW - 124, 1192);
+      pc.fillText('炙坊', PW - 124, 1230);
+
+      pc.textAlign = 'left';
+      pc.fillStyle = '#7D6B5D';
+      pc.font = '700 28px "Songti SC", serif';
+      pc.fillText(state.card.to, 72, 1254);
+
+      const r = state.recipe;
+      pc.fillStyle = '#A9472D';
+      pc.font = '800 24px "Songti SC", serif';
+      pc.fillText(`配方：孜然 ${r.cumin}% · 香辣 ${r.chili}% · 蒜香 ${r.garlic}% · 芝麻 ${r.sesame}% · 火候 ${state.roastCtrl.roastLevel}%`, 72, 1300);
+
+      pc.fillStyle = '#55473B';
+      pc.font = '600 25px "Songti SC", serif';
+      let line = '', ly = 1354;
+      const maxW = PW - 500;
+      for (const ch of state.card.msg) {
+        if (pc.measureText(line + ch).width > maxW) {
+          pc.fillText(line, 72, ly);
+          line = ch; ly += 38;
+        } else line += ch;
+      }
+      if (line) pc.fillText(line, 72, ly);
+
+      pc.drawImage(sigCanvas, PW - 430, 1365, 350, 78);
+    }
+
+    const dataUrl = poster.toDataURL('image/png');
+    const spriteDataUrl = exportTransparentSkewerSprite();
+    const skewerRecipe = buildSkewerRecipeData();
+    document.getElementById('posterImage').src = dataUrl;
+    const r = state.recipe;
+    document.getElementById('posterFlavorLine').textContent =
+      `${generateFlavorTags().join(' · ')} | 孜然${r.cumin}% 辣度${r.chili}% 蒜香${r.garlic}%`;
+
+    document.getElementById('cardModal').classList.remove('show');
+    document.getElementById('posterModal').classList.add('show');
+    sfx.playChime();
+
+    if (typeof window.__skewerOnPosterReady === 'function') {
+      try { await window.__skewerOnPosterReady(dataUrl, spriteDataUrl, skewerRecipe); } catch (_) {}
+    }
+
+    await dbPut('projects', {
+      id: `skw_proj_${Date.now()}`,
+      title: state.card.title,
+      desc: state.card.msg,
+      dataUrl,
+      spriteDataUrl,
+      skewerRecipe,
+      snapshot: history.serialize(),
+      createdAt: Date.now()
+    });
+  }
+
+  async function renderHistoryModal() {
+    const listEl = document.getElementById('historyList');
+    let items = [];
+    if (typeof window.__skewerLoadHostHistory === 'function') {
+      try { items = await window.__skewerLoadHostHistory(); } catch (_) { items = []; }
+    }
+    if (!Array.isArray(items) || !items.length) {
+      items = await dbGetAll('projects');
+    }
+    if (!items.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:26px 10px;font-size:12.5px;color:var(--text-light);">作品集尚空，烤好第一串作品并封存后即可收录于此。</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    items.forEach(item => {
+      const card = document.createElement('div'); card.className = 'history-card';
+      const d = new Date(item.createdAt || Date.now());
+      const ts = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const imgUrl = item.posterDataUrl || item.dataUrl || item.spriteDataUrl || '';
+      const title = item.cakeName || item.title || '秘制烤串';
+      const desc = item.cakeDesc || item.desc || '';
+      card.innerHTML = `<img class="history-thumb" src="${imgUrl}" alt="${title}">
+        <div class="history-meta">
+          <div class="history-title">${title}</div>
+          <div class="history-desc">${desc}</div>
+          <div class="history-time">${ts}</div>
+        </div>
+        <div class="history-ops">
+          <button type="button" class="small-pill-btn view-btn">查看</button>
+          ${item.snapshot ? '<button type="button" class="small-pill-btn load-btn">复刻烤串</button>' : ''}
+          <button type="button" class="small-pill-btn danger del-btn">删去</button>
+        </div>`;
+      card.querySelector('.view-btn').onclick = () => {
+        document.getElementById('posterImage').src = imgUrl;
+        document.getElementById('posterFlavorLine').textContent = title;
+        document.getElementById('historyModal').classList.remove('show');
+        document.getElementById('posterModal').classList.add('show');
+      };
+      const loadBtn = card.querySelector('.load-btn');
+      if (loadBtn) {
+        loadBtn.onclick = () => {
+          history.restore(item.snapshot);
+          history.push();
+          document.getElementById('historyModal').classList.remove('show');
+          sfx.playChime();
+        };
+      }
+      card.querySelector('.del-btn').onclick = async () => {
+        if (typeof window.__skewerDeleteHostHistory === 'function' && item.posterDataUrl) {
+          try { await window.__skewerDeleteHostHistory(item.id); } catch (_) {}
+        }
+        try { await dbDelete('projects', item.id); } catch (_) {}
+        renderHistoryModal();
+      };
+      listEl.appendChild(card);
+    });
+  }
+
+  /* ============================================================================
+   * 13. 全局事件绑定、多串切换与夜宵食客共创桥接
+   * ============================================================================ */
+  function bindGlobalEvents() {
+    document.querySelectorAll('.step-item').forEach(el => {
+      el.onclick = () => goToStep(Number(el.dataset.step));
+    });
+
+    // 多串槽位切换与三串拼盘按钮
+    document.querySelectorAll('[data-slot]').forEach(btn => {
+      btn.onclick = () => {
+        state.activeSkewerIdx = Number(btn.dataset.slot);
+        const sk = getActiveSkewer();
+        state.selectedItemId = sk.ingredients[0]?.id || null;
+        syncSkewerSlotsUI();
+        sfx.playPop(540);
+        renderDock();
+      };
+    });
+    document.getElementById('platterToggleBtn').onclick = () => {
+      state.platterMode = !state.platterMode;
+      syncSkewerSlotsUI();
+      history.push();
+      sfx.playPop(580);
+    };
+
+    // 图鉴按钮
+    document.getElementById('openEncyclopediaBtn').onclick = openEncyclopediaModal;
+    document.getElementById('closeEncyclopediaBtn').onclick = () => document.getElementById('encyclopediaModal').classList.remove('show');
+
+    // 撤销与重做
+    document.getElementById('undoBtn').onclick = () => history.undo();
+    document.getElementById('redoBtn').onclick = () => history.redo();
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) history.redo(); else history.undo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        history.redo();
+      }
+    });
+
+    // 舞台右上角工具
+    const flavorHudEl = document.getElementById('flavorHud');
+    const flavorHudToggle = document.getElementById('flavorHudToggle');
+    if (flavorHudEl && flavorHudToggle) {
+      flavorHudToggle.onclick = (e) => {
+        e.stopPropagation();
+        const collapsed = flavorHudEl.classList.toggle('collapsed');
+        flavorHudToggle.setAttribute('aria-expanded', String(!collapsed));
+        sfx.playPop(collapsed ? 460 : 560);
+      };
+      canvas.addEventListener('pointerdown', () => {
+        if (!flavorHudEl.classList.contains('collapsed')) {
+          flavorHudEl.classList.add('collapsed');
+          flavorHudToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+    document.getElementById('liveGrillBtn').onclick = (e) => {
+      state.liveGrilling = !state.liveGrilling;
+      e.currentTarget.classList.toggle('active', state.liveGrilling);
+      e.currentTarget.textContent = state.liveGrilling ? '🔥 炙烤中…' : '🔥 炭火炙烤';
+      if (state.liveGrilling) sfx.playSizzle(0.35);
+    };
+    document.getElementById('tidySkewerBtn').onclick = () => {
+      tidySkewerIngredients(getActiveSkewer());
+      history.push();
+      sfx.playSkewerPierce();
+    };
+    document.getElementById('sceneThemeBtn').onclick = (e) => {
+      state.sceneIdx = (state.sceneIdx + 1) % SCENE_THEMES.length;
+      e.currentTarget.textContent = `背景：${SCENE_THEMES[state.sceneIdx].name}`;
+      sfx.playPop(560);
+    };
+
+    // 音效与重置
+    document.getElementById('soundToggleBtn').onclick = (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.currentTarget.style.opacity = sfx.enabled ? '1' : '0.4';
+    };
+    document.getElementById('resetGameBtn').onclick = () => {
+      loadEncyclopediaPresetIntoActiveSkewer('enc_16', true);
+      goToStep(0);
+      sfx.playPop(440);
+    };
+
+    // 弹窗按钮
+    document.getElementById('closeCardModalBtn').onclick = () => document.getElementById('cardModal').classList.remove('show');
+    document.getElementById('saveCardBtn').onclick = generateAndShowPoster;
+    document.getElementById('continueEditBtn').onclick = () => document.getElementById('posterModal').classList.remove('show');
+    document.getElementById('remakeBtn').onclick = () => {
+      document.getElementById('posterModal').classList.remove('show');
+      loadEncyclopediaPresetIntoActiveSkewer('enc_08', true);
+      goToStep(0);
+    };
+    document.getElementById('downloadPosterBtn').onclick = () => {
+      const a = document.createElement('a');
+      a.href = document.getElementById('posterImage').src;
+      a.download = `${state.card.title || '烟火烤串'}.png`;
+      a.click();
+      sfx.playPop(640);
+    };
+    document.getElementById('openHistoryBtn').onclick = () => {
+      renderHistoryModal();
+      document.getElementById('historyModal').classList.add('show');
+    };
+    document.getElementById('closeHistoryModalBtn').onclick = () => document.getElementById('historyModal').classList.remove('show');
+  }
+
+  function initCoCreationBridge() {
+    const charSelectEl = document.getElementById('coopCharSelect');
+    const modeSelectEl = document.getElementById('coopModeSelect');
+    const swapBtnEl = document.getElementById('coopSwapTurnBtn');
+    const actionBtnEl = document.getElementById('coopActionBtn');
+    const pillEl = document.getElementById('coopSpeakerPill');
+    const pillNameEl = document.getElementById('coopPillName');
+    const bubbleEl = document.getElementById('coopBubble');
+    const bubbleNameEl = document.getElementById('coopBubbleName');
+    const bubbleTagEl = document.getElementById('coopBubbleTag');
+    const bubbleTextEl = document.getElementById('coopBubbleText');
+    const stepActionsEl = document.getElementById('coopStepActions');
+    const nextStepBtnEl = document.getElementById('coopNextStepBtn');
+    const skipAllBtnEl = document.getElementById('coopSkipAllBtn');
+    const collapseBtnEl = document.getElementById('coopBubbleCollapseBtn');
+    const forwardModalEl = document.getElementById('forwardModal');
+    const forwardCharSelectEl = document.getElementById('forwardCharSelect');
+    const forwardNoteInputEl = document.getElementById('forwardNoteInput');
+    const posterImgEl = document.getElementById('posterImage');
+    const posterReviewBoxEl = document.getElementById('posterReviewBox');
+    const posterFeedbackRowEl = document.getElementById('posterFeedbackRow');
+    const userFeedbackInputEl = document.getElementById('userFeedbackInput');
+    const sendFeedbackBtnEl = document.getElementById('sendFeedbackBtn');
+    const posterTabCardEl = document.getElementById('posterTabCard');
+    const posterTabNotesEl = document.getElementById('posterTabNotes');
+    const posterCardPaneEl = document.getElementById('posterCardPane');
+    const posterNotesPaneEl = document.getElementById('posterNotesPane');
+    const posterToastEl = document.getElementById('posterActionToast');
+
+    const coop = {
+      hostConnected: false,
+      apiReady: false,
+      busy: false,
+      userFirst: true,
+      characters: [{ id: 'grill_master', name: '深夜摊主' }],
+      selectedCharId: 'grill_master',
+      mode: 'user_make_char_eat',
+      relayHistory: [],
+      makingNotes: [],
+      lastReview: null,
+      lastPosterDataUrl: '',
+      lastSpriteDataUrl: '',
+      fullPlan: null,
+      fullStepIdx: 0,
+      pendingRpcs: {}
+    };
+
+    const showToast = (msg) => {
+      posterToastEl.textContent = msg;
+      setTimeout(() => { if (posterToastEl.textContent === msg) posterToastEl.textContent = ''; }, 3600);
+    };
+
+    const sendHostRpc = (reqType, resType, payload, timeoutMs = 65000) => new Promise((resolve, reject) => {
+      if (!coop.hostConnected) return reject(new Error('未连接小手机宿主'));
+      const requestId = `skw_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const timer = setTimeout(() => {
+        delete coop.pendingRpcs[requestId];
+        reject(new Error('宿主响应超时'));
+      }, timeoutMs);
+      coop.pendingRpcs[requestId] = { resType, resolve, reject, timer };
+      window.parent.postMessage({ type: reqType, requestId, payload: payload || {} }, '*');
+    });
+
+    const captureStageThumb = () => {
+      try {
+        const tc = document.createElement('canvas');
+        tc.width = 360; tc.height = 410;
+        const c = tc.getContext('2d');
+        c.scale(0.5, 0.5);
+        renderSkewerStage(c, performance.now(), true, 'scene');
+        return tc.toDataURL('image/jpeg', 0.78);
+      } catch (_) { return ''; }
+    };
+
+    const buildSkewerSummary = () => {
+      const rec = buildSkewerRecipeData();
+      const sc = SCENE_THEMES[state.sceneIdx] || SCENE_THEMES[0];
+      const ings = rec.ingredientNames.join('、') || (rec.stickName + '烤品');
+      const desc = `景致「${sc.name}」，以「${rec.stickName}」串制${ings}，刷${rec.sauceName}（孜然${rec.spices.cumin}%、香辣${rec.spices.chili}%、芝麻${rec.spices.sesame}%、火候${rec.roastLevel}%）`;
+      const title = state.card.title || document.getElementById('recipeTitleInput').value.trim() || suggestSkewerTitle();
+      return {
+        cakeName: title,
+        cakeDesc: desc,
+        plaqueText: state.card.to || '烟火炙坊',
+        visualSnapshotText: `${desc}；作品名《${title}》，题词「${state.card.msg || ''}」`,
+        skewerRecipe: rec
+      };
+    };
+
+    const renderPosterNotesView = (notes) => {
+      if (!Array.isArray(notes) || !notes.length) {
+        posterNotesPaneEl.innerHTML = '<div style="text-align:center;color:var(--text-light);padding:20px 6px;">暂无名士选料心意记录，试试「TA做·我尝」或「接力共创」模式。</div>';
+        return;
+      }
+      posterNotesPaneEl.innerHTML = notes.map((n, i) => `
+        <div style="padding:7px 8px;border-bottom:1px dashed #E5D6C8;">
+          <div style="font-size:11px;font-weight:800;color:var(--sauce-red);">第 ${i + 1} 步 · ${n.stepTitle || '炭火共创'}</div>
+          <div style="margin-top:2px;">${n.line || ''}</div>
+        </div>
+      `).join('');
+    };
+
+    posterTabCardEl.onclick = () => {
+      posterTabCardEl.classList.add('active');
+      posterTabNotesEl.classList.remove('active');
+      posterCardPaneEl.style.display = 'flex';
+      posterNotesPaneEl.style.display = 'none';
+    };
+    posterTabNotesEl.onclick = () => {
+      posterTabNotesEl.classList.add('active');
+      posterTabCardEl.classList.remove('active');
+      posterCardPaneEl.style.display = 'none';
+      posterNotesPaneEl.style.display = 'block';
+    };
+
+    const drawSignatureSvgOnCanvas = (svgText, fallbackName) => {
+      const sc = sigCanvas.getContext('2d');
+      sc.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      sc.fillStyle = '#55473B';
+      sc.font = 'italic 700 24px "Songti SC", serif';
+      sc.textAlign = 'center';
+      sc.fillText(fallbackName || '炙坊留念', sigCanvas.width * 0.5, 42);
+      if (!svgText) return;
+      try {
+        const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          if (img.naturalWidth > 0) {
+            sc.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+            sc.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
+          }
+          URL.revokeObjectURL(url);
+        };
+        img.onerror = () => URL.revokeObjectURL(url);
+        img.src = url;
+      } catch (_) {}
+    };
+
+    const applyCharStep = (stepIdx, act) => {
+      const sk = getActiveSkewer();
+      if (stepIdx === 0) {
+        const sIdx = SCENE_THEMES.findIndex(x => x.id === act.sceneId);
+        if (sIdx >= 0) {
+          state.sceneIdx = sIdx;
+          document.getElementById('sceneThemeBtn').textContent = `背景：${SCENE_THEMES[sIdx].name}`;
+        }
+        const st = STICK_TYPES.find(x => x.id === act.stickId);
+        if (st) sk.stick = { ...st };
+        goToStep(0);
+        sfx.playPop(520);
+      } else if (stepIdx === 1 || stepIdx === 2) {
+        const ids = Array.isArray(act.ingredientIds) ? act.ingredientIds : [];
+        if (ids.length > 0) {
+          sk.ingredients = [];
+          ids.forEach(id => {
+            const inst = createIngredientInstance(id, sk);
+            sk.ingredients.push(inst);
+          });
+          if (typeof tidySkewerIngredients === 'function') tidySkewerIngredients(sk);
+        }
+        goToStep(stepIdx);
+        sfx.playSkewerPierce();
+      } else if (stepIdx === 3) {
+        const sauce = SAUCE_TYPES.find(x => x.id === act.sauceId);
+        if (sauce) state.activeSauceId = sauce.id;
+        if (act.spices) Object.assign(state.recipe, act.spices);
+        sk.ingredients.forEach(it => {
+          it.appearance.sauceLevel = clamp(Number(act.sauceAmount) || 0.72, 0.2, 0.95);
+          it.appearance.spiceLevel = 1;
+        });
+        goToStep(3);
+        sfx.playBrushSauce();
+      } else {
+        const rl = clamp(Number(act.roastLevel) || 0.58, 0.3, 0.8);
+        state.roastCtrl.roastLevel = Math.round(rl * 100);
+        sk.ingredients.forEach(it => {
+          it.appearance.roastLevel = rl;
+          it.appearance.charLevel = clamp(rl * 0.82, 0.15, 0.85);
+        });
+        goToStep(4);
+        sfx.playSizzle();
+      }
+      history.push();
+    };
+
+    const populate = () => {
+      const html = coop.characters.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      charSelectEl.innerHTML = html;
+      forwardCharSelectEl.innerHTML = html;
+    };
+    populate();
+
+    const getCharName = () => (coop.characters.find(c => String(c.id) === String(coop.selectedCharId)) || coop.characters[0]).name;
+    const showBubble = (name, tag, text, showSteps = false) => {
+      bubbleNameEl.textContent = name;
+      bubbleTagEl.textContent = tag;
+      bubbleTextEl.textContent = text;
+      pillNameEl.textContent = name;
+      stepActionsEl.style.display = showSteps ? 'flex' : 'none';
+      bubbleEl.classList.add('show');
+      pillEl.classList.remove('show');
+    };
+    collapseBtnEl.onclick = () => { bubbleEl.classList.remove('show'); pillEl.classList.add('show'); };
+    pillEl.onclick = () => { bubbleEl.classList.add('show'); pillEl.classList.remove('show'); };
+
+    const syncUI = () => {
+      const m = coop.mode;
+      swapBtnEl.style.display = m === 'relay_coop' ? 'inline-block' : 'none';
+      swapBtnEl.textContent = coop.userFirst ? '我先手' : 'TA先手';
+      actionBtnEl.style.display = m === 'user_make_char_eat' ? 'none' : 'inline-block';
+      actionBtnEl.textContent = m === 'char_make_user_eat' ? '请TA烤一串' : '轮到TA操作';
+      document.getElementById('askCharTasteBtn').textContent = `请「${getCharName()}」试吃`;
+    };
+
+    modeSelectEl.onchange = () => { coop.mode = modeSelectEl.value; coop.fullPlan = null; stepActionsEl.style.display = 'none'; syncUI(); };
+    charSelectEl.onchange = () => { coop.selectedCharId = charSelectEl.value; syncUI(); };
+    swapBtnEl.onclick = () => { coop.userFirst = !coop.userFirst; syncUI(); };
+    document.getElementById('backToWorkshopBtn').onclick = () => window.parent.postMessage({ type: 'WORKSHOP_CAKE_CLOSE' }, '*');
+
+    const stepTitles = ['选签定景', '精选食材', '自由串制', '刷酱撒料', '炭火炙烤'];
+    const advanceFullMakeStep = async () => {
+      if (!coop.fullPlan) return;
+      const plan = coop.fullPlan;
+      const idx = coop.fullStepIdx;
+      const cname = getCharName();
+      if (idx < 5) {
+        applyCharStep(idx, plan);
+        const line = (plan.stepLines && plan.stepLines[idx]) || '火候正好，且看下一步。';
+        coop.makingNotes.push({ stepTitle: stepTitles[idx], line });
+        coop.fullStepIdx++;
+        if (coop.fullStepIdx < 5) {
+          nextStepBtnEl.textContent = `看下一步 (${coop.fullStepIdx + 1}/5)`;
+          showBubble(cname, stepTitles[idx], line, true);
+        } else {
+          nextStepBtnEl.textContent = '封存成品卡';
+          showBubble(cname, '出炉落款', line, true);
+        }
+      } else {
+        stepActionsEl.style.display = 'none';
+        document.getElementById('recipeTitleInput').value = plan.title || suggestSkewerTitle();
+        document.getElementById('recipeToInput').value = plan.to || `致：知音`;
+        document.getElementById('recipeMsgInput').value = plan.msg || generateAutoSkewerDescription();
+        drawSignatureSvgOnCanvas(plan.signatureSvg, cname);
+        coop.fullPlan = null;
+        await generateAndShowPoster();
+      }
+    };
+
+    nextStepBtnEl.onclick = () => advanceFullMakeStep();
+    skipAllBtnEl.onclick = async () => {
+      if (!coop.fullPlan) return;
+      const plan = coop.fullPlan;
+      while (coop.fullStepIdx < 5) {
+        const i = coop.fullStepIdx;
+        applyCharStep(i, plan);
+        coop.makingNotes.push({ stepTitle: stepTitles[i], line: (plan.stepLines && plan.stepLines[i]) || '' });
+        coop.fullStepIdx++;
+      }
+      await advanceFullMakeStep();
+    };
+
+    actionBtnEl.onclick = async () => {
+      if (coop.busy) return;
+      const cname = getCharName();
+      if (!coop.hostConnected || !coop.apiReady) {
+        const pick = ENCYCLOPEDIA_PRESETS[Math.floor(Math.random() * ENCYCLOPEDIA_PRESETS.length)];
+        loadEncyclopediaPresetIntoActiveSkewer(pick.id, true, true);
+        sfx.playSizzle();
+        showBubble(cname, '猛火出炉', `给你现烤了一串招牌「${pick.name}」，快趁热尝尝！`);
+        return;
+      }
+      coop.busy = true;
+      actionBtnEl.disabled = true;
+      try {
+        if (coop.mode === 'char_make_user_eat') {
+          showBubble(cname, '构思串谱', `${cname} 正在挑签备料，请稍候...`);
+          const plan = await sendHostRpc('WORKSHOP_CAKE_FULL_MAKE_REQUEST', 'WORKSHOP_CAKE_FULL_MAKE_RESPONSE', {
+            charId: coop.selectedCharId
+          });
+          coop.fullPlan = plan;
+          coop.fullStepIdx = 0;
+          coop.makingNotes = [];
+          await advanceFullMakeStep();
+        } else {
+          const snap = buildSkewerSummary();
+          const curStep = Math.min(4, state.step || 0);
+          showBubble(cname, '接力思考', `${cname} 正在琢磨这一步怎么配料...`);
+          const act = await sendHostRpc('WORKSHOP_CAKE_STEP_RELAY_REQUEST', 'WORKSHOP_CAKE_STEP_RELAY_RESPONSE', {
+            charId: coop.selectedCharId,
+            stepIdx: curStep,
+            visualSnapshotText: snap.visualSnapshotText,
+            relayHistory: coop.relayHistory.slice(-4).join('；'),
+            imageDataUrl: captureStageThumb()
+          });
+          applyCharStep(curStep, act);
+          coop.relayHistory.push(`${cname}：${act.line}`);
+          coop.makingNotes.push({ stepTitle: stepTitles[curStep] || '接力', line: act.line });
+          showBubble(cname, stepTitles[curStep] || '接力完成', act.line);
+        }
+      } catch (err) {
+        showBubble(cname, '提示', `共创请求暂未响应：${err.message || err}`);
+      } finally {
+        coop.busy = false;
+        actionBtnEl.disabled = false;
+      }
+    };
+
+    document.getElementById('askCharTasteBtn').onclick = async () => {
+      if (coop.busy) return;
+      const cname = getCharName();
+      if (!coop.hostConnected || !coop.apiReady) {
+        const tags = generateFlavorTags().join('、');
+        posterReviewBoxEl.style.display = 'block';
+        posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--sauce-red);margin-bottom:3px;">${cname} 的撸串品评（大快朵颐）</div><div>火候拿捏得恰到好处，${tags}，炭火焦香锁得极稳！</div>`;
+        return;
+      }
+      coop.busy = true;
+      const btn = document.getElementById('askCharTasteBtn');
+      btn.disabled = true;
+      posterReviewBoxEl.style.display = 'block';
+      posterReviewBoxEl.innerHTML = `<div style="color:var(--text-mid);">${cname} 正在品尝这一串...</div>`;
+      try {
+        const snap = buildSkewerSummary();
+        const res = await sendHostRpc('WORKSHOP_CAKE_TASTE_REQUEST', 'WORKSHOP_CAKE_TASTE_RESPONSE', {
+          charId: coop.selectedCharId,
+          cakeName: snap.cakeName,
+          cakeDesc: snap.cakeDesc,
+          visualSnapshotText: snap.visualSnapshotText,
+          imageDataUrl: captureStageThumb()
+        });
+        coop.lastReview = res;
+        posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--sauce-red);margin-bottom:3px;">${cname} 的品评（${res.moodTag || '细品'}）</div><div>${res.review || ''}</div>${res.quote ? `<div style="font-weight:700;margin-top:3px;">「${res.quote}」</div>` : ''}`;
+      } catch (err) {
+        posterReviewBoxEl.innerHTML = `<div style="color:var(--sauce-red);">品评失败：${err.message || err}</div>`;
+      } finally {
+        coop.busy = false;
+        btn.disabled = false;
+      }
+    };
+
+    sendFeedbackBtnEl.onclick = async () => {
+      const txt = userFeedbackInputEl.value.trim();
+      if (!txt || coop.busy || !coop.hostConnected) return;
+      coop.busy = true;
+      sendFeedbackBtnEl.disabled = true;
+      try {
+        const snap = buildSkewerSummary();
+        const res = await sendHostRpc('WORKSHOP_CAKE_FEEDBACK_REQUEST', 'WORKSHOP_CAKE_FEEDBACK_RESPONSE', {
+          charId: coop.selectedCharId,
+          cakeName: snap.cakeName,
+          userFeedback: txt
+        });
+        posterReviewBoxEl.style.display = 'block';
+        posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--sauce-red);margin-bottom:3px;">${getCharName()} 回应（${res.moodTag || '含笑'}）</div><div>${res.reply || ''}</div>`;
+        userFeedbackInputEl.value = '';
+      } catch (err) {
+        showToast(`回应失败：${err.message || err}`);
+      } finally {
+        coop.busy = false;
+        sendFeedbackBtnEl.disabled = false;
+      }
+    };
+
+    document.getElementById('saveBackpackBtn').onclick = async () => {
+      if (!coop.hostConnected) { showToast('已保存到本地作品集！'); return; }
+      try {
+        const snap = buildSkewerSummary();
+        const res = await sendHostRpc('WORKSHOP_CAKE_SAVE_BACKPACK', 'WORKSHOP_CAKE_ACTION_RESULT', {
+          charName: getCharName(),
+          cakeName: snap.cakeName,
+          cakeDesc: snap.cakeDesc,
+          posterDataUrl: posterImgEl.src,
+          spriteDataUrl: coop.lastSpriteDataUrl
+        });
+        showToast((res && res.message) || '已收入行囊');
+      } catch (err) {
+        showToast(`收入行囊失败：${err.message || err}`);
+      }
+    };
+
+    document.getElementById('openForwardModalBtn').onclick = () => forwardModalEl.classList.add('show');
+    document.getElementById('closeForwardModalBtn').onclick = () => forwardModalEl.classList.remove('show');
+    document.getElementById('confirmForwardBtn').onclick = async () => {
+      if (!coop.hostConnected) {
+        forwardModalEl.classList.remove('show');
+        showToast(`已将「${state.card.title}」送出！`);
+        return;
+      }
+      try {
+        const snap = buildSkewerSummary();
+        const targetCharId = forwardCharSelectEl.value;
+        const targetChar = coop.characters.find(c => String(c.id) === String(targetCharId));
+        const res = await sendHostRpc('WORKSHOP_CAKE_SEND_CHAT', 'WORKSHOP_CAKE_ACTION_RESULT', {
+          charId: targetCharId,
+          charName: targetChar ? targetChar.name : getCharName(),
+          cakeName: snap.cakeName,
+          cakeDesc: snap.cakeDesc,
+          plaqueText: snap.plaqueText,
+          forwardNote: forwardNoteInputEl ? forwardNoteInputEl.value.trim() : '',
+          posterDataUrl: posterImgEl.src
+        });
+        forwardModalEl.classList.remove('show');
+        showToast((res && res.message) || '已送出烤串纪念卡');
+      } catch (err) {
+        showToast(`送出失败：${err.message || err}`);
+      }
+    };
+
+    window.__skewerOnPosterReady = async (dataUrl, spriteDataUrl, skewerRecipe) => {
+      coop.lastPosterDataUrl = dataUrl;
+      coop.lastSpriteDataUrl = spriteDataUrl || '';
+      renderPosterNotesView(coop.makingNotes);
+      posterFeedbackRowEl.style.display = coop.mode === 'char_make_user_eat' ? 'flex' : 'none';
+      if (!coop.lastReview) posterReviewBoxEl.style.display = 'none';
+      const snap = buildSkewerSummary();
+      const rec = {
+        id: `skewer_${Date.now()}`,
+        cakeName: snap.cakeName,
+        cakeDesc: snap.cakeDesc,
+        plaqueText: snap.plaqueText,
+        spriteDataUrl: spriteDataUrl || '',
+        skewerRecipe: skewerRecipe || snap.skewerRecipe,
+        mode: coop.mode,
+        charId: coop.selectedCharId,
+        charName: getCharName(),
+        posterDataUrl: dataUrl,
+        makingNotes: coop.makingNotes.slice(0, 8),
+        review: coop.lastReview,
+        createdAt: Date.now()
+      };
+      if (coop.hostConnected) {
+        try { await sendHostRpc('WORKSHOP_CAKE_SAVE_HISTORY', 'WORKSHOP_CAKE_ACTION_RESULT', rec); } catch (_) {}
+      }
+    };
+
+    window.__skewerLoadHostHistory = async () => {
+      if (!coop.hostConnected) return [];
+      const res = await sendHostRpc('WORKSHOP_CAKE_LIST_HISTORY', 'WORKSHOP_CAKE_ACTION_RESULT', {});
+      return Array.isArray(res) ? res : [];
+    };
+
+    window.__skewerDeleteHostHistory = async (id) => {
+      if (!coop.hostConnected) return;
+      await sendHostRpc('WORKSHOP_CAKE_DELETE_HISTORY', 'WORKSHOP_CAKE_ACTION_RESULT', { id });
+    };
+
+    window.addEventListener('message', (ev) => {
+      const d = ev && ev.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'WORKSHOP_CAKE_HOST_SYNC' && d.payload) {
+        coop.hostConnected = true;
+        coop.apiReady = Boolean(d.payload.apiReady);
+        if (Array.isArray(d.payload.characters) && d.payload.characters.length) {
+          coop.characters = d.payload.characters;
+          coop.selectedCharId = String(d.payload.characters[0].id);
+          populate();
+        }
+        syncUI();
+        return;
+      }
+      if (d.requestId && coop.pendingRpcs[d.requestId]) {
+        const slot = coop.pendingRpcs[d.requestId];
+        if (!slot.resType || d.type === slot.resType) {
+          clearTimeout(slot.timer);
+          delete coop.pendingRpcs[d.requestId];
+          if (d.error) slot.reject(new Error(d.error));
+          else slot.resolve(d.result);
+        }
+      }
+    });
+    window.parent.postMessage({ type: 'WORKSHOP_CAKE_REQUEST_SYNC', payload: { edition: 'skewer' } }, '*');
+    syncUI();
+  }
+
+  /* ============================================================================
+   * 14. 主动画循环与工坊启动
+   * ============================================================================ */
+  function animateLoop(t) {
+    // 若开启了“🔥 炭火炙烤”，食材熟度与焦香度会随时间极其缓慢地微增并滋滋冒油泡
+    if (state.liveGrilling) {
+      const sk = getActiveSkewer();
+      sk.ingredients.forEach(it => {
+        if (it.appearance.roastLevel < 0.88) it.appearance.roastLevel += 0.0003;
+        if (it.appearance.charLevel < 0.78) it.appearance.charLevel += 0.00025;
+      });
+    }
+    renderSkewerStage(ctx, t, false, 'scene');
+    requestAnimationFrame(animateLoop);
+  }
+
+  async function bootSkewerAtelier() {
+    bindGlobalEvents();
+    initCoCreationBridge();
+    await restoreAllSavedAssets();
+
+    // 初始化第1、2、3串默认预设，方便一键开启三串拼盘
+    state.activeSkewerIdx = 1;
+    loadEncyclopediaPresetIntoActiveSkewer('enc_06', false); // 金针菇培根卷
+    state.activeSkewerIdx = 2;
+    loadEncyclopediaPresetIntoActiveSkewer('enc_05', false); // 黄金烤鸡翅
+    state.activeSkewerIdx = 0;
+
+    const saved = await dbGet('settings', 'autosave_project');
+    if (saved && saved.payload) {
+      history.restore(saved.payload);
+      history.push();
+    } else {
+      loadEncyclopediaPresetIntoActiveSkewer('enc_16', true); // 默认加载招牌五花肉彩椒大串
+    }
+    syncSkewerSlotsUI();
+    renderDock();
+    requestAnimationFrame(animateLoop);
+  }
+
+  bootSkewerAtelier();
+})();
+</script>
+</body>
+</html>

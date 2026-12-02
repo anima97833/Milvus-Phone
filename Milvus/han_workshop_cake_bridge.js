@@ -843,6 +843,7 @@
         charId: String(payload.charId || ""),
         charName: String(payload.charName || ""),
         posterDataUrl: thumb,
+        spriteDataUrl: String(payload.spriteDataUrl || ""),
         makingNotes: Array.isArray(payload.makingNotes) ? payload.makingNotes.slice(0, 8) : [],
         review: payload.review || null,
         createdAt: Number(payload.createdAt) || Date.now()

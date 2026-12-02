@@ -222,6 +222,26 @@
           h("path", { d: "M12 2.8v14M4 9.8h16" }),
           h("path", { d: "M12 16.8c0 2 2.4 2.2 2.4 4.2" })
         );
+      case "stall":
+        return h("svg", common,
+          h("path", { d: "M3.5 9.2L5.5 4.8h13l2 4.4" }),
+          h("path", { d: "M3.5 9.2c0 1.4 1.3 2.2 2.8 2.2s2.8-.8 2.8-2.2c0 1.4 1.3 2.2 2.9 2.2s2.9-.8 2.9-2.2c0 1.4 1.3 2.2 2.8 2.2s2.8-.8 2.8-2.2" }),
+          h("path", { d: "M5.5 11.4V20M18.5 11.4V20M3.5 20h17M8.5 15.2h7" })
+        );
+      case "skewer":
+        return h("svg", common,
+          h("path", { d: "M4.5 19.5L19.5 4.5" }),
+          h("rect", { x: "7.2", y: "11.2", width: "4.6", height: "4.6", rx: "1.2", transform: "rotate(-45 9.5 13.5)" }),
+          h("circle", { cx: "14.2", cy: "9.8", r: "2.3" }),
+          h("path", { d: "M6.5 8.5c0-1.4 1.2-2.2 1.2-3.4M10.5 6.2c0-1.2 1-1.8 1-2.8" })
+        );
+      case "tanghulu":
+        return h("svg", common,
+          h("path", { d: "M5 19L19 5" }),
+          h("circle", { cx: "9.2", cy: "14.8", r: "2.4" }),
+          h("circle", { cx: "12.5", cy: "11.5", r: "2.4" }),
+          h("circle", { cx: "15.8", cy: "8.2", r: "2.4" })
+        );
       case "plus":
         return h("svg", common,
           h("path", { d: "M12 6v12M6 12h12" })

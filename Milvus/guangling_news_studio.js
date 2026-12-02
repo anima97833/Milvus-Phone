@@ -441,6 +441,8 @@
     const [pureHudOpen, setPureHudOpen] = React.useState(false);
     const [showDirector, setShowDirector] = React.useState(false);
     const [aiLoading, setAiLoading] = React.useState(false);
+    const [isRefreshing, setIsRefreshing] = React.useState(false);
+    const [episodeRefreshKey, setEpisodeRefreshKey] = React.useState(0);
     const [newTimeInput, setNewTimeInput] = React.useState("18:30");
     const [characters, setCharacters] = React.useState([]);
     const [mansionSprites, setMansionSprites] = React.useState([]);
@@ -456,6 +458,17 @@
     const flash = (msg) => {
       setToast(msg);
       setTimeout(() => setToast((c) => (c === msg ? "" : c)), 2200);
+    };
+
+    const resolveBoundAnchorName = (st, fallbackPetName, charList) => {
+      const list = Array.isArray(charList) ? charList : characters;
+      const cid = String((st && st.anchorCharId) || "").trim();
+      if (cid) {
+        const ch = list.find((c) => c && String(c.id) === cid);
+        if (ch && ch.name) return String(ch.name).trim();
+      }
+      if (fallbackPetName) return String(fallbackPetName).trim();
+      return (st && st.anchorName) || "广陵值班主播";
     };
 
     const getEffectiveVoiceConfig = (st) => {
@@ -537,8 +550,29 @@
       }
 
       (async () => {
-        const [st, watched] = await Promise.all([eng.loadSettings(), eng.loadWatchedMap()]);
+        let [st, watched] = await Promise.all([eng.loadSettings(), eng.loadWatchedMap()]);
         if (!alive) return;
+
+        let loadedChars = [];
+        if (global.chatCharacterStore && typeof global.chatCharacterStore.getAll === "function") {
+          try {
+            const allChars = await global.chatCharacterStore.getAll();
+            if (alive && Array.isArray(allChars)) {
+              loadedChars = allChars;
+              setCharacters(allChars);
+            }
+          } catch (_) {}
+        }
+
+        // 历史数据自动纠偏：若已绑定角色 anchorCharId，但 anchorName 曾被桌宠名覆盖，则自动还原为角色真名
+        if (st && st.anchorCharId && loadedChars.length > 0) {
+          const boundName = resolveBoundAnchorName(st, "", loadedChars);
+          if (boundName && boundName !== st.anchorName) {
+            st = await eng.saveSettings({ anchorName: boundName });
+            if (!alive) return;
+          }
+        }
+
         setSettings(st);
         if (vCtrl) {
           vCtrl.configure(getEffectiveVoiceConfig(st));
@@ -547,12 +581,6 @@
           soundRef.current.enabled = st.soundEnabled !== false;
         }
 
-        if (global.chatCharacterStore && typeof global.chatCharacterStore.getAll === "function") {
-          try {
-            const allChars = await global.chatCharacterStore.getAll();
-            if (alive && Array.isArray(allChars)) setCharacters(allChars);
-          } catch (_) {}
-        }
         if (global.GuanglingNewsAnchorAdapter && typeof global.GuanglingNewsAnchorAdapter.listAvailablePets === "function") {
           try {
             const pets = await global.GuanglingNewsAnchorAdapter.listAvailablePets();
@@ -562,8 +590,13 @@
 
         const bcStatus = eng.evaluateBroadcastStatus(st, watched, new Date());
         setStatus(bcStatus);
-        const ep = await eng.getOrCreateEpisode(bcStatus.activeSlot, { settings: st });
+        let ep = await eng.getOrCreateEpisode(bcStatus.activeSlot, { settings: st });
         if (!alive) return;
+        // 若缓存的离线稿主播名与当前绑定角色不一致，强制重排当期开场/收尾称呼
+        if (ep && ep.source !== "custom" && st && st.anchorName && ep.anchorName && ep.anchorName !== st.anchorName) {
+          ep = await eng.getOrCreateEpisode(bcStatus.activeSlot, { forceRegenerate: true, settings: st });
+          if (!alive) return;
+        }
         setEpisode(ep);
         setLineIndex(0);
         if (bcStatus.pendingSlot) {
@@ -659,7 +692,7 @@
       return () => {
         if (typingTimerRef.current) clearInterval(typingTimerRef.current);
       };
-    }, [isOpen, episode, lineIndex]);
+    }, [isOpen, episode, lineIndex, episodeRefreshKey]);
 
     // Three.js 3D 演播室（支持纯净模式竖屏焦距自适应 + 彻底显存回收）
     React.useEffect(() => {
@@ -1071,9 +1104,23 @@
 
     const activeVoiceCfg = getEffectiveVoiceConfig(settings);
 
+    const mergeVoicePatchWithAnchorMap = (curVoice, patchObj, charId) => {
+      const mergedTop = eng.normalizeVoiceSettings({ ...curVoice, ...(patchObj || {}) });
+      const cid = String(charId || "").trim();
+      if (cid && mergedTop.anchorVoiceMap && mergedTop.anchorVoiceMap[cid] && typeof mergedTop.anchorVoiceMap[cid] === "object" && !(patchObj && patchObj.anchorVoiceMap)) {
+        const nextMap = { ...mergedTop.anchorVoiceMap };
+        nextMap[cid] = {
+          ...nextMap[cid],
+          ...patchObj
+        };
+        mergedTop.anchorVoiceMap = nextMap;
+      }
+      return mergedTop;
+    };
+
     const updateVoicePatch = async (voicePatch) => {
       const curVoice = eng.normalizeVoiceSettings(settings.voice);
-      const nextVoice = eng.normalizeVoiceSettings({ ...curVoice, ...voicePatch });
+      const nextVoice = mergeVoicePatchWithAnchorMap(curVoice, voicePatch, settings.anchorCharId);
       const next = await updateSetting({ voice: nextVoice, soundEnabled: nextVoice.mode !== "mute" }, false);
       return next;
     };
@@ -1081,7 +1128,17 @@
     const handleSelectVoicePreset = async (presetId) => {
       if (!voiceMod) return;
       const curVoice = eng.normalizeVoiceSettings(settings.voice);
-      const nextVoice = voiceMod.applyPresetToVoiceConfig(curVoice, presetId);
+      const applied = voiceMod.applyPresetToVoiceConfig(curVoice, presetId);
+      const presetFields = {
+        mode: applied.mode,
+        preset: applied.preset,
+        basePitchHz: applied.basePitchHz,
+        unitsPerSecond: applied.unitsPerSecond,
+        toneAmount: applied.toneAmount,
+        mixRatio: applied.mixRatio,
+        warmthHz: applied.warmthHz
+      };
+      const nextVoice = mergeVoicePatchWithAnchorMap(curVoice, presetFields, settings.anchorCharId);
       await updateSetting({ voice: nextVoice, soundEnabled: nextVoice.mode !== "mute" }, false);
     };
 
@@ -1140,31 +1197,50 @@
       flash(`已为「${settings.anchorName}」记住专属声线`);
     };
 
-    const handleRegenerateRandom = async (overrideSettings) => {
-      const st = overrideSettings || settings;
-      const slot = (status && status.activeSlot) || "20:00";
-      const ep = await eng.getOrCreateEpisode(slot, { forceRegenerate: true, settings: st });
-      setEpisode(ep);
-      setLineIndex(0);
-      if (sceneApiRef.current) sceneApiRef.current.playIntro();
-      flash("已按勾选栏目重新抽选播报内容");
+    const handleRegenerateRandom = async (overrideSettings, silentToast) => {
+      if (isRefreshing) return;
+      setIsRefreshing(true);
+      try {
+        const st = overrideSettings || settings;
+        const slot = (status && status.activeSlot) || "20:00";
+        const ep = await eng.getOrCreateEpisode(slot, { forceRegenerate: true, settings: st });
+        setEpisode(ep);
+        setLineIndex(0);
+        setEpisodeRefreshKey((k) => k + 1);
+        if (sceneApiRef.current) sceneApiRef.current.playIntro();
+        if (!silentToast) {
+          const hl = ep && ep.headline ? `「${String(ep.headline).slice(0, 18)}」` : "";
+          flash(hl ? `已换新头条：${hl}` : "已按勾选栏目重新抽选播报内容");
+        }
+      } catch (err) {
+        flash("刷新新闻失败，请稍后重试");
+      } finally {
+        setIsRefreshing(false);
+      }
     };
 
     const handleSelectCharAnchor = async (charId) => {
       if (!charId) {
-        await updateSetting({ anchorCharId: "", anchorName: "广陵值班主播", anchorMode: "default", anchorSpriteIndex: 0 }, true);
+        const next = await updateSetting({ anchorCharId: "", anchorName: "广陵值班主播", anchorMode: "default", anchorSpriteIndex: 0 }, true);
+        if (episode && episode.source !== "custom") {
+          await handleRegenerateRandom(next, true);
+        }
         return;
       }
       const ch = characters.find((c) => String(c.id) === String(charId));
+      const keepPetMode = settings.anchorMode === "pet" && settings.anchorPetId;
       const next = await updateSetting(
         {
           anchorCharId: String(charId),
           anchorName: (ch && ch.name) || "广陵主播",
-          anchorMode: "mansion",
+          anchorMode: keepPetMode ? "pet" : "mansion",
           anchorSpriteIndex: 0
         },
         true
       );
+      if (episode && episode.source !== "custom") {
+        await handleRegenerateRandom(next, true);
+      }
       flash(`已指定「${next.anchorName}」担任主播`);
     };
 
@@ -1255,6 +1331,11 @@
     const modalContent = h(
       "div",
       {
+        onClick: (e) => e.stopPropagation(),
+        onPointerDown: (e) => e.stopPropagation(),
+        onTouchStart: (e) => e.stopPropagation(),
+        onTouchMove: (e) => e.stopPropagation(),
+        onTouchEnd: (e) => e.stopPropagation(),
         style: pureMode
           ? {
               position: "fixed",
@@ -1264,7 +1345,9 @@
               zIndex: 100045,
               background: "#002b80",
               overflow: "hidden",
-              color: "#FFFFFF"
+              color: "#FFFFFF",
+              touchAction: "manipulation",
+              WebkitTapHighlightColor: "transparent"
             }
           : {
               position: "fixed",
@@ -1278,7 +1361,9 @@
               WebkitOverflowScrolling: "touch",
               padding: "max(14px, env(safe-area-inset-top, 14px)) 12px max(24px, env(safe-area-inset-bottom, 20px))",
               boxSizing: "border-box",
-              color: "#FFFFFF"
+              color: "#FFFFFF",
+              touchAction: "manipulation",
+              WebkitTapHighlightColor: "transparent"
             }
       },
       // 常规模式顶栏（纯净模式完全隐藏）
@@ -1556,11 +1641,12 @@
               "button",
               {
                 type: "button",
+                disabled: isRefreshing,
                 onClick: () => handleRegenerateRandom(),
-                style: { display: "inline-flex", alignItems: "center", gap: "4px", padding: "6px 11px", borderRadius: "999px", border: "1px solid rgba(147, 197, 253, 0.4)", background: "rgba(30, 58, 138, 0.55)", color: "#E0F2FE", fontSize: "11.5px", fontWeight: 600, cursor: "pointer" }
+                style: { display: "inline-flex", alignItems: "center", gap: "4px", minHeight: "34px", padding: "7px 12px", borderRadius: "999px", border: "1px solid rgba(147, 197, 253, 0.4)", background: "rgba(30, 58, 138, 0.55)", color: "#E0F2FE", fontSize: "11.5px", fontWeight: 600, cursor: isRefreshing ? "wait" : "pointer", opacity: isRefreshing ? 0.72 : 1, touchAction: "manipulation", WebkitTapHighlightColor: "transparent", flexShrink: 0 }
               },
               h(StudioSvg.Refresh, null),
-              "换一批新闻"
+              isRefreshing ? "抽选中..." : "换一批新闻"
             ),
             h(
               "button",
@@ -1758,16 +1844,20 @@
                     const defTf = global.GuanglingNewsAnchorAdapter
                       ? global.GuanglingNewsAnchorAdapter.getDefaultTransformForPetType(picked.type)
                       : { anchorScale: 1.05, anchorOffsetX: 0, anchorOffsetY: -0.04 };
-                    await updateSetting(
+                    const finalAnchorName = resolveBoundAnchorName(settings, picked.name);
+                    const next = await updateSetting(
                       {
                         anchorMode: "pet",
                         anchorPetId: picked.id,
-                        anchorName: picked.name || settings.anchorName,
+                        anchorName: finalAnchorName,
                         ...defTf
                       },
                       true
                     );
-                    flash(`已切换桌宠主播：${picked.name}（${picked.typeBadge}）`);
+                    if (episode && episode.source !== "custom" && episode.anchorName !== next.anchorName) {
+                      await handleRegenerateRandom(next, true);
+                    }
+                    flash(settings.anchorCharId ? `已切换桌宠形象：${picked.name}（由「${finalAnchorName}」播报）` : `已切换桌宠主播：${picked.name}（${picked.typeBadge}）`);
                   },
                   style: {
                     padding: "6px 10px",
@@ -1812,16 +1902,20 @@
                             const defTf = global.GuanglingNewsAnchorAdapter
                               ? global.GuanglingNewsAnchorAdapter.getDefaultTransformForPetType(pet.type)
                               : { anchorScale: 1.05, anchorOffsetX: 0, anchorOffsetY: -0.04 };
-                            await updateSetting(
+                            const finalAnchorName = resolveBoundAnchorName(settings, pet.name);
+                            const next = await updateSetting(
                               {
                                 anchorMode: "pet",
                                 anchorPetId: pet.id,
-                                anchorName: pet.name || settings.anchorName,
+                                anchorName: finalAnchorName,
                                 ...defTf
                               },
                               true
                             );
-                            flash(`已换上主播：${pet.name}（${pet.typeBadge}）`);
+                            if (episode && episode.source !== "custom" && episode.anchorName !== next.anchorName) {
+                              await handleRegenerateRandom(next, true);
+                            }
+                            flash(settings.anchorCharId ? `已换上桌宠形象：${pet.name}（由「${finalAnchorName}」播报）` : `已换上主播：${pet.name}（${pet.typeBadge}）`);
                           },
                           style: {
                             minWidth: "84px",
@@ -2011,14 +2105,18 @@
                     type: "button",
                     onClick: () => updateVoicePatch({ mode: m.id }),
                     style: {
-                      padding: "5px 10px",
+                      minHeight: "34px",
+                      padding: "7px 12px",
                       borderRadius: "999px",
                       border: active ? "1px solid #60A5FA" : "1px solid rgba(148, 163, 184, 0.28)",
                       background: active ? "rgba(37, 99, 235, 0.42)" : "rgba(15, 23, 42, 0.65)",
                       color: active ? "#FFF" : "#CBD5E1",
                       fontSize: "11.5px",
                       fontWeight: active ? 700 : 500,
-                      cursor: "pointer"
+                      cursor: "pointer",
+                      touchAction: "manipulation",
+                      WebkitTapHighlightColor: "transparent",
+                      flexShrink: 0
                     }
                   },
                   m.label
@@ -2031,14 +2129,18 @@
                   onClick: handlePreviewVoice,
                   style: {
                     marginLeft: "auto",
-                    padding: "5px 11px",
+                    minHeight: "34px",
+                    padding: "7px 12px",
                     borderRadius: "999px",
                     border: "1px solid rgba(96, 165, 250, 0.55)",
                     background: "linear-gradient(135deg, #2563EB, #1D4ED8)",
                     color: "#FFF",
                     fontSize: "11px",
                     fontWeight: 600,
-                    cursor: "pointer"
+                    cursor: "pointer",
+                    touchAction: "manipulation",
+                    WebkitTapHighlightColor: "transparent",
+                    flexShrink: 0
                   }
                 },
                 "试听一句"
@@ -2114,13 +2216,17 @@
                         title: p.desc,
                         onClick: () => handleSelectVoicePreset(p.id),
                         style: {
-                          padding: "4px 9px",
+                          minHeight: "32px",
+                          padding: "6px 11px",
                           borderRadius: "8px",
                           border: active ? "1px solid #60A5FA" : "1px solid rgba(147, 197, 253, 0.22)",
                           background: active ? "rgba(59, 130, 246, 0.3)" : "rgba(15, 23, 42, 0.55)",
                           color: active ? "#F0F9FF" : "#CBD5E1",
                           fontSize: "11px",
-                          cursor: "pointer"
+                          cursor: "pointer",
+                          touchAction: "manipulation",
+                          WebkitTapHighlightColor: "transparent",
+                          flexShrink: 0
                         }
                       },
                       p.name
@@ -2211,7 +2317,7 @@
                   {
                     type: "button",
                     onClick: handleBindVoiceToAnchor,
-                    style: { padding: "4px 10px", borderRadius: "8px", border: "1px solid rgba(147, 197, 253, 0.35)", background: "rgba(30, 58, 138, 0.5)", color: "#E0F2FE", fontSize: "11px", cursor: "pointer" }
+                    style: { minHeight: "34px", padding: "6px 12px", borderRadius: "8px", border: "1px solid rgba(147, 197, 253, 0.35)", background: "rgba(30, 58, 138, 0.5)", color: "#E0F2FE", fontSize: "11px", cursor: "pointer", touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }
                   },
                   `为「${settings.anchorName}」记住这套声线`
                 )
@@ -2299,7 +2405,8 @@
               padding: "7px 14px",
               borderRadius: "999px",
               border: "1px solid rgba(147,197,253,0.35)",
-              zIndex: 100060
+              zIndex: 100060,
+              pointerEvents: "none"
             }
           },
           toast

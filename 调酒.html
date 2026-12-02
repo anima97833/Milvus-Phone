@@ -3166,11 +3166,22 @@
       feedbackRowEl.classList.toggle('show', coop.mode === 'char_make_user_eat');
       if (!coop.lastReview) posterReviewBoxEl.style.display = 'none';
       const snap = buildDrinkSummary();
+      const drinkRecipe = {
+        glassId: (state.glass && state.glass.id) || 'goblet',
+        rimCrustId: (state.rimCrust && state.rimCrust.id) || 'none',
+        iceTypeId: (state.iceType && state.iceType.id) || 'none',
+        wines: Object.keys(state.pourLog || {}).slice(0, 4),
+        inWineGarnishes: (state.inWineItems || []).map(x => x.id).slice(0, 3),
+        rimGarnishes: (state.rimItems || []).map(x => x.id).slice(0, 2),
+        stirrerId: (state.stirrer && state.stirrer.id) || 'none',
+        aromaId: (state.aroma && state.aroma.id) || 'none'
+      };
       const rec = {
         id: `drink_${Date.now()}`,
         cakeName: snap.cakeName,
         cakeDesc: snap.cakeDesc,
         plaqueText: snap.plaqueText,
+        recipe: drinkRecipe,
         mode: coop.mode,
         charId: coop.selectedCharId,
         charName: getCharName(),

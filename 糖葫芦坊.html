@@ -1,0 +1,3492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>锦绣糖坊 · 糖葫芦研发工坊 (Tanghulu Atelier)</title>
+<style>
+  :root {
+    --bg: #FAF6F1;
+    --card: #FFFDF9;
+    --pink: #F4D8D8;
+    --berry: #D9534F;
+    --berry-dark: #A9322E;
+    --berry-soft: #FDECEA;
+    --honey: #E6A94B;
+    --honey-soft: #FFF5E4;
+    --milk: #F4E9D8;
+    --blueberry: #8C86B8;
+    --celadon: #5A8B82;
+    --celadon-soft: #E9F2F0;
+    --text: #4A3B34;
+    --text-mid: #7A685F;
+    --text-light: #A69388;
+    --border: #E6D7C8;
+    --border-gold: rgba(217, 155, 75, 0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+    background: radial-gradient(circle at 50% 25%, #3B2D28 0%, #1E1715 100%);
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", -apple-system, BlinkMacSystemFont, "PingFang SC", serif;
+    color: var(--text);
+  }
+  #app {
+    display: flex; flex-direction: column; width: 100%; max-width: 540px; height: 100%;
+    margin: 0 auto; position: relative;
+    background: var(--bg);
+    box-shadow: 0 0 52px rgba(0, 0, 0, 0.48);
+  }
+
+  /* 顶部导航栏 */
+  .top-header {
+    flex-shrink: 0; padding: 7px 11px 6px;
+    background: linear-gradient(180deg, #FFFDF9 0%, #F7EFE4 100%);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(74, 59, 52, 0.08);
+    z-index: 20;
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 6px; }
+  .brand-title { font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .brand-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--card); color: var(--text-mid);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-family: inherit; transition: all 0.16s; font-size: 12px; font-weight: 700;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn:disabled { opacity: 0.38; pointer-events: none; }
+  .icon-btn.text-pill { width: auto; padding: 0 9px; border-radius: 14px; font-size: 11px; font-weight: 800; }
+  .icon-btn.primary-pill { background: var(--berry); color: #FFF; border-color: var(--berry-dark); }
+
+  /* 模式与名士共创栏 */
+  .coop-bar { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; overflow-x: auto; scrollbar-width: none; }
+  .coop-bar::-webkit-scrollbar { display: none; }
+  .coop-select { flex: 0 0 auto; max-width: 112px; padding: 3px 7px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 11px; font-weight: 700; font-family: inherit; }
+  .coop-btn { flex: 0 0 auto; padding: 3px 8px; border-radius: 9px; border: 1px solid var(--berry); background: var(--berry-soft); color: var(--berry); font-size: 11px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .coop-btn.primary { background: var(--berry); color: #FFF; }
+  .mode-switch-group { display: flex; background: #EFE6DA; border-radius: 9px; padding: 2px; gap: 2px; flex-shrink: 0; margin-left: auto; }
+  .mode-chip { border: none; background: transparent; padding: 2px 7px; border-radius: 7px; font-size: 10.5px; font-weight: 700; color: var(--text-mid); cursor: pointer; font-family: inherit; }
+  .mode-chip.active { background: var(--card); color: var(--berry); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  /* 6 步工艺进度条 */
+  .stepper {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
+    background: rgba(255, 253, 249, 0.9); border: 1px solid var(--border);
+    border-radius: 14px; padding: 3px; font-size: 10.5px; font-weight: 700; color: var(--text-light);
+  }
+  .step-item {
+    text-align: center; cursor: pointer; padding: 3px 2px; border-radius: 10px;
+    transition: all 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .step-item.active { color: #FFF; background: linear-gradient(135deg, #E05A50 0%, #B8372E 100%); box-shadow: 0 2px 6px rgba(217, 83, 79, 0.28); }
+  .step-item.done { color: var(--celadon); background: var(--celadon-soft); }
+
+  /* 中央制作舞台 */
+  .stage-wrap {
+    flex: 1 1 0; min-height: 0; position: relative;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  #tanghuluCanvas {
+    width: 100%; height: 100%;
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; touch-action: none; display: block;
+  }
+
+  /* 舞台顶部快捷工具 */
+  .stage-top-tools {
+    position: absolute; top: 9px; right: 10px; z-index: 12;
+    display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .scene-pill {
+    padding: 4px 10px; border-radius: 14px;
+    background: rgba(255, 252, 246, 0.86); backdrop-filter: blur(6px);
+    border: 1px solid var(--border-gold); color: var(--text);
+    font-size: 10.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 8px rgba(74, 59, 52, 0.1); transition: all 0.16s;
+  }
+  .scene-pill:active { transform: scale(0.94); }
+  .scene-pill.active { background: var(--berry); color: #FFF; border-color: var(--berry-dark); }
+
+  /* 左下角 6 维风味实时浮条 + 口味标签 */
+  .flavor-hud {
+    position: absolute; left: 10px; bottom: 10px; z-index: 12;
+    background: rgba(255, 252, 247, 0.88); backdrop-filter: blur(7px);
+    border: 1px solid var(--border-gold); border-radius: 13px;
+    padding: 6px 8px; color: var(--text); font-size: 9.5px;
+    display: flex; flex-direction: column; gap: 2.5px; min-width: 116px;
+    box-shadow: 0 4px 14px rgba(74, 59, 52, 0.1);
+    pointer-events: none;
+  }
+  .flavor-tags-line { display: flex; gap: 3px; flex-wrap: wrap; margin-bottom: 2px; }
+  .flavor-mini-tag { background: var(--berry-soft); color: var(--berry); border-radius: 6px; padding: 1px 5px; font-size: 9px; font-weight: 800; }
+  .flavor-row { display: flex; align-items: center; gap: 4px; }
+  .flavor-lbl { width: 28px; color: var(--text-mid); font-weight: 700; }
+  .flavor-bar { flex: 1; height: 4px; background: rgba(74, 59, 52, 0.12); border-radius: 3px; overflow: hidden; }
+  .flavor-fill { height: 100%; border-radius: 3px; transition: width 0.25s ease; }
+
+  /* 右下角舞台操作提示 / 选中食材快捷浮条 */
+  .stage-hint-pill {
+    position: absolute; right: 10px; bottom: 10px; z-index: 12;
+    padding: 5px 10px; border-radius: 12px;
+    background: rgba(255, 252, 247, 0.88); backdrop-filter: blur(6px);
+    border: 1px solid var(--border-gold); color: var(--text);
+    font-size: 10.5px; font-weight: 700; pointer-events: none;
+    max-width: 56%; text-align: right;
+    box-shadow: 0 3px 10px rgba(74, 59, 52, 0.08);
+  }
+
+  /* 底部手账风控制坞 */
+  .bottom-dock {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #FFFDF9 0%, #F6EDE0 100%);
+    border-top: 1.5px solid var(--border-gold);
+    border-radius: 20px 20px 0 0;
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 26px rgba(74, 59, 52, 0.12);
+    z-index: 20; display: flex; flex-direction: column; gap: 6px;
+  }
+  .dock-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .dock-instruction { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: 0.3px; }
+  .dock-sub-tabs { display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .dock-sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tab {
+    padding: 3px 9px; border-radius: 11px; border: 1px solid var(--border);
+    background: #FFF; color: var(--text-mid); font-size: 10.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap;
+  }
+  .sub-tab.active { background: var(--berry); color: #FFF; border-color: var(--berry-dark); }
+
+  /* 水平滚动素材卡片 */
+  .options-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; align-items: stretch; }
+  .options-scroll::-webkit-scrollbar { display: none; }
+  .thumb-card {
+    flex: 0 0 auto; min-width: 72px; padding: 5px 7px; border-radius: 14px;
+    background: var(--card); border: 1.5px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; transition: all 0.16s; position: relative;
+  }
+  .thumb-card:active { transform: scale(0.94); }
+  .thumb-card.active {
+    border-color: var(--berry); background: #FFF6F5;
+    box-shadow: 0 3px 10px rgba(217, 83, 79, 0.15);
+  }
+  .thumb-card canvas { display: block; }
+  .thumb-label { font-size: 11px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .thumb-sub { font-size: 9px; color: var(--text-light); white-space: nowrap; }
+
+  /* 滑块参数控制网格 */
+  .sliders-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 10px;
+    background: rgba(255, 255, 255, 0.72); border: 1px solid var(--border);
+    border-radius: 13px; padding: 7px 10px;
+  }
+  .slider-item { display: flex; align-items: center; gap: 5px; font-size: 10.5px; }
+  .slider-item label { width: 44px; font-weight: 800; color: var(--text-mid); flex-shrink: 0; }
+  .slider-item input[type="range"] { flex: 1; accent-color: var(--berry); height: 4px; cursor: pointer; min-width: 0; }
+  .slider-num {
+    width: 32px; border: 1px solid var(--border); border-radius: 6px; background: #FFF;
+    text-align: center; font-size: 10px; font-weight: 800; color: var(--text); padding: 1px 0; font-family: inherit;
+  }
+
+  /* 底部操作行 */
+  .dock-action-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .dock-action-row::-webkit-scrollbar { display: none; }
+  .small-pill-btn {
+    padding: 5px 10px; border-radius: 13px; border: 1.2px solid var(--border);
+    background: var(--card); color: var(--text-mid);
+    font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .small-pill-btn:active { transform: scale(0.95); }
+  .small-pill-btn.active { border-color: var(--celadon); background: var(--celadon-soft); color: #2D5E56; }
+  .small-pill-btn.danger { color: var(--berry); border-color: #F1B9B6; background: #FFF7F6; }
+  .primary-next-btn {
+    margin-left: auto; padding: 6px 14px; border-radius: 15px;
+    border: 1.5px solid var(--berry-dark);
+    background: linear-gradient(135deg, #E25A53 0%, #B8352D 100%);
+    color: #FFF; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    box-shadow: 0 3px 9px rgba(184, 53, 45, 0.25);
+  }
+  .primary-next-btn:active { transform: scale(0.96); }
+
+  /* 名士对话气泡 */
+  .coop-speaker-pill { position: absolute; left: 10px; top: 10px; z-index: 18; display: none; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--honey); background: rgba(255, 252, 245, 0.95); color: var(--berry); font-size: 11px; font-weight: 800; cursor: pointer; }
+  .coop-speaker-pill.show { display: inline-flex; }
+  .coop-bubble { position: absolute; left: 12px; right: 12px; top: 10px; z-index: 19; background: rgba(255, 252, 247, 0.97); border: 1.5px solid var(--honey); border-radius: 16px; padding: 9px 12px; box-shadow: 0 10px 28px rgba(74, 59, 52, 0.22); display: none; flex-direction: column; gap: 5px; }
+  .coop-bubble.show { display: flex; }
+
+  /* 弹窗通用样式 */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(28, 20, 18, 0.62); backdrop-filter: blur(5px); z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .modal-overlay.show { display: flex; }
+  .card-modal { width: 100%; max-width: 410px; background: var(--bg); border-radius: 22px; border: 1.5px solid var(--border-gold); padding: 15px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.36); display: flex; flex-direction: column; gap: 9px; max-height: 92dvh; overflow-y: auto; align-items: center; }
+  .card-input, .card-textarea { width: 100%; border: 1px solid var(--border); background: #FFF; border-radius: 10px; padding: 7px 10px; font-size: 12.5px; color: var(--text); font-family: inherit; outline: none; }
+  .card-textarea { resize: none; height: 54px; line-height: 1.45; }
+  .sig-pad-wrap { width: 100%; border: 1px dashed var(--text-light); border-radius: 10px; background: #FFF; position: relative; height: 68px; overflow: hidden; }
+  #sigCanvas { width: 100%; height: 100%; touch-action: none; display: block; }
+  .sig-hint { position: absolute; top: 4px; left: 8px; font-size: 10px; color: var(--text-light); pointer-events: none; }
+  .sig-clear { position: absolute; top: 4px; right: 6px; font-size: 10px; padding: 2px 7px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border); color: var(--text-mid); cursor: pointer; }
+  .poster-img { width: 100%; max-width: 310px; border-radius: 12px; border: 1.5px solid var(--border-gold); box-shadow: 0 10px 26px rgba(74, 59, 52, 0.18); background: repeating-conic-gradient(#F3ECE3 0% 25%, #FFF 0% 50%) 50% / 16px 16px; }
+  .poster-view-tabs { display: none; width: 100%; gap: 6px; padding: 3px; background: rgba(74, 59, 52, 0.06); border-radius: 12px; }
+  .poster-view-tabs.show { display: flex; }
+  .poster-tab-btn { flex: 1; border: none; background: transparent; color: var(--text-mid); font-size: 11.5px; font-weight: 700; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-family: inherit; }
+  .poster-tab-btn.active { background: #FFF; color: var(--berry); box-shadow: 0 2px 6px rgba(74, 59, 52, 0.1); }
+  .poster-notes-page { display: none; width: 100%; max-height: 340px; overflow-y: auto; flex-direction: column; gap: 7px; padding: 4px 2px; }
+  .poster-notes-page.show { display: flex; }
+  .poster-note-item { background: #FFF; border: 1px solid var(--border); border-left: 3px solid var(--berry); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+  .poster-note-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: var(--berry); }
+  .poster-note-choice { font-size: 10.5px; color: var(--text-light); }
+  .poster-note-line { font-size: 12px; line-height: 1.5; color: var(--text); }
+  .poster-feedback-row { display: none; width: 100%; gap: 6px; align-items: center; }
+  .poster-feedback-row.show { display: flex; }
+  .btn-berry-large { width: 100%; padding: 10px; border-radius: 14px; border: 1.5px solid var(--berry-dark); background: linear-gradient(135deg, #E25A53 0%, #B8352D 100%); color: #FFF; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .btn-outline-large { width: 100%; padding: 8px; border-radius: 13px; border: 1.2px solid var(--border); background: #FFF; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .history-list { width: 100%; display: flex; flex-direction: column; gap: 8px; max-height: 60dvh; overflow-y: auto; }
+  .history-card { display: flex; gap: 9px; align-items: center; background: #FFF; border: 1.2px solid var(--border); border-radius: 13px; padding: 8px; }
+  .history-thumb { width: 54px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0; background: #FAF3EB; }
+  .history-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .history-title { font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-desc { font-size: 10.5px; color: var(--text-mid); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .history-time { font-size: 9.5px; color: var(--text-light); }
+  .history-ops { display: flex; flex-direction: column; gap: 4px; }
+
+  @media (max-height: 750px) {
+    .top-header { padding: 5px 10px 4px; }
+    .header-row { margin-bottom: 3px; }
+    .brand-title { font-size: 13.5px; }
+    .coop-bar { margin-bottom: 3px; }
+    .stepper { font-size: 9.5px; padding: 2px; }
+    .step-item { padding: 2px 1px; }
+    .bottom-dock { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); gap: 4px; }
+    .thumb-card { min-width: 64px; padding: 4px 5px; }
+    .sliders-grid { padding: 5px 8px; gap: 4px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- 顶部导航与历史/撤销栏 -->
+  <header class="top-header">
+    <div class="header-row">
+      <div class="brand-title">
+        <button class="icon-btn" id="backToWorkshopBtn" title="返回工坊" style="width:25px;height:25px;font-size:13px;">‹</button>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <line x1="5" y1="20" x2="19" y2="4" stroke="#B87A44" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="15.5" cy="8" r="3.6" fill="#E04842"/>
+          <circle cx="12" cy="12" r="3.8" fill="#82C94E"/>
+          <circle cx="8.5" cy="16" r="3.6" fill="#E04842"/>
+          <path d="M14.2 6.6C15 6 16 6.2 16.5 6.8" stroke="#FFF" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span>锦绣糖坊 · 糖葫芦研发工坊</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="undoBtn" title="撤销 (Ctrl+Z)" disabled>↶</button>
+        <button class="icon-btn" id="redoBtn" title="重做 (Ctrl+Y)" disabled>↷</button>
+        <button class="icon-btn text-pill" id="openHistoryBtn">作品集</button>
+        <button class="icon-btn" id="soundToggleBtn" title="音效开关">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        </button>
+        <button class="icon-btn" id="resetGameBtn" title="重新串制">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 名士共创与三大模式切换栏 -->
+    <div class="coop-bar" id="coopBar">
+      <select class="coop-select" id="coopCharSelect"><option value="">特邀甜品师…</option></select>
+      <select class="coop-select" id="coopModeSelect" style="max-width:110px;">
+        <option value="user_make_char_eat">我做·TA尝</option>
+        <option value="relay_coop">你一串·TA一串</option>
+        <option value="char_make_user_eat">TA做·赠我</option>
+      </select>
+      <button class="coop-btn" id="coopSwapTurnBtn" style="display:none;">我先手</button>
+      <button class="coop-btn primary" id="coopActionBtn" style="display:none;">请TA串糖葫芦</button>
+
+      <div class="mode-switch-group" title="切换制作模式">
+        <button type="button" class="mode-chip active" data-appmode="guided">引导</button>
+        <button type="button" class="mode-chip" data-appmode="free">自由</button>
+        <button type="button" class="mode-chip" data-appmode="showcase">展示</button>
+      </div>
+    </div>
+
+    <!-- 6 步研发导航 -->
+    <div class="stepper" id="stepperBar">
+      <span class="step-item active" data-step="0">01 款式</span>
+      <span class="step-item" data-step="1">02 食材</span>
+      <span class="step-item" data-step="2">03 串制</span>
+      <span class="step-item" data-step="3">04 糖衣</span>
+      <span class="step-item" data-step="4">05 调味</span>
+      <span class="step-item" data-step="5">06 幻化</span>
+    </div>
+  </header>
+
+  <!-- 中央糖葫芦实时渲染舞台 -->
+  <div class="stage-wrap">
+    <canvas id="tanghuluCanvas" width="720" height="820"></canvas>
+
+    <!-- 舞台右上角：多串并列 / 横竖方向 / 糖衣流淌动画 / 景致 -->
+    <div class="stage-top-tools">
+      <button type="button" class="scene-pill" id="pourAnimBtn" title="演示熬糖浇淋与晶莹凝固动画">✨ 浇淋糖衣</button>
+      <button type="button" class="scene-pill" id="multiSkewerBtn">单串精制</button>
+      <button type="button" class="scene-pill" id="orientBtn">竖向</button>
+      <button type="button" class="scene-pill" id="sceneThemeBtn">背景：奶油手账</button>
+    </div>
+
+    <!-- 左下角：6 维风味实时雷达条与自动口味标签 -->
+    <div class="flavor-hud" id="flavorHud">
+      <div class="flavor-tags-line" id="flavorTagsLine">
+        <span class="flavor-mini-tag">酸甜清爽</span>
+      </div>
+      <div class="flavor-row"><span class="flavor-lbl">甜度</span><div class="flavor-bar"><div class="flavor-fill" id="barSweet" style="width:70%;background:#E86F68;"></div></div></div>
+      <div class="flavor-row"><span class="flavor-lbl">酸度</span><div class="flavor-bar"><div class="flavor-fill" id="barAcid" style="width:45%;background:#84C254;"></div></div></div>
+      <div class="flavor-row"><span class="flavor-lbl">奶香</span><div class="flavor-bar"><div class="flavor-fill" id="barMilky" style="width:55%;background:#E6B86A;"></div></div></div>
+      <div class="flavor-row"><span class="flavor-lbl">果香</span><div class="flavor-bar"><div class="flavor-fill" id="barFruity" style="width:85%;background:#E3829A;"></div></div></div>
+      <div class="flavor-row"><span class="flavor-lbl">坚果</span><div class="flavor-bar"><div class="flavor-fill" id="barNutty" style="width:20%;background:#B58050;"></div></div></div>
+      <div class="flavor-row"><span class="flavor-lbl">清爽</span><div class="flavor-bar"><div class="flavor-fill" id="barFresh" style="width:65%;background:#63B5B0;"></div></div></div>
+    </div>
+
+    <!-- 右下角操作提示 -->
+    <div class="stage-hint-pill" id="stageHintPill">点击或拖动串上食材可调整位置与挤压关系</div>
+
+    <!-- 名士共创气泡 -->
+    <button class="coop-speaker-pill" id="coopSpeakerPill" type="button">
+      <span id="coopPillName">名士</span><span style="font-size:10px;">▸</span>
+    </button>
+    <div class="coop-bubble" id="coopBubble">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:800;color:var(--berry);" id="coopBubbleName">名士</span>
+          <span style="font-size:10px;padding:1px 7px;border-radius:999px;background:var(--berry-soft);color:var(--berry);font-weight:700;" id="coopBubbleTag">制作中</span>
+        </div>
+        <button type="button" id="coopBubbleCollapseBtn" style="border:none;background:transparent;color:var(--text-mid);font-size:11px;font-weight:700;cursor:pointer;">收起 ▴</button>
+      </div>
+      <div id="coopBubbleText" style="font-size:12px;line-height:1.55;color:var(--text);"></div>
+      <div id="coopBubbleActions" style="display:none;gap:8px;margin-top:2px;">
+        <button type="button" class="coop-btn primary" id="coopNextStepBtn" style="flex:1;padding:5px 10px;">看下一步</button>
+        <button type="button" class="coop-btn" id="coopSkipAnimBtn" style="padding:5px 10px;">直达成品</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部动态控制坞 -->
+  <div class="bottom-dock" id="bottomDock"></div>
+</div>
+
+<!-- 隐藏的图片上传控件（供糖衣幻化系统使用） -->
+<input type="file" id="customImgInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
+
+<!-- 题写配方卡与落款弹窗 -->
+<div class="modal-overlay" id="cardModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--text);">糖坊手账 · 封存配方卡</h3>
+      <button class="icon-btn" id="closeCardModalBtn">×</button>
+    </div>
+    <input type="text" class="card-input" id="recipeTitleInput" maxlength="16" placeholder="为这串糖葫芦命名" value="琉璃草莓奶皮子糖葫芦">
+    <input type="text" class="card-input" id="recipeToInput" maxlength="18" placeholder="赠予知音" value="致：冬日甜觅知音">
+    <textarea class="card-textarea" id="recipeMsgInput" maxlength="90" placeholder="配方风味说明（自动生成，可自由编辑）"></textarea>
+
+    <div style="width:100%;display:flex;gap:6px;align-items:center;font-size:11px;color:var(--text-mid);">
+      <span style="font-weight:800;">导出背景：</span>
+      <button type="button" class="sub-tab active" data-expbg="card">手账配方卡</button>
+      <button type="button" class="sub-tab" data-expbg="transparent">透明贴纸 PNG</button>
+      <button type="button" class="sub-tab" data-expbg="white">纯白高清</button>
+    </div>
+    <div style="width:100%;display:flex;gap:6px;align-items:center;font-size:11px;color:var(--text-mid);">
+      <span style="font-weight:800;">画幅尺寸：</span>
+      <button type="button" class="sub-tab active" data-expsize="1200x1600">1200×1600</button>
+      <button type="button" class="sub-tab" data-expsize="1600x1600">1600×1600 方形</button>
+    </div>
+
+    <div class="sig-pad-wrap">
+      <span class="sig-hint">在此挥毫落款或画一颗小山楂（随笔速呈现压感粗细）</span>
+      <button class="sig-clear" id="clearSigBtn">重签</button>
+      <canvas id="sigCanvas" width="340" height="68"></canvas>
+    </div>
+    <button type="button" class="btn-berry-large" id="saveCardBtn">生成高清作品卡并存入作品集</button>
+  </div>
+</div>
+
+<!-- 成品海报与导出弹窗 -->
+<div class="modal-overlay" id="posterModal">
+  <div class="card-modal">
+    <div class="poster-view-tabs" id="posterViewTabs">
+      <button type="button" class="poster-tab-btn active" id="tabPosterImg">糖葫芦手账卡</button>
+      <button type="button" class="poster-tab-btn" id="tabPosterNotes">TA 的串制心意</button>
+    </div>
+    <img id="posterImage" class="poster-img" alt="糖葫芦成品卡">
+    <div class="poster-notes-page" id="posterNotesPage"></div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--text);text-align:center;" id="posterFlavorLine">晶莹酥脆，酸甜入心。</div>
+    <div id="posterReviewBox" style="display:none;width:100%;background:#FFF6F5;border:1.2px solid #F1B9B6;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.55;"></div>
+    <div class="poster-feedback-row" id="posterUserFeedbackRow">
+      <input type="text" class="card-input" id="userFeedbackInput" maxlength="80" placeholder="咬一口嘎嘣脆，告诉 TA 味道如何…" style="flex:1;">
+      <button type="button" class="coop-btn primary" id="sendUserFeedbackBtn" style="padding:7px 11px;white-space:nowrap;">告诉TA</button>
+    </div>
+    <button type="button" class="btn-berry-large" id="downloadPosterBtn">下载高清 PNG 作品 ↓</button>
+    <div style="display:flex;gap:6px;width:100%;">
+      <button type="button" class="btn-outline-large" id="askCharTasteBtn" style="flex:1;font-size:11.5px;padding:8px 5px;">请TA品尝</button>
+      <button type="button" class="btn-outline-large" id="saveBackpackBtn" style="flex:0.85;font-size:11.5px;padding:8px 5px;">收入行囊</button>
+      <button type="button" class="btn-outline-large" id="openForwardModalBtn" style="flex:0.95;font-size:11.5px;padding:8px 5px;">赠予好友</button>
+    </div>
+    <div style="display:flex;gap:8px;width:100%;">
+      <button type="button" class="btn-outline-large" id="continueEditBtn" style="flex:1;">继续微调</button>
+      <button type="button" class="btn-outline-large" id="remakeBtn" style="flex:1;">再串一签</button>
+    </div>
+    <div id="posterActionToast" style="font-size:11px;color:var(--berry);font-weight:700;min-height:14px;"></div>
+  </div>
+</div>
+
+<!-- 作品与配方收藏馆弹窗 (IndexedDB) -->
+<div class="modal-overlay" id="historyModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--text);">糖坊作品集 · 配方与收藏</h3>
+      <button class="icon-btn" id="closeHistoryModalBtn">×</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="modal-overlay" id="forwardModal">
+  <div class="card-modal">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;color:var(--text);">飞鸽传糖 · 赠予好友</h3>
+      <button class="icon-btn" id="closeForwardModalBtn">×</button>
+    </div>
+    <select class="card-input" id="forwardCharSelect"><option value="">选择好友</option></select>
+    <input type="text" class="card-input" id="forwardNoteInput" maxlength="40" placeholder="附上一句赠言" value="刚蘸好糖衣的冰糖葫芦，趁脆尝第一口！">
+    <button type="button" class="btn-berry-large" id="confirmForwardBtn">送出糖葫芦</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+   * 0. 基础数学工具与脆糖声学引擎 (Web Audio 拟真嘎嘣脆/串签/熬糖声)
+   * ============================================================================ */
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `thl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+  function hexToRgb(hex) {
+    const h = String(hex || '#E04842').replace('#', '');
+    return [parseInt(h.slice(0, 2), 16) || 224, parseInt(h.slice(2, 4), 16) || 72, parseInt(h.slice(4, 6), 16) || 66];
+  }
+  function rgbCss(r, g, b, a = 1) {
+    return `rgba(${Math.round(clamp(r, 0, 255))},${Math.round(clamp(g, 0, 255))},${Math.round(clamp(b, 0, 255))},${clamp(a, 0, 1).toFixed(3)})`;
+  }
+
+  class TanghuluSoundEngine {
+    constructor() { this.ctx = null; this.enabled = true; }
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+    playPop(freq = 560) {
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq * 0.78, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.32, now + 0.085);
+      g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.11);
+    }
+    playSkewerSlide() {
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
+      g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.14);
+    }
+    playSugarCrack() {
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      [1480, 1960, 2480].forEach((f, i) => {
+        setTimeout(() => {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.9, now + 0.14);
+          g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+          osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.17);
+        }, i * 55);
+      });
+    }
+    playChime() {
+      if (!this.enabled) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.playPop(f), i * 80));
+    }
+  }
+  const sfx = new TanghuluSoundEngine();
+
+  /* ============================================================================
+   * 1. 核心数据目录：景致、竹签、预设款式、6大类22种差异化食材、10种糖衣、撒料装饰
+   * ============================================================================ */
+  const SCENE_THEMES = [
+    { id: 'cream_journal', name: '奶油手账', bgTop: '#FBF7F0', bgMid: '#F5ECE0', bgBot: '#EBDDCE', dotColor: 'rgba(217, 130, 120, 0.10)', cardBg: '#FFFDF9', textCol: '#4A3B34' },
+    { id: 'slate_street', name: '青石街巷', bgTop: '#4A494C', bgMid: '#3C3A3D', bgBot: '#2D2B2E', dotColor: 'rgba(255, 240, 210, 0.08)', cardBg: '#3A3638', textCol: '#F7EFE4', isBrick: true },
+    { id: 'berry_dream', name: '莓果粉雾', bgTop: '#FDF2F2', bgMid: '#F9E2E4', bgBot: '#F2CFD3', dotColor: 'rgba(217, 83, 79, 0.11)', cardBg: '#FFF9F9', textCol: '#593336' },
+    { id: 'night_lantern', name: '夜市灯影', bgTop: '#1F242D', bgMid: '#2B2228', bgBot: '#1B1518', dotColor: 'rgba(242, 192, 102, 0.16)', cardBg: '#2A2220', textCol: '#F7EBD9' }
+  ];
+
+  const SKEWER_TYPES = [
+    { id: 'thin_bamboo', name: '细青竹签', sub: '传统轻巧', width: 8, color1: '#E5C78F', color2: '#B89152', tipLen: 46 },
+    { id: 'thick_bamboo', name: '粗湘妃竹', sub: '扎实承重', width: 13, color1: '#DFBA7B', color2: '#9E7438', tipLen: 52, hasNodes: true },
+    { id: 'dark_wood', name: '紫檀木签', sub: '古雅深沉', width: 10, color1: '#6E473B', color2: '#3D221A', tipLen: 48 },
+    { id: 'crystal_pick', name: '琉璃仙签', sub: '晶透幻彩', width: 10, color1: 'rgba(240,250,255,0.85)', color2: 'rgba(170,215,235,0.65)', tipLen: 50, isGlass: true },
+    { id: 'no_skewer', name: '无签陈列', sub: '糖块悬浮', width: 0, color1: 'transparent', color2: 'transparent', tipLen: 0 }
+  ];
+
+  // 预设款式模板（含参考图1、图2同款！）
+  const STYLE_PRESETS = [
+    {
+      id: 'poster_strawberry_grape', name: '手绘草莓青提', sub: '图1同款·鲜果交错',
+      skewer: 'thin_bamboo', coating: 'classic',
+      items: ['strawberry', 'green_grape', 'strawberry', 'tangerine_seg', 'green_grape', 'strawberry'],
+      companions: [
+        ['green_grape', 'hawthorn', 'green_grape', 'hawthorn', 'green_grape', 'hawthorn'],
+        ['green_grape', 'tangerine_seg', 'green_grape', 'tangerine_seg', 'green_grape', 'tangerine_seg']
+      ],
+      flavor: { sweetness: 72, acidity: 48, milky: 10, fruity: 94, nutty: 5, freshness: 86 }
+    },
+    {
+      id: 'floral_milk_hawthorn', name: '繁花夹心山楂', sub: '图2同款·花朵贴片',
+      skewer: 'thick_bamboo', coating: 'amber',
+      items: ['hawthorn_flower', 'hawthorn_glutinous', 'hawthorn_flower', 'hawthorn_milk', 'hawthorn_flower'],
+      companions: [
+        ['hawthorn_matcha_sand', 'hawthorn_peach_sand', 'hawthorn_mango_sand', 'hawthorn_glutinous', 'hawthorn_matcha_sand'],
+        ['pineapple_chunk', 'strawberry', 'dragonfruit_wedge', 'purple_grape', 'kiwi_slice', 'hawthorn_jelly', 'tangerine_seg', 'hawthorn']
+      ],
+      flavor: { sweetness: 78, acidity: 52, milky: 76, fruity: 80, nutty: 20, freshness: 58 }
+    },
+    {
+      id: 'milk_skin_cloud', name: '内蒙奶皮子卷', sub: '醇厚奶香·折叠薄片',
+      skewer: 'thick_bamboo', coating: 'honey',
+      items: ['strawberry', 'milk_skin_fold', 'blueberry', 'milk_skin_roll', 'strawberry', 'cheese_cube'],
+      companions: [
+        ['hawthorn_milk', 'milk_skin_fold', 'hawthorn_milk', 'milk_skin_roll', 'hawthorn_milk']
+      ],
+      flavor: { sweetness: 68, acidity: 25, milky: 96, fruity: 65, nutty: 30, freshness: 45 }
+    },
+    {
+      id: 'colorful_orchard', name: '八宝鲜果脆晶', sub: '图2右款·冰晶大裙边',
+      skewer: 'thin_bamboo', coating: 'classic',
+      items: ['pineapple_chunk', 'strawberry', 'dragonfruit_wedge', 'purple_grape', 'kiwi_slice', 'tangerine_seg', 'hawthorn'],
+      companions: [
+        ['strawberry', 'kiwi_slice', 'pineapple_chunk', 'green_grape', 'strawberry']
+      ],
+      flavor: { sweetness: 74, acidity: 58, milky: 5, fruity: 98, nutty: 5, freshness: 92 }
+    },
+    {
+      id: 'osmanthus_glutinous', name: '桂花糯米夹心', sub: '软糯拉丝·古法红果',
+      skewer: 'dark_wood', coating: 'brown_sugar',
+      items: ['hawthorn_glutinous', 'glutinous_ball', 'red_date_walnut', 'hawthorn_glutinous', 'osmanthus_cake'],
+      companions: [
+        ['hawthorn_glutinous', 'sesame_mochi', 'hawthorn_glutinous', 'red_date_walnut', 'hawthorn_glutinous']
+      ],
+      flavor: { sweetness: 76, acidity: 38, milky: 35, fruity: 55, nutty: 82, freshness: 40 }
+    }
+  ];
+
+  // 六大类 22 种独立形状与纹理的食材库
+  const INGREDIENT_CATALOG = [
+    // 1. 水果类 (fruit)
+    { id: 'strawberry', name: '红颜草莓', category: 'fruit', shape: 'heart', w: 78, h: 84, color: '#E33E45', tag: '酸甜果香',
+      flavor: { sweetness: 65, acidity: 55, milky: 0, fruity: 95, nutty: 0, freshness: 78 } },
+    { id: 'hawthorn', name: '冰糖红山楂', category: 'fruit', shape: 'hawthorn', w: 74, h: 66, color: '#D42C2A', tag: '经典酸爽',
+      flavor: { sweetness: 45, acidity: 88, milky: 0, fruity: 82, nutty: 0, freshness: 70 } },
+    { id: 'green_grape', name: '晴王青提', category: 'fruit', shape: 'oval_grape', w: 66, h: 76, color: '#93C948', tag: '清甜爆汁',
+      flavor: { sweetness: 82, acidity: 22, milky: 0, fruity: 88, nutty: 0, freshness: 92 } },
+    { id: 'purple_grape', name: '巨峰紫葡萄', category: 'fruit', shape: 'oval_grape', w: 66, h: 74, color: '#6E3558', tag: '浓郁多汁',
+      flavor: { sweetness: 80, acidity: 28, milky: 0, fruity: 90, nutty: 0, freshness: 82 } },
+    { id: 'tangerine_seg', name: '蜜橘果瓣', category: 'fruit', shape: 'citrus_wedge', w: 86, h: 54, color: '#F5982E', tag: '瓣状橘香',
+      flavor: { sweetness: 72, acidity: 48, milky: 0, fruity: 92, nutty: 0, freshness: 88 } },
+    { id: 'kiwi_slice', name: '翠玉猕猴桃', category: 'fruit', shape: 'kiwi_fan', w: 82, h: 72, color: '#82B83B', tag: '放射果籽',
+      flavor: { sweetness: 58, acidity: 68, milky: 0, fruity: 85, nutty: 0, freshness: 90 } },
+    { id: 'dragonfruit_wedge', name: '火龙果切块', category: 'fruit', shape: 'dragon_tri', w: 78, h: 68, color: '#F4F2F5', tag: '芝麻果肉',
+      flavor: { sweetness: 62, acidity: 15, milky: 10, fruity: 65, nutty: 15, freshness: 85 } },
+    { id: 'pineapple_chunk', name: '凤梨金块', category: 'fruit', shape: 'poly_chunk', w: 74, h: 68, color: '#F5C438', tag: '热带酸甜',
+      flavor: { sweetness: 76, acidity: 62, milky: 0, fruity: 94, nutty: 0, freshness: 85 } },
+    { id: 'blueberry', name: '蓝莓鲜果', category: 'fruit', shape: 'blueberry', w: 54, h: 52, color: '#45508B', tag: '清甜花青',
+      flavor: { sweetness: 64, acidity: 32, milky: 0, fruity: 82, nutty: 0, freshness: 84 } },
+
+    // 2. 奶制品类 (dairy) —— 含折叠/卷曲奶皮子与夹心
+    { id: 'milk_skin_fold', name: '折叠奶皮子', category: 'dairy', shape: 'milk_fold', w: 84, h: 66, color: '#FFF6E3', tag: '微皱醇香',
+      flavor: { sweetness: 42, acidity: 5, milky: 98, fruity: 0, nutty: 18, freshness: 30 } },
+    { id: 'milk_skin_roll', name: '奶皮子厚卷', category: 'dairy', shape: 'milk_roll', w: 82, h: 58, color: '#FAEAD2', tag: '层叠焦香',
+      flavor: { sweetness: 48, acidity: 5, milky: 96, fruity: 0, nutty: 24, freshness: 28 } },
+    { id: 'hawthorn_milk', name: '奶皮夹心果', category: 'dairy', shape: 'sandwich_haw', w: 78, h: 74, color: '#D42C2A', fillCol: '#FFF7E6', tag: '红果夹奶',
+      flavor: { sweetness: 62, acidity: 65, milky: 88, fruity: 75, nutty: 10, freshness: 55 } },
+    { id: 'cheese_cube', name: '厚切奶酪块', category: 'dairy', shape: 'round_rect', w: 68, h: 62, color: '#FCE592', tag: '咸甜芝香',
+      flavor: { sweetness: 40, acidity: 12, milky: 92, fruity: 0, nutty: 15, freshness: 35 } },
+
+    // 3. 糯米与糕点类 (glutinous) —— 含图2左串五彩夹心山楂
+    { id: 'hawthorn_glutinous', name: '糯米夹心山楂', category: 'glutinous', shape: 'sandwich_haw', w: 78, h: 74, color: '#D42C2A', fillCol: '#FFFFFF', tag: '软糯酸甜',
+      flavor: { sweetness: 60, acidity: 68, milky: 25, fruity: 72, nutty: 15, freshness: 52 } },
+    { id: 'hawthorn_matcha_sand', name: '青团夹心红果', category: 'glutinous', shape: 'sandwich_haw', w: 78, h: 74, color: '#D42C2A', fillCol: '#5CB847', tag: '图2同款翠绿',
+      flavor: { sweetness: 58, acidity: 62, milky: 20, fruity: 68, nutty: 25, freshness: 68 } },
+    { id: 'hawthorn_peach_sand', name: '桃粉糯米夹心', category: 'glutinous', shape: 'sandwich_haw', w: 78, h: 74, color: '#D42C2A', fillCol: '#F0959A', tag: '图2同款粉糯',
+      flavor: { sweetness: 68, acidity: 60, milky: 22, fruity: 82, nutty: 10, freshness: 60 } },
+    { id: 'hawthorn_mango_sand', name: '金芒糯米夹心', category: 'glutinous', shape: 'sandwich_haw', w: 78, h: 74, color: '#D42C2A', fillCol: '#F5C438', tag: '图2同款明黄',
+      flavor: { sweetness: 72, acidity: 62, milky: 20, fruity: 86, nutty: 10, freshness: 62 } },
+    { id: 'glutinous_ball', name: '白玉糯米糍', category: 'glutinous', shape: 'mochi_ball', w: 72, h: 64, color: '#FBF9F5', tag: '拉丝软糯',
+      flavor: { sweetness: 55, acidity: 0, milky: 35, fruity: 0, nutty: 25, freshness: 30 } },
+    { id: 'osmanthus_cake', name: '桂花水晶糕', category: 'glutinous', shape: 'round_rect', w: 72, h: 62, color: '#F5D17A', tag: '金桂嵌瓣',
+      flavor: { sweetness: 74, acidity: 5, milky: 15, fruity: 45, nutty: 20, freshness: 62 } },
+
+    // 4. 干果与坚果类 (dried_nut)
+    { id: 'red_date_walnut', name: '枣夹琥珀核桃', category: 'dried_nut', shape: 'date_walnut', w: 76, h: 70, color: '#8C2320', tag: '枣香坚果',
+      flavor: { sweetness: 78, acidity: 10, milky: 15, fruity: 50, nutty: 96, freshness: 20 } },
+    { id: 'cashew_cluster', name: '琥珀腰果仁', category: 'dried_nut', shape: 'cashew', w: 70, h: 56, color: '#E3B168', tag: '弯月酥香',
+      flavor: { sweetness: 45, acidity: 0, milky: 30, fruity: 0, nutty: 95, freshness: 18 } },
+
+    // 5. 特殊创意配料类 (special) —— 含图2中串立体花朵贴片红果
+    { id: 'hawthorn_flower', name: '繁花软糖红果', category: 'special', shape: 'flower_haw', w: 78, h: 74, color: '#B82226', tag: '图2同款花朵',
+      flavor: { sweetness: 76, acidity: 64, milky: 45, fruity: 84, nutty: 0, freshness: 64 } },
+    { id: 'hawthorn_jelly', name: '山楂三角琥珀糕', category: 'special', shape: 'haw_triangle', w: 78, h: 68, color: '#8F1D1E', tag: '图2同款三角',
+      flavor: { sweetness: 72, acidity: 76, milky: 0, fruity: 85, nutty: 0, freshness: 55 } },
+    { id: 'marshmallow_twist', name: '彩云棉花糖', category: 'special', shape: 'marshmallow', w: 72, h: 66, color: '#FCE8EE', tag: '蓬松轻盈',
+      flavor: { sweetness: 92, acidity: 5, milky: 60, fruity: 45, nutty: 0, freshness: 42 } }
+  ];
+
+  // 10 种糖衣类型
+  const COATING_TYPES = [
+    { id: 'classic', name: '经典透明冰糖', sub: '玻璃脆壳', tint: [255, 245, 225], alpha: 0.22, wingCol: 'rgba(255, 252, 245, 0.52)', rimCol: 'rgba(255, 255, 255, 0.88)' },
+    { id: 'amber', name: '古法琥珀糖衣', sub: '浅金焦香', tint: [242, 178, 72], alpha: 0.34, wingCol: 'rgba(245, 195, 105, 0.50)', rimCol: 'rgba(255, 244, 210, 0.88)' },
+    { id: 'brown_sugar', name: '红糖琉璃衣', sub: '深邃琥珀', tint: [186, 88, 36], alpha: 0.42, wingCol: 'rgba(195, 105, 50, 0.48)', rimCol: 'rgba(255, 226, 185, 0.82)' },
+    { id: 'strawberry', name: '草莓粉晶糖衣', sub: '少女绯粉', tint: [242, 118, 138], alpha: 0.32, wingCol: 'rgba(248, 158, 172, 0.48)', rimCol: 'rgba(255, 235, 240, 0.88)' },
+    { id: 'blueberry', name: '蓝莓星空糖衣', sub: '紫蓝幻彩', tint: [132, 126, 212], alpha: 0.34, wingCol: 'rgba(162, 156, 228, 0.48)', rimCol: 'rgba(238, 238, 255, 0.86)' },
+    { id: 'honey', name: '桂花蜂蜜糖衣', sub: '暖金透亮', tint: [248, 198, 68], alpha: 0.35, wingCol: 'rgba(250, 212, 102, 0.52)', rimCol: 'rgba(255, 250, 220, 0.90)' },
+    { id: 'milk', name: '凝乳白玉糖衣', sub: '半透奶白', tint: [255, 248, 236], alpha: 0.48, wingCol: 'rgba(255, 250, 240, 0.62)', rimCol: 'rgba(255, 255, 255, 0.92)' },
+    { id: 'chocolate', name: '丝绒巧克糖衣', sub: '醇黑光泽', tint: [92, 48, 32], alpha: 0.58, wingCol: 'rgba(110, 62, 44, 0.58)', rimCol: 'rgba(245, 215, 195, 0.78)' },
+    { id: 'matcha', name: '宇治抹茶糖衣', sub: '清翠茶韵', tint: [122, 178, 96], alpha: 0.36, wingCol: 'rgba(148, 198, 122, 0.48)', rimCol: 'rgba(236, 252, 228, 0.85)' },
+    { id: 'rainbow', name: '霓虹幻彩糖衣', sub: '流光渐变', tint: [245, 145, 185], alpha: 0.34, wingCol: 'rgba(235, 185, 245, 0.50)', rimCol: 'rgba(255, 255, 255, 0.92)', isRainbow: true }
+  ];
+
+  // 预设口味模板
+  const FLAVOR_PRESETS = [
+    { id: 'first_love', name: '初恋草莓', flavor: { sweetness: 72, acidity: 48, milky: 15, fruity: 95, nutty: 5, freshness: 82 } },
+    { id: 'milk_moon', name: '奶香白月', flavor: { sweetness: 68, acidity: 15, milky: 96, fruity: 50, nutty: 25, freshness: 45 } },
+    { id: 'haw_classic', name: '山楂经典', flavor: { sweetness: 65, acidity: 88, milky: 0, fruity: 82, nutty: 5, freshness: 78 } },
+    { id: 'peach_cloud', name: '蜜桃云朵', flavor: { sweetness: 88, acidity: 28, milky: 45, fruity: 92, nutty: 5, freshness: 72 } },
+    { id: 'amber_nut', name: '琥珀坚果', flavor: { sweetness: 76, acidity: 15, milky: 35, fruity: 40, nutty: 95, freshness: 30 } },
+    { id: 'berry_ice', name: '蓝莓冰晶', flavor: { sweetness: 64, acidity: 42, milky: 10, fruity: 88, nutty: 5, freshness: 96 } },
+    { id: 'osmanthus_rice', name: '桂花糯米', flavor: { sweetness: 74, acidity: 32, milky: 48, fruity: 58, nutty: 68, freshness: 52 } },
+    { id: 'orchard_mix', name: '果园拼盘', flavor: { sweetness: 75, acidity: 58, milky: 10, fruity: 98, nutty: 10, freshness: 90 } }
+  ];
+
+  // 表面撒料与装饰
+  const TOPPING_CATALOG = [
+    { id: 'white_sesame', name: '熟白芝麻', color: '#FAF0D7' },
+    { id: 'osmanthus_petal', name: '金桂花瓣', color: '#F2B830' },
+    { id: 'coconut_flake', name: '雪白椰蓉', color: '#FFFFFF' },
+    { id: 'pistachio_crumb', name: '开心果碎', color: '#8CC25A' },
+    { id: 'oreo_crumb', name: '奥利奥巧碎', color: '#362B28' },
+    { id: 'gold_foil', name: '食用金箔', color: '#F5C84C' },
+    { id: 'sugar_pearl', name: '幻彩糖珠', color: '#F49AC2' }
+  ];
+
+  /* ============================================================================
+   * 2. IndexedDB 数据库系统 (TanghuluAtelierDB · 7 大对象仓库 + Blob 持久化)
+   * ============================================================================ */
+  const DB_NAME = 'TanghuluAtelierDB';
+  const DB_VERSION = 1;
+  const STORES = ['projects', 'recipes', 'ingredients', 'assets', 'presets', 'snapshots', 'settings'];
+
+  function openAtelierDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        STORES.forEach(s => {
+          if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
+        });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbPut(storeName, record) {
+    try {
+      const db = await openAtelierDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(record);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {
+      if (storeName === 'snapshots') {
+        try { localStorage.setItem('tanghulu_autosave_snap', JSON.stringify(record)); } catch (__) {}
+      }
+    }
+  }
+
+  async function dbGet(storeName, id) {
+    try {
+      const db = await openAtelierDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_) {
+      if (storeName === 'snapshots') {
+        try { return JSON.parse(localStorage.getItem('tanghulu_autosave_snap') || 'null'); } catch (__) { return null; }
+      }
+      return null;
+    }
+  }
+
+  async function dbGetAll(storeName) {
+    try {
+      const db = await openAtelierDB();
+      const list = await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+      return list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    } catch (_) { return []; }
+  }
+
+  async function dbDelete(storeName, id) {
+    try {
+      const db = await openAtelierDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {}
+  }
+
+  /* ============================================================================
+   * 3. 全局状态、撤销/重做管理器 (HistoryManager) 与防抖自动保存
+   * ============================================================================ */
+  const canvas = document.getElementById('tanghuluCanvas');
+  const ctx = canvas.getContext('2d');
+  const CX = 360;
+
+  // 运行时图片缓存池 (assetId -> { img, morphedCanvas, blob, name })
+  const assetRuntimeCache = new Map();
+
+  const state = {
+    appMode: 'guided', // 'guided' | 'free' | 'showcase'
+    step: 0,           // 0:款式 1:食材 2:串制 3:糖衣 4:调味 5:幻化与装饰
+    sceneIdx: 0,
+    stylePresetId: 'poster_strawberry_grape',
+    skewerId: 'thin_bamboo',
+    arrangeMode: 'tight', // 'neat' (整齐) | 'tight' (紧密挤压) | 'free' (自由拖拽)
+    multiSkewer: false,   // 单串 / 三串组合画报展示
+    orientation: 'vertical', // 'vertical' | 'horizontal'
+    ingredientCat: 'fruit',
+    selectedItemId: null,
+    items: [],            // 主串食材对象数组
+    companionSkewers: [], // 多串展示时的左右伴串
+    coating: {
+      type: 'classic',
+      thickness: 68,     // 0..100 (控制脆糖衣厚度与糖翅大小)
+      transparency: 82,  // 0..100
+      wingCrispy: 75,    // 0..100 (图2特色不规则冰晶糖边幅度)
+      pourProgress: 1.0, // 0..1 熬糖浇淋动画进度
+      isPouring: false
+    },
+    flavor: {
+      sweetness: 72,
+      acidity: 48,
+      milky: 25,
+      fruity: 90,
+      nutty: 10,
+      freshness: 82,
+      userAdjusted: false
+    },
+    toppings: [], // 表面撒料 [{ id, type, x, y, rot, size }]
+    activeToppingId: 'white_sesame',
+    phantasm: {
+      mode: 'sugar_morph', // 'normal_sticker' | 'sugar_morph'
+      activeAssetId: '',
+      transparency: 78,
+      highlight: 86,
+      edgeThickness: 72,
+      refraction: 68,
+      tintColor: '#F5A623',
+      elasticity: 65,
+      glossSpan: 75,
+      removeWhiteBg: true,
+      compareOriginal: false
+    },
+    physics: {
+      swayAngle: 0,
+      swayVel: 0,
+      bouncePhase: 0
+    },
+    exportOpts: {
+      bgMode: 'card', // 'card' | 'transparent' | 'white'
+      size: '1200x1600'
+    },
+    card: {
+      title: '琉璃草莓青提糖葫芦',
+      to: '致：冬日甜觅知音',
+      msg: '',
+      sigDataUrl: ''
+    }
+  };
+
+  // 创建一颗独立的食材实例
+  function createIngredientInstance(typeId, index = 0) {
+    const tpl = INGREDIENT_CATALOG.find(x => x.id === typeId) || INGREDIENT_CATALOG[0];
+    // 生成固定的不规则脆糖翅随机种子，使每颗糖衣既有天然不规则感又不会每帧乱闪
+    const seeds = Array.from({ length: 14 }, (_, k) => Math.sin(index * 7.3 + k * 2.1) * 0.5 + 0.5);
+    return {
+      id: uid(),
+      type: tpl.id,
+      name: tpl.name,
+      category: tpl.category,
+      shape: tpl.shape,
+      size: { width: tpl.w, height: tpl.h },
+      scale: 1.0,
+      position: { x: CX, y: 200 + index * 64 },
+      rotation: (index % 2 === 0 ? 1 : -1) * 0.04,
+      color: tpl.color,
+      fillCol: tpl.fillCol || '#FFFFFF',
+      flowerVariant: index % 4, // 0:黄花 1:绿白花 2:纯白花 3:玫红花 (对应图2中串!)
+      wingSeeds: seeds,
+      squashX: 1.0,
+      squashY: 1.0,
+      assetId: null
+    };
+  }
+
+  // HistoryManager (撤销/重做 + 防抖自动保存)
+  class HistoryManager {
+    constructor(limit = 35) {
+      this.stack = [];
+      this.pointer = -1;
+      this.limit = limit;
+      this.saveTimer = null;
+    }
+    serialize() {
+      return JSON.stringify({
+        stylePresetId: state.stylePresetId,
+        skewerId: state.skewerId,
+        arrangeMode: state.arrangeMode,
+        multiSkewer: state.multiSkewer,
+        orientation: state.orientation,
+        items: state.items,
+        coating: { ...state.coating, pourProgress: 1, isPouring: false },
+        flavor: state.flavor,
+        toppings: state.toppings,
+        phantasm: state.phantasm,
+        card: state.card
+      });
+    }
+    push() {
+      const snap = this.serialize();
+      if (this.pointer >= 0 && this.stack[this.pointer] === snap) return;
+      this.stack = this.stack.slice(0, this.pointer + 1);
+      this.stack.push(snap);
+      if (this.stack.length > this.limit) this.stack.shift();
+      this.pointer = this.stack.length - 1;
+      this.updateButtons();
+      this.scheduleAutoSave(snap);
+    }
+    restore(snapStr) {
+      try {
+        const data = JSON.parse(snapStr);
+        state.stylePresetId = data.stylePresetId || state.stylePresetId;
+        state.skewerId = data.skewerId || state.skewerId;
+        state.arrangeMode = data.arrangeMode || 'tight';
+        state.multiSkewer = Boolean(data.multiSkewer);
+        state.orientation = data.orientation || 'vertical';
+        state.items = Array.isArray(data.items) ? data.items : state.items;
+        if (data.coating) Object.assign(state.coating, data.coating);
+        if (data.flavor) Object.assign(state.flavor, data.flavor);
+        if (Array.isArray(data.toppings)) state.toppings = data.toppings;
+        if (data.phantasm) Object.assign(state.phantasm, data.phantasm);
+        if (data.card) Object.assign(state.card, data.card);
+        updateFlavorHUD();
+        renderDock();
+      } catch (_) {}
+    }
+    undo() {
+      if (this.pointer > 0) {
+        this.pointer--;
+        this.restore(this.stack[this.pointer]);
+        this.updateButtons();
+        sfx.playPop(440);
+      }
+    }
+    redo() {
+      if (this.pointer < this.stack.length - 1) {
+        this.pointer++;
+        this.restore(this.stack[this.pointer]);
+        this.updateButtons();
+        sfx.playPop(580);
+      }
+    }
+    updateButtons() {
+      const u = document.getElementById('undoBtn');
+      const r = document.getElementById('redoBtn');
+      if (u) u.disabled = this.pointer <= 0;
+      if (r) r.disabled = this.pointer >= this.stack.length - 1;
+    }
+    scheduleAutoSave(snapStr) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = setTimeout(() => {
+        dbPut('snapshots', { id: 'latest_workspace', payload: snapStr, updatedAt: Date.now() });
+      }, 450);
+    }
+  }
+  const history = new HistoryManager();
+
+  /* ============================================================================
+   * 4. 食材物理碰撞、挤压与串签排布引擎 (IngredientPhysics)
+   * ============================================================================ */
+  function layoutSkewerItems(itemsArr, centerX = CX, mode = state.arrangeMode) {
+    if (!itemsArr || !itemsArr.length) return;
+    const topStart = 185;
+    if (mode === 'neat') {
+      // 整齐排列：间距均匀，无挤压
+      let curY = topStart;
+      itemsArr.forEach((it, idx) => {
+        const h = it.size.height * (it.scale || 1);
+        if (idx === 0) curY = topStart + h * 0.5;
+        it.position.x = centerX;
+        it.position.y = curY;
+        it.squashX = 1.0;
+        it.squashY = 1.0;
+        const nextIt = itemsArr[idx + 1];
+        const nextH = nextIt ? nextIt.size.height * (nextIt.scale || 1) : h;
+        curY += (h + nextH) * 0.52 + 8;
+      });
+    } else if (mode === 'tight') {
+      // 紧密排列：食材彼此接触挤压，呈现自然饱满体积感
+      let curY = topStart;
+      itemsArr.forEach((it, idx) => {
+        const h = it.size.height * (it.scale || 1);
+        if (idx === 0) curY = topStart + h * 0.5;
+        it.position.x = centerX + Math.sin(idx * 2.4) * 2.5;
+        it.position.y = curY;
+        // 紧密挤压形变：垂直略扁、水平略宽
+        it.squashX = 1.045;
+        it.squashY = 0.945;
+        const nextIt = itemsArr[idx + 1];
+        const nextH = nextIt ? nextIt.size.height * (nextIt.scale || 1) : h;
+        curY += (h + nextH) * 0.435;
+      });
+    } else {
+      // 自由排列：求解近似椭圆接触防穿插与温和挤压
+      resolveFreeCollisions(itemsArr, centerX);
+    }
+  }
+
+  function resolveFreeCollisions(itemsArr, centerX = CX, draggedId = null) {
+    for (let iter = 0; iter < 3; iter++) {
+      for (let i = 0; i < itemsArr.length; i++) {
+        const a = itemsArr[i];
+        a.position.x = clamp(a.position.x, centerX - 75, centerX + 75);
+        a.position.y = clamp(a.position.y, 135, 650);
+        for (let j = i + 1; j < itemsArr.length; j++) {
+          const b = itemsArr[j];
+          const dx = b.position.x - a.position.x;
+          const dy = b.position.y - a.position.y;
+          const dist = Math.hypot(dx, dy) || 0.1;
+          const ra = (a.size.height * (a.scale || 1)) * 0.44;
+          const rb = (b.size.height * (b.scale || 1)) * 0.44;
+          const minDist = ra + rb;
+          if (dist < minDist) {
+            const overlap = (minDist - dist);
+            const nx = dx / dist, ny = dy / dist;
+            if (a.id === draggedId) {
+              b.position.x += nx * overlap * 0.85;
+              b.position.y += ny * overlap * 0.85;
+            } else if (b.id === draggedId) {
+              a.position.x -= nx * overlap * 0.85;
+              a.position.y -= ny * overlap * 0.85;
+            } else {
+              a.position.x -= nx * overlap * 0.5;
+              a.position.y -= ny * overlap * 0.5;
+              b.position.x += nx * overlap * 0.5;
+              b.position.y += ny * overlap * 0.5;
+            }
+            // 接触挤压反馈
+            const sq = clamp(overlap / 45, 0, 0.08);
+            a.squashX = 1 + sq; a.squashY = 1 - sq * 0.85;
+            b.squashX = 1 + sq; b.squashY = 1 - sq * 0.85;
+          }
+        }
+      }
+    }
+  }
+
+  /* ============================================================================
+   * 5. 糖衣幻化系统 (PhantasmEngine)：上传图片轮廓膨胀 + 脆糖包边 + 体积高光
+   * ============================================================================ */
+  function buildSugarMorphedCanvas(img) {
+    const S = 180;
+    const out = document.createElement('canvas');
+    out.width = S; out.height = S;
+    const c = out.getContext('2d');
+
+    // 1. 缩放原图到中心工作区并可选抠除接近纯白背景
+    const work = document.createElement('canvas');
+    work.width = S; work.height = S;
+    const wc = work.getContext('2d');
+    const pad = 26;
+    const avail = S - pad * 2;
+    const ratio = Math.min(avail / img.width, avail / img.height);
+    const dw = img.width * ratio, dh = img.height * ratio;
+    const dx = (S - dw) * 0.5, dy = (S - dh) * 0.5;
+    wc.drawImage(img, dx, dy, dw, dh);
+
+    if (state.phantasm.removeWhiteBg) {
+      const idata = wc.getImageData(0, 0, S, S);
+      const d = idata.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] > 240 && d[i + 1] > 240 && d[i + 2] > 240) {
+          const whiteness = (d[i] + d[i + 1] + d[i + 2]) / 3;
+          d[i + 3] = Math.min(d[i + 3], Math.max(0, (255 - whiteness) * 14));
+        }
+      }
+      wc.putImageData(idata, 0, 0);
+    }
+
+    if (state.phantasm.compareOriginal || state.phantasm.mode === 'normal_sticker') {
+      c.drawImage(work, 0, 0);
+      return out;
+    }
+
+    const p = state.phantasm;
+    const edgePx = Math.round(3 + (p.edgeThickness / 100) * 11);
+    const [tr, tg, tb] = hexToRgb(p.tintColor || '#F5A623');
+
+    // 2. 第一层：圆润膨胀脆糖外轮廓 (通过多角度偏移合成膨胀蒙版)
+    const sil = document.createElement('canvas');
+    sil.width = S; sil.height = S;
+    const sc = sil.getContext('2d');
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      const r = edgePx * (0.88 + Math.sin(a * 3.7) * 0.18);
+      sc.drawImage(work, Math.cos(ang) * r, Math.sin(ang) * r);
+    }
+    sc.globalCompositeOperation = 'source-in';
+    const wingG = sc.createRadialGradient(S * 0.35, S * 0.3, 10, S * 0.5, S * 0.5, S * 0.5);
+    wingG.addColorStop(0, `rgba(255, 252, 240, ${0.55 + (100 - p.transparency) * 0.003})`);
+    wingG.addColorStop(0.7, rgbCss(tr, tg, tb, 0.45));
+    wingG.addColorStop(1, rgbCss(tr * 0.85, tg * 0.8, tb * 0.7, 0.72));
+    sc.fillStyle = wingG;
+    sc.fillRect(0, 0, S, S);
+
+    // 3. 第二层：柔和底部体积阴影
+    c.save();
+    c.shadowColor = 'rgba(74, 38, 24, 0.28)';
+    c.shadowBlur = 12;
+    c.shadowOffsetY = 5;
+    c.drawImage(sil, 0, 0);
+    c.restore();
+
+    // 4. 绘制原图主体
+    c.drawImage(work, 0, 0);
+
+    // 5. 第三层：叠加透明琥珀糖衣色泽与内部次表面折射
+    const tintLayer = document.createElement('canvas');
+    tintLayer.width = S; tintLayer.height = S;
+    const tc = tintLayer.getContext('2d');
+    tc.drawImage(sil, 0, 0);
+    tc.globalCompositeOperation = 'source-in';
+    const coatAlpha = clamp((100 - p.transparency) / 100 * 0.58 + 0.12, 0.1, 0.75);
+    const coatGrad = tc.createLinearGradient(0, 0, S, S);
+    coatGrad.addColorStop(0, rgbCss(255, 250, 235, coatAlpha * 0.6));
+    coatGrad.addColorStop(0.5, rgbCss(tr, tg, tb, coatAlpha));
+    coatGrad.addColorStop(1, rgbCss(tr * 0.75, tg * 0.6, tb * 0.5, coatAlpha * 1.2));
+    tc.fillStyle = coatGrad;
+    tc.fillRect(0, 0, S, S);
+
+    // 内部折射亮斑
+    if (p.refraction > 10) {
+      const refA = (p.refraction / 100) * 0.35;
+      const rg = tc.createRadialGradient(S * 0.62, S * 0.65, 4, S * 0.62, S * 0.65, S * 0.28);
+      rg.addColorStop(0, `rgba(255, 240, 195, ${refA})`);
+      rg.addColorStop(1, 'rgba(255, 240, 195, 0)');
+      tc.fillStyle = rg;
+      tc.fillRect(0, 0, S, S);
+    }
+    c.drawImage(tintLayer, 0, 0);
+
+    // 6. 第四层：左上弧形玻璃高光与晶莹亮线
+    if (p.highlight > 5) {
+      const hlA = (p.highlight / 100) * 0.88;
+      const span = 0.55 + (p.glossSpan / 100) * 0.65;
+      c.save();
+      // 仅在膨胀糖衣轮廓内部绘制高光
+      c.beginPath();
+      c.arc(S * 0.5, S * 0.5, S * 0.44, 0, Math.PI * 2);
+      c.strokeStyle = `rgba(255, 255, 255, ${hlA})`;
+      c.lineWidth = 5.5;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.arc(S * 0.5, S * 0.5, Math.min(dw, dh) * 0.42, Math.PI * 1.08, Math.PI * (1.08 + 0.38 * span));
+      c.stroke();
+
+      // 水滴形高光点
+      c.fillStyle = `rgba(255, 255, 255, ${hlA * 0.92})`;
+      c.beginPath();
+      c.ellipse(S * 0.36, S * 0.32, 11 * span, 5.5, -0.58, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.arc(S * 0.29, S * 0.41, 3.8, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+    return out;
+  }
+
+  function refreshAllMorphedAssets() {
+    assetRuntimeCache.forEach((entry) => {
+      if (entry.img) entry.morphedCanvas = buildSugarMorphedCanvas(entry.img);
+    });
+  }
+
+  /* ============================================================================
+   * 6. 差异化食材与晶莹糖衣渲染引擎 (Ingredient & SugarCoatingRenderer)
+   * ============================================================================ */
+  // 描绘每一种食材独特的外轮廓路径（绝不共用单一正圆）
+  function traceIngredientContourPath(c, shape, w, h) {
+    const hw = w * 0.5, hh = h * 0.5;
+    c.beginPath();
+    if (shape === 'heart') {
+      // 草莓饱满心形（上宽下尖圆润锥体）
+      c.moveTo(0, -hh * 0.88);
+      c.bezierCurveTo(hw * 0.68, -hh * 1.02, hw * 1.08, -hh * 0.25, hw * 0.72, hh * 0.48);
+      c.quadraticCurveTo(hw * 0.28, hh * 1.02, 0, hh * 0.98);
+      c.quadraticCurveTo(-hw * 0.28, hh * 1.02, -hw * 0.72, hh * 0.48);
+      c.bezierCurveTo(-hw * 1.08, -hh * 0.25, -hw * 0.68, -hh * 1.02, 0, -hh * 0.88);
+    } else if (shape === 'citrus_wedge') {
+      // 橘子瓣半月弯弧形
+      c.moveTo(-hw * 0.95, -hh * 0.15);
+      c.quadraticCurveTo(0, -hh * 0.65, hw * 0.95, -hh * 0.15);
+      c.bezierCurveTo(hw * 1.05, hh * 0.85, -hw * 1.05, hh * 0.85, -hw * 0.95, -hh * 0.15);
+    } else if (shape === 'kiwi_fan') {
+      // 猕猴桃半圆扇形切片
+      c.moveTo(-hw * 0.85, -hh * 0.75);
+      c.bezierCurveTo(hw * 1.15, -hh * 0.85, hw * 1.15, hh * 0.85, -hw * 0.85, hh * 0.75);
+      c.quadraticCurveTo(-hw * 0.98, 0, -hw * 0.85, -hh * 0.75);
+    } else if (shape === 'dragon_tri' || shape === 'haw_triangle') {
+      // 火龙果 / 山楂糕 圆角三角楔块
+      c.moveTo(0, -hh * 0.92);
+      c.quadraticCurveTo(hw * 0.98, -hh * 0.2, hw * 0.88, hh * 0.78);
+      c.quadraticCurveTo(0, hh * 0.98, -hw * 0.88, hh * 0.78);
+      c.quadraticCurveTo(-hw * 0.98, -hh * 0.2, 0, -hh * 0.92);
+    } else if (shape === 'milk_fold') {
+      // 折叠奶皮子：不规则波浪荷叶边扇片
+      c.moveTo(-hw * 0.82, -hh * 0.55);
+      c.quadraticCurveTo(-hw * 0.3, -hh * 0.98, hw * 0.25, -hh * 0.78);
+      c.quadraticCurveTo(hw * 0.95, -hh * 0.62, hw * 0.88, 0);
+      c.quadraticCurveTo(hw * 0.98, hh * 0.68, hw * 0.28, hh * 0.85);
+      c.quadraticCurveTo(-hw * 0.35, hh * 0.95, -hw * 0.86, hh * 0.52);
+      c.quadraticCurveTo(-hw * 1.02, 0, -hw * 0.82, -hh * 0.55);
+    } else if (shape === 'milk_roll') {
+      // 奶皮子厚卷：枕形微鼓长卷
+      c.roundRect(-hw * 0.92, -hh * 0.82, w * 0.92, h * 0.82, 18);
+    } else if (shape === 'poly_chunk' || shape === 'round_rect') {
+      // 菠萝块 / 奶酪块 / 桂花糕
+      c.roundRect(-hw * 0.88, -hh * 0.86, w * 0.88, h * 0.86, 16);
+    } else if (shape === 'cashew') {
+      // 弯月腰果
+      c.moveTo(-hw * 0.75, -hh * 0.35);
+      c.bezierCurveTo(-hw * 0.2, -hh * 1.05, hw * 0.95, -hh * 0.65, hw * 0.85, hh * 0.25);
+      c.bezierCurveTo(hw * 0.72, hh * 0.95, -hw * 0.85, hh * 0.85, -hw * 0.75, -hh * 0.35);
+    } else {
+      // 椭圆青提 / 扁球形山楂 / 夹心果
+      c.ellipse(0, 0, hw * 0.92, hh * 0.92, 0, 0, Math.PI * 2);
+    }
+    c.closePath();
+  }
+
+  // 绘制食材本体丰富写实纹理（在糖衣下方透出细节）
+  function drawIngredientBody(c, item, t = 0) {
+    const w = item.size.width, h = item.size.height;
+    const hw = w * 0.5, hh = h * 0.5;
+    const shape = item.shape;
+
+    // 若是用户上传的「糖衣幻化自定义图案」
+    if (item.assetId && assetRuntimeCache.has(item.assetId)) {
+      const entry = assetRuntimeCache.get(item.assetId);
+      const src = entry.morphedCanvas || entry.img;
+      if (src) {
+        const el = state.phantasm.elasticity / 100;
+        const pulse = 1 + Math.sin(t * 0.004) * 0.025 * el;
+        c.save();
+        c.scale(pulse, 2 - pulse);
+        c.drawImage(src, -hw * 1.15, -hh * 1.15, w * 1.15, h * 1.15);
+        c.restore();
+        return;
+      }
+    }
+
+    if (shape === 'heart') {
+      // 【红颜草莓】立体鲜红渐变 + 顶部嫩白果肩 + 凹陷金籽与小白高光
+      traceIngredientContourPath(c, shape, w, h);
+      const g = c.createRadialGradient(-hw * 0.25, -hh * 0.3, 4, 0, 0, Math.max(hw, hh));
+      g.addColorStop(0, '#FF8589');
+      g.addColorStop(0.28, '#EB3B42');
+      g.addColorStop(0.78, '#C41D24');
+      g.addColorStop(1, '#8A0F15');
+      c.fillStyle = g; c.fill();
+
+      // 草莓凹籽纹理
+      const seeds = [
+        [-14, -18], [0, -20], [14, -18],
+        [-21, -4], [-7, -5], [7, -5], [21, -4],
+        [-15, 10], [0, 11], [15, 10],
+        [-8, 24], [8, 24], [0, 33]
+      ];
+      seeds.forEach(([sx, sy]) => {
+        // 籽坑暗影
+        c.fillStyle = 'rgba(110, 10, 15, 0.55)';
+        c.beginPath(); c.ellipse(sx, sy, 2.5, 3.6, sx * 0.02, 0, Math.PI * 2); c.fill();
+        // 金色草莓籽
+        c.fillStyle = '#FAD776';
+        c.beginPath(); c.ellipse(sx - 0.3, sy - 0.3, 1.3, 2.2, sx * 0.02, 0, Math.PI * 2); c.fill();
+      });
+    } else if (shape === 'oval_grape') {
+      // 【晴王青提 / 巨峰紫葡萄】半透明果肉次表面散射内部亮核
+      traceIngredientContourPath(c, shape, w, h);
+      const isGreen = item.type === 'green_grape';
+      const g = c.createRadialGradient(-hw * 0.22, -hh * 0.25, 4, 0, 0, Math.max(hw, hh));
+      if (isGreen) {
+        g.addColorStop(0, '#EAFF9E');
+        g.addColorStop(0.45, '#9BD146');
+        g.addColorStop(0.85, '#689E24');
+        g.addColorStop(1, '#487314');
+      } else {
+        g.addColorStop(0, '#C778A8');
+        g.addColorStop(0.45, '#78335E');
+        g.addColorStop(0.85, '#4A1838');
+        g.addColorStop(1, '#2E0C21');
+      }
+      c.fillStyle = g; c.fill();
+      // 果肉内部透光脉络
+      c.strokeStyle = isGreen ? 'rgba(240, 255, 190, 0.35)' : 'rgba(235, 180, 215, 0.25)';
+      c.lineWidth = 1.4;
+      c.beginPath(); c.arc(0, 2, hw * 0.45, 0.3, 2.6); c.stroke();
+    } else if (shape === 'citrus_wedge') {
+      // 【蜜橘果瓣】饱满橘瓣 + 白色橘络脉纹（图1右串与图2右串同款）
+      traceIngredientContourPath(c, shape, w, h);
+      const g = c.createRadialGradient(0, -hh * 0.2, 4, 0, 0, hw);
+      g.addColorStop(0, '#FFE07D');
+      g.addColorStop(0.45, '#FA9D2B');
+      g.addColorStop(0.9, '#D96B14');
+      g.addColorStop(1, '#B34F08');
+      c.fillStyle = g; c.fill();
+      // 白色橘络脊线与放射纤维
+      c.strokeStyle = 'rgba(255, 248, 225, 0.72)';
+      c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(-hw * 0.82, -hh * 0.18); c.quadraticCurveTo(0, -hh * 0.52, hw * 0.82, -hh * 0.18); c.stroke();
+      c.lineWidth = 1.2;
+      [-0.5, -0.2, 0.15, 0.48].forEach(u => {
+        c.beginPath();
+        c.moveTo(hw * u * 0.7, -hh * 0.32);
+        c.quadraticCurveTo(hw * u * 1.1, hh * 0.15, hw * u * 0.9, hh * 0.52);
+        c.stroke();
+      });
+    } else if (shape === 'kiwi_fan') {
+      // 【翠玉猕猴桃切面】翠绿外圈 + 浅黄绿果芯 + 放射状果肉线与黑籽（图2右串同款）
+      traceIngredientContourPath(c, shape, w, h);
+      const g = c.createRadialGradient(-hw * 0.35, 0, 4, -hw * 0.2, 0, hw * 1.1);
+      g.addColorStop(0, '#F4F9C8');
+      g.addColorStop(0.32, '#DCEB8A');
+      g.addColorStop(0.55, '#8BC43F');
+      g.addColorStop(0.92, '#5D9420');
+      g.addColorStop(1, '#3E6910');
+      c.fillStyle = g; c.fill();
+      // 放射线与黑籽
+      for (let i = -5; i <= 5; i++) {
+        const ang = i * 0.22;
+        const cx0 = -hw * 0.38;
+        c.strokeStyle = 'rgba(245, 255, 210, 0.55)'; c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(cx0 + Math.cos(ang) * 10, Math.sin(ang) * 10);
+        c.lineTo(cx0 + Math.cos(ang) * 34, Math.sin(ang) * 28);
+        c.stroke();
+        c.fillStyle = '#241B18';
+        c.beginPath(); c.ellipse(cx0 + Math.cos(ang) * 18, Math.sin(ang) * 15, 2.1, 1.2, ang, 0, Math.PI * 2); c.fill();
+        if (i % 2 === 0) {
+          c.beginPath(); c.ellipse(cx0 + Math.cos(ang) * 24, Math.sin(ang) * 20, 1.8, 1.1, ang, 0, Math.PI * 2); c.fill();
+        }
+      }
+    } else if (shape === 'dragon_tri') {
+      // 【火龙果切块】雪白果肉 + 密布黑芝麻籽 + 底部一抹紫红果皮边（图2右串同款）
+      traceIngredientContourPath(c, shape, w, h);
+      const g = c.createLinearGradient(0, -hh, 0, hh);
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.78, '#EAE6EC');
+      g.addColorStop(1, '#D63864');
+      c.fillStyle = g; c.fill();
+      const dSeeds = [
+        [0, -18], [-10, -8], [10, -8], [0, -2],
+        [-18, 4], [-6, 6], [6, 6], [18, 4],
+        [-22, 16], [-11, 18], [0, 17], [11, 18], [22, 16]
+      ];
+      c.fillStyle = '#211D1E';
+      dSeeds.forEach(([sx, sy]) => {
+        c.beginPath(); c.ellipse(sx, sy, 1.6, 2.3, sx * 0.04, 0, Math.PI * 2); c.fill();
+      });
+    } else if (shape === 'sandwich_haw') {
+      // 【图2左串同款：对开红山楂夹彩色糯米/奶皮子】上下两瓣红润山楂帽 + 中间饱满夹心层
+      const fillH = hh * 0.56;
+      // 1) 中间糯米/青团/桃粉/奶皮夹心块
+      c.save();
+      const fg = c.createLinearGradient(-hw, 0, hw, 0);
+      const [fr, fgCol, fb] = hexToRgb(item.fillCol || '#FFFFFF');
+      fg.addColorStop(0, rgbCss(fr * 0.88, fgCol * 0.88, fb * 0.88));
+      fg.addColorStop(0.38, rgbCss(Math.min(255, fr + 22), Math.min(255, fgCol + 22), Math.min(255, fb + 22)));
+      fg.addColorStop(1, rgbCss(fr * 0.78, fgCol * 0.78, fb * 0.78));
+      c.fillStyle = fg;
+      c.beginPath();
+      c.roundRect(-hw * 0.82, -fillH, w * 0.82, fillH * 2, 14);
+      c.fill();
+      c.restore();
+
+      // 2) 上半瓣红山楂帽
+      const drawHawCap = (isTop) => {
+        const yDir = isTop ? -1 : 1;
+        const capG = c.createRadialGradient(-hw * 0.25, yDir * hh * 0.62, 3, 0, yDir * hh * 0.55, hw * 0.95);
+        capG.addColorStop(0, '#FF6E6B');
+        capG.addColorStop(0.5, '#D92624');
+        capG.addColorStop(1, '#871010');
+        c.fillStyle = capG;
+        c.beginPath();
+        if (isTop) {
+          c.moveTo(-hw * 0.84, -fillH * 0.65);
+          c.bezierCurveTo(-hw * 0.92, -hh * 1.04, hw * 0.92, -hh * 1.04, hw * 0.84, -fillH * 0.65);
+          c.quadraticCurveTo(0, -fillH * 0.35, -hw * 0.84, -fillH * 0.65);
+        } else {
+          c.moveTo(-hw * 0.84, fillH * 0.65);
+          c.bezierCurveTo(-hw * 0.92, hh * 1.04, hw * 0.92, hh * 1.04, hw * 0.84, fillH * 0.65);
+          c.quadraticCurveTo(0, fillH * 0.35, -hw * 0.84, fillH * 0.65);
+        }
+        c.closePath();
+        c.fill();
+      };
+      drawHawCap(true);
+      drawHawCap(false);
+    } else if (shape === 'flower_haw') {
+      // 【图2中串同款：贴有立体五瓣花朵软糖的红果】
+      traceIngredientContourPath(c, 'hawthorn', w, h);
+      const bg = c.createRadialGradient(-hw * 0.25, -hh * 0.25, 4, 0, 0, hw);
+      bg.addColorStop(0, '#E33E42');
+      bg.addColorStop(0.55, '#9E191D');
+      bg.addColorStop(1, '#540A0D');
+      c.fillStyle = bg; c.fill();
+
+      // 绘制贴在山楂正面的五瓣立体软糖花朵（4种图2同款配色自动轮换）
+      const palettes = [
+        { petal: '#FFF394', edge: '#F0D854', core: '#E85338' }, // 鹅黄红心花
+        { petal: '#B8E888', edge: '#78BF45', core: '#F5B82E' }, // 翠绿黄心花
+        { petal: '#FFFFFF', edge: '#E6E2DC', core: '#F05A30' }, // 纯白朱心花
+        { petal: '#FA469C', edge: '#C71E6E', core: '#FA9828' }  // 玫红橙心花
+      ];
+      const pal = palettes[(item.flowerVariant || 0) % palettes.length];
+      c.save();
+      c.rotate(0.15);
+      for (let p = 0; p < 5; p++) {
+        const ang = (p / 5) * Math.PI * 2 - Math.PI * 0.5;
+        const px = Math.cos(ang) * 14, py = Math.sin(ang) * 14;
+        c.fillStyle = pal.petal;
+        c.strokeStyle = pal.edge;
+        c.lineWidth = 1.5;
+        c.beginPath(); c.arc(px, py, 9.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+      // 饱满花蕊
+      const cg = c.createRadialGradient(-2, -2, 1, 0, 0, 9);
+      cg.addColorStop(0, '#FFF2B2');
+      cg.addColorStop(0.5, pal.core);
+      cg.addColorStop(1, '#9E2A14');
+      c.fillStyle = cg;
+      c.beginPath(); c.arc(0, 0, 8.5, 0, Math.PI * 2); c.fill();
+      c.restore();
+    } else if (shape === 'milk_fold' || shape === 'milk_roll') {
+      // 【内蒙奶皮子：折叠薄片 / 层叠厚卷】蜂窝微孔与焦黄奶皮纹理
+      traceIngredientContourPath(c, shape, w, h);
+      const g = c.createLinearGradient(-hw, -hh, hw, hh);
+      g.addColorStop(0, '#FFFDF7');
+      g.addColorStop(0.5, '#F9E8C8');
+      g.addColorStop(1, '#DFB97A');
+      c.fillStyle = g; c.fill();
+      // 折叠层次线与微焦斑点
+      c.strokeStyle = 'rgba(196, 145, 72, 0.45)';
+      c.lineWidth = 2;
+      if (shape === 'milk_fold') {
+        c.beginPath(); c.moveTo(-hw * 0.6, -hh * 0.1); c.quadraticCurveTo(0, hh * 0.35, hw * 0.65, -hh * 0.15); c.stroke();
+        c.beginPath(); c.moveTo(-hw * 0.45, hh * 0.35); c.quadraticCurveTo(hw * 0.1, hh * 0.65, hw * 0.5, hh * 0.25); c.stroke();
+      } else {
+        // 卷涡纹
+        c.beginPath(); c.arc(hw * 0.35, 0, 12, 0, Math.PI * 1.65); c.stroke();
+        c.beginPath(); c.moveTo(-hw * 0.7, -hh * 0.32); c.lineTo(hw * 0.32, -hh * 0.32); c.stroke();
+      }
+      // 奶皮蜂窝微孔
+      c.fillStyle = 'rgba(185, 130, 55, 0.28)';
+      [[-14, -8, 2.2], [-4, -12, 1.6], [10, -6, 2.0], [-10, 10, 1.8], [6, 12, 2.4]].forEach(([x, y, r]) => {
+        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      });
+    } else if (shape === 'date_walnut') {
+      // 【红枣夹核桃】两侧深红皱褶红枣 + 中间琥珀核桃脑纹
+      traceIngredientContourPath(c, shape, w, h);
+      const dg = c.createRadialGradient(-hw * 0.2, -hh * 0.2, 4, 0, 0, hw);
+      dg.addColorStop(0, '#C93832'); dg.addColorStop(0.7, '#7D1714'); dg.addColorStop(1, '#4A0A08');
+      c.fillStyle = dg; c.fill();
+      // 中间镶嵌核桃仁
+      c.fillStyle = '#DDA65E';
+      c.strokeStyle = '#8F5824'; c.lineWidth = 1.6;
+      c.beginPath(); c.ellipse(0, 0, hw * 0.48, hh * 0.65, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(0, -hh * 0.5); c.lineTo(0, hh * 0.5); c.stroke();
+      c.beginPath(); c.arc(-6, -4, 5, 0.5, 2.5); c.stroke();
+      c.beginPath(); c.arc(6, 4, 5, -2.5, -0.5); c.stroke();
+    } else {
+      // 【经典红山楂 / 凤梨金块 / 蓝莓 / 山楂三角糕 / 糯米糍】
+      traceIngredientContourPath(c, shape, w, h);
+      const [cr, cg, cb] = hexToRgb(item.color);
+      const g = c.createRadialGradient(-hw * 0.28, -hh * 0.28, 3, 0, 0, Math.max(hw, hh));
+      g.addColorStop(0, rgbCss(Math.min(255, cr + 65), Math.min(255, cg + 65), Math.min(255, cb + 65)));
+      g.addColorStop(0.45, item.color);
+      g.addColorStop(0.88, rgbCss(cr * 0.72, cg * 0.72, cb * 0.72));
+      g.addColorStop(1, rgbCss(cr * 0.48, cg * 0.48, cb * 0.48));
+      c.fillStyle = g; c.fill();
+
+      if (shape === 'hawthorn') {
+        // 山楂果皮细微白果点与顶部果蒂窝
+        c.fillStyle = 'rgba(255, 235, 210, 0.45)';
+        [[-16, -6], [14, -10], [-10, 12], [18, 8], [2, 16], [-18, 4]].forEach(([px, py]) => {
+          c.beginPath(); c.arc(px, py, 1.3, 0, Math.PI * 2); c.fill();
+        });
+        c.fillStyle = 'rgba(70, 12, 12, 0.55)';
+        c.beginPath(); c.ellipse(0, -hh * 0.62, 7, 3, 0, 0, Math.PI * 2); c.fill();
+      } else if (shape === 'poly_chunk' && item.type === 'pineapple_chunk') {
+        // 菠萝纤维网格纹
+        c.strokeStyle = 'rgba(215, 135, 18, 0.38)'; c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(-hw * 0.5, -hh * 0.5); c.lineTo(hw * 0.5, hh * 0.5);
+        c.moveTo(hw * 0.5, -hh * 0.5); c.lineTo(-hw * 0.5, hh * 0.5);
+        c.stroke();
+      } else if (item.type === 'osmanthus_cake') {
+        // 桂花糕内的金桂花瓣
+        c.fillStyle = '#D98218';
+        [[-10, -8], [8, -6], [-4, 8], [12, 10], [0, -2]].forEach(([fx, fy]) => {
+          c.beginPath(); c.ellipse(fx, fy, 2.8, 1.6, fx, 0, Math.PI * 2); c.fill();
+        });
+      }
+    }
+  }
+
+  // 绘制外层脆糖裙边（图2最具辨识度的不规则透明冰晶薄翅）
+  function drawCrispySugarWings(c, item, coatObj, thicknessRatio, alphaScale, wingRatio) {
+    if (wingRatio < 0.05 || thicknessRatio < 0.05) return;
+    const w = item.size.width * (1 + thicknessRatio * 0.24);
+    const h = item.size.height * (1 + thicknessRatio * 0.20);
+    const hw = w * 0.5, hh = h * 0.5;
+    const seeds = item.wingSeeds || [0.5, 0.8, 0.3, 0.9, 0.4, 0.7, 0.2, 0.85, 0.6, 0.4, 0.75, 0.35];
+
+    c.save();
+    c.beginPath();
+    const N = 24;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const s = seeds[i % seeds.length];
+      // 左右两侧更容易凝固出不规则薄脆糖翅，如参考图2所示
+      const sideBoost = Math.pow(Math.abs(Math.cos(a)), 1.4) * 18 * wingRatio * thicknessRatio;
+      const spike = (s > 0.62 ? (s - 0.5) * 16 * wingRatio : (s - 0.5) * 5);
+      const rx = hw + 3 + sideBoost + spike;
+      const ry = hh + 2 + spike * 0.55;
+      const px = Math.cos(a) * rx;
+      const py = Math.sin(a) * ry;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+
+   const [tr, tg, tb] = coatObj.tint;
+    const g = c.createRadialGradient(-hw * 0.2, -hh * 0.2, hw * 0.3, 0, 0, Math.max(hw, hh) * 1.45);
+    g.addColorStop(0, rgbCss(255, 253, 245, 0.12 * alphaScale));
+    g.addColorStop(0.65, rgbCss(tr, tg, tb, 0.35 * alphaScale));
+    g.addColorStop(1, rgbCss(255, 250, 235, 0.62 * alphaScale));
+    c.fillStyle = g;
+    c.fill();
+
+    // 冰晶脆糖边缘亮线与细小糖刺高光
+    c.strokeStyle = coatObj.rimCol || 'rgba(255,255,255,0.85)';
+    c.lineWidth = 1.6;
+    c.stroke();
+    c.restore();
+  }
+
+  // 绘制包裹在单颗食材外层的晶莹玻璃糖衣与月牙高光
+  function drawSugarCoatingOverlay(c, item, coatObj, thicknessRatio, alphaScale, t = 0) {
+    if (thicknessRatio < 0.02) return;
+    const w = item.size.width * (1 + thicknessRatio * 0.14);
+    const h = item.size.height * (1 + thicknessRatio * 0.12);
+    const hw = w * 0.5, hh = h * 0.5;
+    const [tr, tg, tb] = coatObj.tint;
+
+    c.save();
+    traceIngredientContourPath(c, item.shape, w, h);
+
+    // 1) 半透明琥珀/彩色糖衣包裹层
+    const coatAlpha = clamp(coatObj.alpha * alphaScale * (0.65 + thicknessRatio * 0.55), 0.08, 0.78);
+    const cg = c.createLinearGradient(-hw, -hh, hw, hh);
+    if (coatObj.isRainbow) {
+      const hueShift = (t * 0.02) % 360;
+      cg.addColorStop(0, `hsla(${hueShift}, 85%, 75%, ${coatAlpha})`);
+      cg.addColorStop(0.5, `hsla(${(hueShift + 110) % 360}, 85%, 72%, ${coatAlpha})`);
+      cg.addColorStop(1, `hsla(${(hueShift + 220) % 360}, 85%, 70%, ${coatAlpha})`);
+    } else {
+      cg.addColorStop(0, rgbCss(255, 252, 244, coatAlpha * 0.55));
+      cg.addColorStop(0.5, rgbCss(tr, tg, tb, coatAlpha));
+      cg.addColorStop(1, rgbCss(tr * 0.78, tg * 0.65, tb * 0.5, coatAlpha * 1.25));
+    }
+    c.fillStyle = cg;
+    c.fill();
+
+    // 2) 糖衣外缘菲涅尔玻璃折射亮边
+    c.strokeStyle = coatObj.rimCol || 'rgba(255, 255, 255, 0.85)';
+    c.lineWidth = 1.4 + thicknessRatio * 1.4;
+    c.stroke();
+
+    // 3) 左上角招牌弧形大高光 + 水滴亮斑（呈现参考图1/图2晶莹剔透感）
+    const hlShift = Math.sin(t * 0.002) * 1.5;
+    c.fillStyle = 'rgba(255, 255, 255, 0.86)';
+    c.beginPath();
+    c.ellipse(-hw * 0.36 + hlShift, -hh * 0.36, Math.max(5, hw * 0.24), Math.max(3, hh * 0.11), -0.58, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    c.beginPath();
+    c.arc(-hw * 0.52 + hlShift, -hh * 0.14, Math.max(2, hw * 0.075), 0, Math.PI * 2);
+    c.fill();
+
+    // 4) 右下角琥珀色次表面反光弧
+    c.strokeStyle = rgbCss(255, 240, 200, 0.52 * alphaScale);
+    c.lineWidth = 2.4;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.arc(0, 0, Math.min(hw, hh) * 0.74, 0.25, 1.15);
+    c.stroke();
+
+    c.restore();
+  }
+
+  /* ============================================================================
+   * 7. 竹签、串间琥珀糖桥、表面撒料与完整主舞台渲染
+   * ============================================================================ */
+  function drawSkewerStick(c, skewerObj, centerX, topY = 92, botY = 760) {
+    if (!skewerObj || skewerObj.id === 'no_skewer' || skewerObj.width <= 0) return;
+    const w = skewerObj.width;
+    const hw = w * 0.5;
+    c.save();
+    // 竹签投影
+    c.fillStyle = 'rgba(60, 35, 22, 0.16)';
+    c.beginPath();
+    c.moveTo(centerX + 5, topY);
+    c.lineTo(centerX + hw + 6, topY + skewerObj.tipLen);
+    c.lineTo(centerX + hw + 6, botY);
+    c.lineTo(centerX - hw + 4, botY);
+    c.lineTo(centerX - hw + 4, topY + skewerObj.tipLen);
+    c.closePath();
+    c.fill();
+
+    // 竹签主体渐变
+    const g = c.createLinearGradient(centerX - hw, 0, centerX + hw, 0);
+    g.addColorStop(0, skewerObj.color2);
+    g.addColorStop(0.38, skewerObj.color1);
+    g.addColorStop(0.7, skewerObj.color1);
+    g.addColorStop(1, skewerObj.color2);
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(centerX, topY);
+    c.lineTo(centerX + hw, topY + skewerObj.tipLen);
+    c.lineTo(centerX + hw, botY);
+    c.arc(centerX, botY, hw, 0, Math.PI);
+    c.lineTo(centerX - hw, topY + skewerObj.tipLen);
+    c.closePath();
+    c.fill();
+
+    // 湘妃竹节纹
+    if (skewerObj.hasNodes) {
+      c.strokeStyle = 'rgba(110, 72, 32, 0.55)';
+      c.lineWidth = 2;
+      [220, 380, 540, 680].forEach(ny => {
+        if (ny > topY + skewerObj.tipLen && ny < botY - 15) {
+          c.beginPath(); c.moveTo(centerX - hw, ny); c.lineTo(centerX + hw, ny); c.stroke();
+        }
+      });
+    }
+    // 琉璃签高光丝
+    if (skewerObj.isGlass) {
+      c.strokeStyle = 'rgba(255,255,255,0.85)';
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(centerX - hw * 0.35, topY + 25); c.lineTo(centerX - hw * 0.35, botY - 10); c.stroke();
+    }
+    c.restore();
+  }
+
+  // 绘制相邻两颗食材之间的琥珀拉丝糖桥与底部糖滴
+  function drawSugarBridges(c, itemsArr, coatObj, thicknessRatio, alphaScale, pourLimitY) {
+    if (thicknessRatio < 0.04 || itemsArr.length < 1) return;
+    const [tr, tg, tb] = coatObj.tint;
+    c.save();
+    for (let i = 0; i < itemsArr.length - 1; i++) {
+      const a = itemsArr[i], b = itemsArr[i + 1];
+      if ((a.position.y + b.position.y) * 0.5 > pourLimitY) continue;
+      const dist = Math.hypot(b.position.x - a.position.x, b.position.y - a.position.y);
+      const maxBridge = (a.size.height * (a.scale || 1) + b.size.height * (b.scale || 1)) * 0.62;
+      if (dist < maxBridge) {
+        const mx = (a.position.x + b.position.x) * 0.5;
+        const my = (a.position.y + b.position.y) * 0.5;
+        const bw = (18 + thicknessRatio * 18) * Math.min(a.scale || 1, b.scale || 1);
+        const bh = Math.max(12, Math.abs(b.position.y - a.position.y) * 0.45);
+        const bg = c.createLinearGradient(mx - bw, my, mx + bw, my);
+        bg.addColorStop(0, rgbCss(tr, tg, tb, 0.52 * alphaScale));
+        bg.addColorStop(0.4, rgbCss(255, 252, 240, 0.72 * alphaScale));
+        bg.addColorStop(1, rgbCss(tr * 0.8, tg * 0.7, tb * 0.5, 0.58 * alphaScale));
+        c.fillStyle = bg;
+        c.beginPath();
+        c.moveTo(a.position.x - bw * 0.85, a.position.y + 10);
+        c.quadraticCurveTo(mx - bw * 0.48, my, b.position.x - bw * 0.85, b.position.y - 10);
+        c.lineTo(b.position.x + bw * 0.85, b.position.y - 10);
+        c.quadraticCurveTo(mx + bw * 0.48, my, a.position.x + bw * 0.85, a.position.y + 10);
+        c.closePath();
+        c.fill();
+      }
+    }
+    // 最底部一颗食材下方的晶莹垂落糖珠
+    const last = itemsArr[itemsArr.length - 1];
+    if (last && last.position.y <= pourLimitY) {
+      const lx = last.position.x;
+      const ly = last.position.y + (last.size.height * (last.scale || 1)) * 0.48;
+      const dripLen = 14 + thicknessRatio * 16;
+      c.fillStyle = rgbCss(tr, tg, tb, 0.55 * alphaScale);
+      c.strokeStyle = coatObj.rimCol || 'rgba(255,255,255,0.85)';
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.moveTo(lx - 8, ly - 3);
+      c.quadraticCurveTo(lx - 4, ly + dripLen, lx, ly + dripLen + 4);
+      c.quadraticCurveTo(lx + 4, ly + dripLen, lx + 8, ly - 3);
+      c.closePath();
+      c.fill(); c.stroke();
+    }
+    c.restore();
+  }
+
+  // 绘制一整串糖葫芦（支持主串与伴串复用）
+  function drawSingleTanghuluSkewer(c, itemsArr, centerX, t, isMain = true, forExport = false) {
+    const skewerObj = SKEWER_TYPES.find(s => s.id === state.skewerId) || SKEWER_TYPES[0];
+    const coatObj = COATING_TYPES.find(ct => ct.id === state.coating.type) || COATING_TYPES[0];
+    const thicknessRatio = state.coating.thickness / 100;
+    const alphaScale = clamp((115 - state.coating.transparency) / 85, 0.25, 1.25);
+    const wingRatio = state.coating.wingCrispy / 100;
+    const pourLimitY = lerp(80, 740, state.coating.pourProgress);
+
+    // 1. 若选择的是图1手绘贴纸风，在整串背后衬一圈奶油白贴纸描边
+    if (state.sceneIdx === 0 && thicknessRatio > 0.1) {
+      c.save();
+      c.fillStyle = 'rgba(255, 253, 248, 0.92)';
+      c.shadowColor = 'rgba(95, 58, 42, 0.15)';
+      c.shadowBlur = 18;
+      c.shadowOffsetY = 6;
+      itemsArr.forEach(it => {
+        const sc = it.scale || 1;
+        c.beginPath();
+        c.ellipse(it.position.x, it.position.y, it.size.width * sc * 0.66, it.size.height * sc * 0.62, it.rotation || 0, 0, Math.PI * 2);
+        c.fill();
+      });
+      c.restore();
+    }
+
+    // 2. 绘制后方竹签杆
+    const minY = itemsArr.length ? Math.min(...itemsArr.map(i => i.position.y - i.size.height * 0.5)) - 38 : 130;
+    drawSkewerStick(c, skewerObj, centerX, Math.max(70, minY), 748);
+
+    // 3. 第一遍：绘制每颗食材底层的透明冰晶脆糖裙边（Crispy Sugar Wings）
+    itemsArr.forEach(it => {
+      if (it.position.y > pourLimitY) return;
+      c.save();
+      c.translate(it.position.x, it.position.y);
+      c.rotate(it.rotation || 0);
+      c.scale((it.scale || 1) * (it.squashX || 1), (it.scale || 1) * (it.squashY || 1));
+      drawCrispySugarWings(c, it, coatObj, thicknessRatio, alphaScale, wingRatio);
+      c.restore();
+    });
+
+    // 4. 绘制相邻食材间的琥珀拉丝糖桥
+    drawSugarBridges(c, itemsArr, coatObj, thicknessRatio, alphaScale, pourLimitY);
+
+    // 5. 第二遍：绘制每颗食材写实本体 + 包裹糖衣 + 高光
+    itemsArr.forEach(it => {
+      c.save();
+      c.translate(it.position.x, it.position.y);
+      c.rotate(it.rotation || 0);
+      c.scale((it.scale || 1) * (it.squashX || 1), (it.scale || 1) * (it.squashY || 1));
+
+      // 食材柔和体积底影
+      c.save();
+      c.shadowColor = 'rgba(65, 25, 18, 0.24)';
+      c.shadowBlur = 10;
+      c.shadowOffsetY = 5;
+      traceIngredientContourPath(c, it.shape, it.size.width, it.size.height);
+      c.fillStyle = 'rgba(0,0,0,0.01)';
+      c.fill();
+      c.restore();
+
+      // 食材本体
+      drawIngredientBody(c, it, t);
+
+      // 外层包裹糖衣（受浇淋动画进度控制）
+      if (it.position.y <= pourLimitY) {
+        drawSugarCoatingOverlay(c, it, coatObj, thicknessRatio, alphaScale, t);
+      }
+
+      // 选中边框（仅编辑态且非导出时显示）
+      if (isMain && !forExport && state.selectedItemId === it.id && (state.step === 1 || state.step === 2 || state.appMode === 'free')) {
+        c.strokeStyle = 'rgba(217, 83, 79, 0.85)';
+        c.lineWidth = 2.2;
+        c.setLineDash([5, 4]);
+        c.beginPath();
+        c.ellipse(0, 0, it.size.width * 0.58, it.size.height * 0.58, 0, 0, Math.PI * 2);
+        c.stroke();
+        c.setLineDash([]);
+      }
+      c.restore();
+    });
+
+    // 6. 正在浇淋糖浆的动态琥珀糖流（点击“✨ 浇淋糖衣”时触发）
+    if (state.coating.isPouring && state.coating.pourProgress < 0.99) {
+      const [tr, tg, tb] = coatObj.tint;
+      c.save();
+      const sy = pourLimitY;
+      const sg = c.createLinearGradient(centerX, 40, centerX, sy + 25);
+      sg.addColorStop(0, rgbCss(tr, tg, tb, 0.85));
+      sg.addColorStop(1, rgbCss(255, 245, 210, 0.92));
+      c.strokeStyle = sg;
+      c.lineWidth = 14;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(centerX + Math.sin(t * 0.015) * 18, 35);
+      c.quadraticCurveTo(centerX - Math.cos(t * 0.012) * 14, sy * 0.5, centerX, sy);
+      c.stroke();
+      c.restore();
+    }
+  }
+
+  // 绘制表面撒料（白芝麻、桂花、椰蓉、金箔、开心果碎、奥利奥碎）
+  function drawSurfaceToppings(c) {
+    state.toppings.forEach(tp => {
+      c.save();
+      c.translate(tp.x, tp.y);
+      c.rotate(tp.rot || 0);
+      if (tp.type === 'white_sesame') {
+        c.fillStyle = '#FFF7E2'; c.strokeStyle = '#D4B67B'; c.lineWidth = 0.8;
+        c.beginPath(); c.ellipse(0, 0, 3.6, 2.0, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      } else if (tp.type === 'osmanthus_petal') {
+        c.fillStyle = '#F5BC2E';
+        for (let k = 0; k < 4; k++) {
+          const a = k * Math.PI * 0.5;
+          c.beginPath(); c.ellipse(Math.cos(a) * 2.4, Math.sin(a) * 2.4, 2.4, 1.5, a, 0, Math.PI * 2); c.fill();
+        }
+      } else if (tp.type === 'coconut_flake') {
+        c.fillStyle = 'rgba(255,255,255,0.92)';
+        c.fillRect(-3.5, -1.5, 7, 3);
+      } else if (tp.type === 'pistachio_crumb') {
+        c.fillStyle = '#88C452';
+        c.beginPath(); c.moveTo(-3.5, 2); c.lineTo(0, -3.5); c.lineTo(3.8, 1.5); c.closePath(); c.fill();
+      } else if (tp.type === 'oreo_crumb') {
+        c.fillStyle = '#2B211E';
+        c.beginPath(); c.arc(0, 0, 3.2, 0, Math.PI * 2); c.fill();
+      } else if (tp.type === 'gold_foil') {
+        const g = c.createLinearGradient(-4, -4, 4, 4);
+        g.addColorStop(0, '#FFF3A8'); g.addColorStop(0.5, '#E5A92B'); g.addColorStop(1, '#9E6B12');
+        c.fillStyle = g;
+        c.beginPath(); c.moveTo(-4, -1); c.lineTo(1, -5); c.lineTo(5, 1); c.lineTo(-1, 4); c.closePath(); c.fill();
+      } else if (tp.type === 'sugar_pearl') {
+        const g = c.createRadialGradient(-1, -1, 0.5, 0, 0, 3.5);
+        g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.5, '#F7A4C8'); g.addColorStop(1, '#B85A84');
+        c.fillStyle = g;
+        c.beginPath(); c.arc(0, 0, 3.4, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+    });
+  }
+
+  // 绘制背景环境（奶油手账 / 图2青石砖街巷 / 莓果粉雾 / 夜市灯影）
+  function drawStageBackground(c, W, H, t, bgMode = 'scene') {
+    if (bgMode === 'transparent') {
+      c.clearRect(0, 0, W, H);
+      return;
+    }
+    if (bgMode === 'white') {
+      c.fillStyle = '#FFFFFF';
+      c.fillRect(0, 0, W, H);
+      return;
+    }
+    const theme = SCENE_THEMES[state.sceneIdx] || SCENE_THEMES[0];
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, theme.bgTop);
+    g.addColorStop(0.55, theme.bgMid);
+    g.addColorStop(1, theme.bgBot);
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    if (theme.isBrick) {
+      // 图2同款青石斜铺街砖纹理
+      c.save();
+      c.strokeStyle = 'rgba(25, 22, 24, 0.35)';
+      c.lineWidth = 2;
+      const stepY = 58, stepX = 96;
+      for (let y = -40; y < H + 40; y += stepY) {
+        c.beginPath(); c.moveTo(0, y); c.lineTo(W, y + 35); c.stroke();
+        const offset = (Math.floor(y / stepY) % 2) * (stepX * 0.5);
+        for (let x = -40 + offset; x < W + 40; x += stepX) {
+          c.beginPath(); c.moveTo(x, y + (x / W) * 35); c.lineTo(x - 14, y + stepY + (x / W) * 35); c.stroke();
+        }
+      }
+      c.restore();
+    } else {
+      // 甜品手账波点与柔和光晕
+      c.save();
+      c.fillStyle = theme.dotColor;
+      for (let y = 36; y < H; y += 44) {
+        for (let x = (y % 88 === 36 ? 24 : 46); x < W; x += 44) {
+          c.beginPath(); c.arc(x, y, 2.2, 0, Math.PI * 2); c.fill();
+        }
+      }
+      c.restore();
+    }
+
+    // 闪烁星芒光点
+    c.save();
+    for (let i = 0; i < 8; i++) {
+      const sx = 95 + ((i * 173) % 530);
+      const sy = 110 + ((i * 127) % 560);
+      const pulse = (Math.sin(t * 0.003 + i * 1.4) * 0.5 + 0.5) * 0.75;
+      if (pulse > 0.2) {
+        c.fillStyle = state.sceneIdx === 1 || state.sceneIdx === 3
+          ? `rgba(255, 242, 195, ${pulse})`
+          : `rgba(255, 255, 255, ${pulse * 0.9})`;
+        c.beginPath();
+        c.moveTo(sx, sy - 7 * pulse); c.lineTo(sx + 2, sy - 2);
+        c.lineTo(sx + 7 * pulse, sy); c.lineTo(sx + 2, sy + 2);
+        c.lineTo(sx, sy + 7 * pulse); c.lineTo(sx - 2, sy + 2);
+        c.lineTo(sx - 7 * pulse, sy); c.lineTo(sx - 2, sy - 2);
+        c.closePath(); c.fill();
+      }
+    }
+    c.restore();
+  }
+
+  // 主舞台完整渲染（供实时动画与高清导出共用）
+  function renderTanghuluScene(targetCtx, t, forExport = false, bgMode = 'scene') {
+    const W = 720, H = 820;
+    drawStageBackground(targetCtx, W, H, t, bgMode);
+
+    targetCtx.save();
+    // 展示态或拖拽后的轻微弹性晃动
+    const sway = (state.appMode === 'showcase' ? Math.sin(t * 0.0022) * 0.025 : 0) + state.physics.swayAngle;
+    targetCtx.translate(CX, 410);
+    if (state.orientation === 'horizontal') {
+      targetCtx.rotate(-Math.PI * 0.5 + sway);
+    } else {
+      targetCtx.rotate(sway);
+    }
+    targetCtx.translate(-CX, -410);
+
+    // 若开启「多串画报模式」（如图1/图2多串并列展示），先画左右两串伴串
+    if (state.multiSkewer && state.companionSkewers.length >= 2) {
+      targetCtx.save();
+      targetCtx.translate(-145, 24);
+      targetCtx.rotate(-0.08);
+      targetCtx.scale(0.88, 0.88);
+      drawSingleTanghuluSkewer(targetCtx, state.companionSkewers[0], CX, t, false, true);
+      targetCtx.restore();
+
+      targetCtx.save();
+      targetCtx.translate(148, 18);
+      targetCtx.rotate(0.085);
+      targetCtx.scale(0.88, 0.88);
+      drawSingleTanghuluSkewer(targetCtx, state.companionSkewers[1], CX, t, false, true);
+      targetCtx.restore();
+    }
+
+    // 绘制中央主串与表面撒料
+    drawSingleTanghuluSkewer(targetCtx, state.items, CX, t, true, forExport);
+    drawSurfaceToppings(targetCtx);
+
+    targetCtx.restore();
+  }
+
+  /* ============================================================================
+   * 8. 六维风味联动计算、自动标签与配方文案生成器 (RecipeManager)
+   * ============================================================================ */
+  function recalculateFlavorFromIngredients() {
+    if (state.flavor.userAdjusted || !state.items.length) return;
+    const sum = { sweetness: 0, acidity: 0, milky: 0, fruity: 0, nutty: 0, freshness: 0 };
+    state.items.forEach(it => {
+      const tpl = INGREDIENT_CATALOG.find(x => x.id === it.type);
+      const f = (tpl && tpl.flavor) || { sweetness: 60, acidity: 40, milky: 20, fruity: 60, nutty: 10, freshness: 50 };
+      sum.sweetness += f.sweetness;
+      sum.acidity += f.acidity;
+      sum.milky += f.milky;
+      sum.fruity += f.fruity;
+      sum.nutty += f.nutty;
+      sum.freshness += f.freshness;
+    });
+    const n = state.items.length;
+    const coatBonus = state.coating.type === 'milk' ? 18 : (state.coating.type === 'honey' ? 12 : 0);
+    state.flavor.sweetness = clamp(Math.round(sum.sweetness / n + (state.coating.thickness - 50) * 0.2), 10, 100);
+    state.flavor.acidity = clamp(Math.round(sum.acidity / n), 0, 100);
+    state.flavor.milky = clamp(Math.round(sum.milky / n + coatBonus), 0, 100);
+    state.flavor.fruity = clamp(Math.round(sum.fruity / n), 0, 100);
+    state.flavor.nutty = clamp(Math.round(sum.nutty / n + state.toppings.length * 2), 0, 100);
+    state.flavor.freshness = clamp(Math.round(sum.freshness / n), 0, 100);
+  }
+
+  function generateFlavorTags() {
+    const f = state.flavor;
+    const tags = [];
+    if (f.sweetness >= 68 && f.acidity >= 45) tags.push('酸甜爆汁');
+    else if (f.sweetness >= 75) tags.push('蜜甜晶莹');
+    else if (f.acidity >= 60) tags.push('山野酸爽');
+    if (f.milky >= 55) tags.push('奶香浓郁');
+    if (f.fruity >= 75) tags.push('果香饱满');
+    if (f.nutty >= 50) tags.push('坚果醇香');
+    if (f.freshness >= 72) tags.push('清新爽口');
+    if (!tags.length) tags.push('温润清甜');
+    return tags.slice(0, 3);
+  }
+
+  function updateFlavorHUD() {
+    recalculateFlavorFromIngredients();
+    const f = state.flavor;
+    document.getElementById('barSweet').style.width = `${f.sweetness}%`;
+    document.getElementById('barAcid').style.width = `${f.acidity}%`;
+    document.getElementById('barMilky').style.width = `${f.milky}%`;
+    document.getElementById('barFruity').style.width = `${f.fruity}%`;
+    document.getElementById('barNutty').style.width = `${f.nutty}%`;
+    document.getElementById('barFresh').style.width = `${f.freshness}%`;
+
+    const tags = generateFlavorTags();
+    document.getElementById('flavorTagsLine').innerHTML = tags.map(t => `<span class="flavor-mini-tag">${t}</span>`).join('');
+  }
+
+  function generateAutoRecipeDescription() {
+    const counts = {};
+    state.items.forEach(it => { counts[it.name] = (counts[it.name] || 0) + 1; });
+    const listStr = Object.entries(counts).map(([k, v]) => `${k}×${v}`).join('、') || '精选鲜果';
+    const coatObj = COATING_TYPES.find(c => c.id === state.coating.type) || COATING_TYPES[0];
+    const tags = generateFlavorTags().join('、');
+    return `甄选${listStr}串制，外裹${coatObj.name}（厚度${state.coating.thickness}%），入口嘎嘣酥脆，呈现${tags}的层次风味。`;
+  }
+
+  // 加载预设款式
+  function applyStylePreset(presetId, recordHistory = true) {
+    const p = STYLE_PRESETS.find(x => x.id === presetId) || STYLE_PRESETS[0];
+    state.stylePresetId = p.id;
+    state.skewerId = p.skewer;
+    state.coating.type = p.coating;
+    state.items = p.items.map((typeId, idx) => createIngredientInstance(typeId, idx));
+    layoutSkewerItems(state.items, CX, state.arrangeMode);
+    state.selectedItemId = state.items[0] ? state.items[0].id : null;
+
+    // 同步生成多串展示的伴串
+    state.companionSkewers = (p.companions || []).map(arr => {
+      const list = arr.map((tid, idx) => createIngredientInstance(tid, idx));
+      layoutSkewerItems(list, CX, 'tight');
+      return list;
+    });
+    if (p.flavor) {
+      Object.assign(state.flavor, p.flavor, { userAdjusted: false });
+    }
+    updateFlavorHUD();
+    if (recordHistory) history.push();
+  }
+
+  /* ============================================================================
+   * 9. 底部 6 步动态控制坞渲染 (renderDock)
+   * ============================================================================ */
+  const bottomDock = document.getElementById('bottomDock');
+  const stageHintPill = document.getElementById('stageHintPill');
+
+  function drawMiniIngredientThumb(cvs, tpl) {
+    const c = cvs.getContext('2d');
+    c.clearRect(0, 0, cvs.width, cvs.height);
+    c.save();
+    c.translate(cvs.width * 0.5, cvs.height * 0.5);
+    const sc = 0.44;
+    c.scale(sc, sc);
+    const dummy = createIngredientInstance(tpl.id, 0);
+    drawIngredientBody(c, dummy, 0);
+    const coatObj = COATING_TYPES.find(ct => ct.id === state.coating.type) || COATING_TYPES[0];
+    drawSugarCoatingOverlay(c, dummy, coatObj, 0.55, 0.85, 0);
+    c.restore();
+  }
+
+  function updateStepperUI() {
+    document.querySelectorAll('.step-item').forEach((el, idx) => {
+      el.classList.toggle('active', idx === state.step);
+      el.classList.toggle('done', idx < state.step);
+    });
+  }
+
+  function goToStep(s) {
+    state.step = clamp(s, 0, 5);
+    renderDock();
+    if (typeof window.__tanghuluOnStepChanged === 'function') window.__tanghuluOnStepChanged(state.step);
+  }
+
+  function renderDock() {
+    updateStepperUI();
+    updateFlavorHUD();
+    bottomDock.innerHTML = '';
+
+    // 步骤 0：01 款式与串签
+    if (state.step === 0) {
+      stageHintPill.textContent = '选择经典或创意糖葫芦款式，可切换竹签材质与三串并列画报';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第一步 · 选择糖葫芦款式与串签</div>`;
+      bottomDock.appendChild(head);
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      STYLE_PRESETS.forEach(p => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${state.stylePresetId === p.id ? 'active' : ''}`;
+        const c = document.createElement('canvas'); c.width = 44; c.height = 42;
+        const firstTpl = INGREDIENT_CATALOG.find(x => x.id === p.items[0]) || INGREDIENT_CATALOG[0];
+        drawMiniIngredientThumb(c, firstTpl);
+        card.appendChild(c);
+        const l1 = document.createElement('div'); l1.className = 'thumb-label'; l1.textContent = p.name;
+        const l2 = document.createElement('div'); l2.className = 'thumb-sub'; l2.textContent = p.sub;
+        card.appendChild(l1); card.appendChild(l2);
+        card.onclick = () => { applyStylePreset(p.id); sfx.playPop(560); renderDock(); };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      SKEWER_TYPES.forEach(sk => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `small-pill-btn ${state.skewerId === sk.id ? 'active' : ''}`;
+        b.textContent = sk.name;
+        b.onclick = () => { state.skewerId = sk.id; history.push(); sfx.playSkewerSlide(); renderDock(); };
+        row.appendChild(b);
+      });
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn';
+      nextBtn.textContent = '下一步：选食材 ›';
+      nextBtn.onclick = () => goToStep(1);
+      row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+    // 步骤 1：02 六大类食材库自由搭配
+    else if (state.step === 1) {
+      stageHintPill.textContent = `当前已串 ${state.items.length} 颗 · 点击食材卡穿入竹签，点击舞台食材可选中替换`;
+      const cats = [
+        { id: 'fruit', name: '鲜果类' },
+        { id: 'dairy', name: '奶皮子/奶酪' },
+        { id: 'glutinous', name: '糯米夹心' },
+        { id: 'dried_nut', name: '干果坚果' },
+        { id: 'special', name: '繁花创意' }
+      ];
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第二步 · 挑选食材穿串 (${state.items.length}/9)</div>
+        <div class="dock-sub-tabs">
+          ${cats.map(c => `<button type="button" class="sub-tab ${state.ingredientCat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.name}</button>`).join('')}
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.onclick = () => { state.ingredientCat = btn.dataset.cat; renderDock(); };
+      });
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      INGREDIENT_CATALOG.filter(x => x.category === state.ingredientCat).forEach(tpl => {
+        const card = document.createElement('div'); card.className = 'thumb-card';
+        const c = document.createElement('canvas'); c.width = 44; c.height = 42;
+        drawMiniIngredientThumb(c, tpl);
+        card.appendChild(c);
+        const l1 = document.createElement('div'); l1.className = 'thumb-label'; l1.textContent = tpl.name;
+        const l2 = document.createElement('div'); l2.className = 'thumb-sub'; l2.textContent = tpl.tag;
+        card.appendChild(l1); card.appendChild(l2);
+        card.onclick = () => {
+          if (state.items.length >= 9) {
+            // 若已满9颗且有选中项，则直接替换选中项
+            const idx = state.items.findIndex(i => i.id === state.selectedItemId);
+            if (idx >= 0) {
+              const repl = createIngredientInstance(tpl.id, idx);
+              repl.position = { ...state.items[idx].position };
+              state.items[idx] = repl;
+              state.selectedItemId = repl.id;
+            }
+          } else {
+            const inst = createIngredientInstance(tpl.id, state.items.length);
+            state.items.push(inst);
+            state.selectedItemId = inst.id;
+          }
+          state.flavor.userAdjusted = false;
+          layoutSkewerItems(state.items, CX, state.arrangeMode);
+          history.push();
+          sfx.playSkewerSlide();
+          renderDock();
+        };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 款式';
+      prevBtn.onclick = () => goToStep(0);
+      const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'small-pill-btn danger'; delBtn.textContent = '拔除选中';
+      delBtn.onclick = () => {
+        if (state.items.length <= 1) return;
+        const idx = state.items.findIndex(i => i.id === state.selectedItemId);
+        if (idx >= 0) state.items.splice(idx, 1); else state.items.pop();
+        state.selectedItemId = state.items[state.items.length - 1]?.id || null;
+        layoutSkewerItems(state.items, CX, state.arrangeMode);
+        history.push(); sfx.playPop(380); renderDock();
+      };
+      const randBtn = document.createElement('button'); randBtn.type = 'button'; randBtn.className = 'small-pill-btn'; randBtn.textContent = '灵感混搭';
+      randBtn.onclick = () => {
+        const count = 6;
+        state.items = Array.from({ length: count }, (_, idx) => {
+          const pick = INGREDIENT_CATALOG[Math.floor(Math.random() * INGREDIENT_CATALOG.length)];
+          return createIngredientInstance(pick.id, idx);
+        });
+        state.selectedItemId = state.items[0].id;
+        layoutSkewerItems(state.items, CX, state.arrangeMode);
+        history.push(); sfx.playChime(); renderDock();
+      };
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：串制 ›';
+      nextBtn.onclick = () => goToStep(2);
+      row.appendChild(prevBtn); row.appendChild(delBtn); row.appendChild(randBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+    // 步骤 2：03 串制排列与单颗尺寸/旋转/次序精调
+    else if (state.step === 2) {
+      const sel = state.items.find(i => i.id === state.selectedItemId) || state.items[0];
+      stageHintPill.textContent = sel ? `已选中「${sel.name}」· 直接在画布上下拖动可交换次序或挤压` : '点击任意一颗食材可单独调节大小与倾角';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第三步 · 串制紧密排列与造型微调</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab ${state.arrangeMode === 'neat' ? 'active' : ''}" data-arr="neat">整齐排列</button>
+          <button type="button" class="sub-tab ${state.arrangeMode === 'tight' ? 'active' : ''}" data-arr="tight">紧密挤压</button>
+          <button type="button" class="sub-tab ${state.arrangeMode === 'free' ? 'active' : ''}" data-arr="free">自由错落</button>
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-arr]').forEach(btn => {
+        btn.onclick = () => {
+          state.arrangeMode = btn.dataset.arr;
+          layoutSkewerItems(state.items, CX, state.arrangeMode);
+          history.push(); sfx.playPop(520); renderDock();
+        };
+      });
+
+      if (sel) {
+        const grid = document.createElement('div'); grid.className = 'sliders-grid';
+        const scalePct = Math.round((sel.scale || 1) * 100);
+        const rotDeg = Math.round(((sel.rotation || 0) * 180) / Math.PI);
+        grid.innerHTML = `
+          <div class="slider-item">
+            <label>颗大小</label>
+            <input type="range" id="itemScaleRange" min="65" max="140" value="${scalePct}">
+            <input type="number" class="slider-num" id="itemScaleNum" min="65" max="140" value="${scalePct}">
+          </div>
+          <div class="slider-item">
+            <label>倾斜角</label>
+            <input type="range" id="itemRotRange" min="-45" max="45" value="${rotDeg}">
+            <input type="number" class="slider-num" id="itemRotNum" min="-45" max="45" value="${rotDeg}">
+          </div>`;
+        bottomDock.appendChild(grid);
+
+        const bindPair = (rangeId, numId, onUpdate) => {
+          const rEl = document.getElementById(rangeId), nEl = document.getElementById(numId);
+          rEl.oninput = () => { nEl.value = rEl.value; onUpdate(Number(rEl.value)); };
+          rEl.onchange = () => history.push();
+          nEl.onchange = () => { rEl.value = nEl.value; onUpdate(Number(nEl.value)); history.push(); };
+        };
+        bindPair('itemScaleRange', 'itemScaleNum', (v) => {
+          sel.scale = clamp(v / 100, 0.65, 1.4);
+          if (state.arrangeMode !== 'free') layoutSkewerItems(state.items, CX, state.arrangeMode);
+        });
+        bindPair('itemRotRange', 'itemRotNum', (v) => {
+          sel.rotation = (clamp(v, -45, 45) * Math.PI) / 180;
+        });
+      }
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 加食材';
+      prevBtn.onclick = () => goToStep(1);
+      const upBtn = document.createElement('button'); upBtn.type = 'button'; upBtn.className = 'small-pill-btn'; upBtn.textContent = '↑ 上移一颗';
+      upBtn.onclick = () => {
+        const idx = state.items.findIndex(i => i.id === state.selectedItemId);
+        if (idx > 0) {
+          const tmp = state.items[idx - 1]; state.items[idx - 1] = state.items[idx]; state.items[idx] = tmp;
+          layoutSkewerItems(state.items, CX, state.arrangeMode); history.push(); sfx.playPop(540);
+        }
+      };
+      const downBtn = document.createElement('button'); downBtn.type = 'button'; downBtn.className = 'small-pill-btn'; downBtn.textContent = '↓ 下移一颗';
+      downBtn.onclick = () => {
+        const idx = state.items.findIndex(i => i.id === state.selectedItemId);
+        if (idx >= 0 && idx < state.items.length - 1) {
+          const tmp = state.items[idx + 1]; state.items[idx + 1] = state.items[idx]; state.items[idx] = tmp;
+          layoutSkewerItems(state.items, CX, state.arrangeMode); history.push(); sfx.playPop(480);
+        }
+      };
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：裹糖衣 ›';
+      nextBtn.onclick = () => goToStep(3);
+      row.appendChild(prevBtn); row.appendChild(upBtn); row.appendChild(downBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+    // 步骤 3：04 糖衣系统（10种糖衣 + 厚度/透明度/冰晶脆糖翅调节）
+    else if (state.step === 3) {
+      stageHintPill.textContent = '调节糖衣厚度与脆糖翅幅度，可呈现图2同款晶莹大糖边';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第四步 · 熬糖裹衣与冰晶脆糖边</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab ${state.coating.thickness < 42 ? 'active' : ''}" data-thick="30">薄糖衣</button>
+          <button type="button" class="sub-tab ${state.coating.thickness >= 42 && state.coating.thickness <= 76 ? 'active' : ''}" data-thick="65">标准脆衣</button>
+          <button type="button" class="sub-tab ${state.coating.thickness > 76 ? 'active' : ''}" data-thick="92">厚琉璃壳</button>
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-thick]').forEach(btn => {
+        btn.onclick = () => { state.coating.thickness = Number(btn.dataset.thick); history.push(); sfx.playSugarCrack(); renderDock(); };
+      });
+
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      COATING_TYPES.forEach(ct => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${state.coating.type === ct.id ? 'active' : ''}`;
+        const [r, g, b] = ct.tint;
+        card.innerHTML = `<div style="width:22px;height:22px;border-radius:50%;background:${ct.isRainbow ? 'linear-gradient(135deg,#FF9EB8,#9EE8FF,#FFE885)' : rgbCss(r, g, b, 0.85)};border:1.5px solid #FFF;box-shadow:0 2px 5px rgba(0,0,0,0.12),inset 0 2px 4px rgba(255,255,255,0.8);"></div>
+          <div class="thumb-label">${ct.name}</div><div class="thumb-sub">${ct.sub}</div>`;
+        card.onclick = () => { state.coating.type = ct.id; history.push(); sfx.playSugarCrack(); renderDock(); };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      const grid = document.createElement('div'); grid.className = 'sliders-grid';
+      grid.innerHTML = `
+        <div class="slider-item">
+          <label>糖厚度</label>
+          <input type="range" id="coatThickRange" min="10" max="100" value="${state.coating.thickness}">
+          <input type="number" class="slider-num" id="coatThickNum" min="10" max="100" value="${state.coating.thickness}">
+        </div>
+        <div class="slider-item">
+          <label>清透度</label>
+          <input type="range" id="coatTransRange" min="20" max="95" value="${state.coating.transparency}">
+          <input type="number" class="slider-num" id="coatTransNum" min="20" max="95" value="${state.coating.transparency}">
+        </div>
+        <div class="slider-item" style="grid-column:span 2;">
+          <label style="width:68px;">冰晶糖翅边</label>
+          <input type="range" id="coatWingRange" min="0" max="100" value="${state.coating.wingCrispy}">
+          <input type="number" class="slider-num" id="coatWingNum" min="0" max="100" value="${state.coating.wingCrispy}">
+        </div>`;
+      bottomDock.appendChild(grid);
+
+      const bindCoat = (rId, nId, key) => {
+        const rEl = document.getElementById(rId), nEl = document.getElementById(nId);
+        rEl.oninput = () => { nEl.value = rEl.value; state.coating[key] = Number(rEl.value); updateFlavorHUD(); };
+        rEl.onchange = () => history.push();
+        nEl.onchange = () => { rEl.value = nEl.value; state.coating[key] = Number(nEl.value); updateFlavorHUD(); history.push(); };
+      };
+      bindCoat('coatThickRange', 'coatThickNum', 'thickness');
+      bindCoat('coatTransRange', 'coatTransNum', 'transparency');
+      bindCoat('coatWingRange', 'coatWingNum', 'wingCrispy');
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 串制';
+      prevBtn.onclick = () => goToStep(2);
+      const pourBtn = document.createElement('button'); pourBtn.type = 'button'; pourBtn.className = 'small-pill-btn active'; pourBtn.textContent = '✨ 演示浇淋凝固';
+      pourBtn.onclick = triggerSugarPourAnimation;
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：调味 ›';
+      nextBtn.onclick = () => goToStep(4);
+      row.appendChild(prevBtn); row.appendChild(pourBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+    // 步骤 4：05 六维风味研发室 + 8款预设口味模板
+    else if (state.step === 4) {
+      stageHintPill.textContent = '拖动滑块或直接输入 0~100 数值，实时生成创意口味标签';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第五步 · 风味配比研发室</div>
+        <div class="dock-sub-tabs">
+          ${FLAVOR_PRESETS.map(fp => `<button type="button" class="sub-tab" data-fpreset="${fp.id}">${fp.name}</button>`).join('')}
+        </div>`;
+      bottomDock.appendChild(head);
+      head.querySelectorAll('[data-fpreset]').forEach(btn => {
+        btn.onclick = () => {
+          const fp = FLAVOR_PRESETS.find(x => x.id === btn.dataset.fpreset);
+          if (fp) {
+            Object.assign(state.flavor, fp.flavor, { userAdjusted: true });
+            history.push(); sfx.playPop(600); renderDock();
+          }
+        };
+      });
+
+      const dims = [
+        { key: 'sweetness', label: '甜度' },
+        { key: 'acidity', label: '酸度' },
+        { key: 'milky', label: '奶香' },
+        { key: 'fruity', label: '果香' },
+        { key: 'nutty', label: '坚果' },
+        { key: 'freshness', label: '清爽' }
+      ];
+      const grid = document.createElement('div'); grid.className = 'sliders-grid';
+      grid.innerHTML = dims.map(d => `
+        <div class="slider-item">
+          <label>${d.label}</label>
+          <input type="range" data-fkey="${d.key}" min="0" max="100" value="${state.flavor[d.key]}">
+          <input type="number" class="slider-num" data-fnum="${d.key}" min="0" max="100" value="${state.flavor[d.key]}">
+        </div>`).join('');
+      bottomDock.appendChild(grid);
+
+      grid.querySelectorAll('[data-fkey]').forEach(rEl => {
+        const key = rEl.dataset.fkey;
+        const nEl = grid.querySelector(`[data-fnum="${key}"]`);
+        rEl.oninput = () => {
+          state.flavor.userAdjusted = true;
+          state.flavor[key] = clamp(Number(rEl.value), 0, 100);
+          nEl.value = state.flavor[key];
+          updateFlavorHUD();
+        };
+        rEl.onchange = () => history.push();
+        nEl.onchange = () => {
+          state.flavor.userAdjusted = true;
+          state.flavor[key] = clamp(Number(nEl.value), 0, 100);
+          rEl.value = state.flavor[key];
+          updateFlavorHUD();
+          history.push();
+        };
+      });
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 糖衣';
+      prevBtn.onclick = () => goToStep(3);
+      const autoBtn = document.createElement('button'); autoBtn.type = 'button'; autoBtn.className = 'small-pill-btn'; autoBtn.textContent = '按食材重算风味';
+      autoBtn.onclick = () => { state.flavor.userAdjusted = false; updateFlavorHUD(); renderDock(); };
+      const nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'primary-next-btn'; nextBtn.textContent = '下一步：幻化点睛 ›';
+      nextBtn.onclick = () => goToStep(5);
+      row.appendChild(prevBtn); row.appendChild(autoBtn); row.appendChild(nextBtn);
+      bottomDock.appendChild(row);
+    }
+    // 步骤 5：06 糖衣幻化系统（上传任意图片变 duangduang 糖葫芦）+ 撒料点缀
+    else {
+      stageHintPill.textContent = '上传任意插画/照片幻化为晶莹糖块，或点击糖葫芦表面撒白芝麻与金桂';
+      const head = document.createElement('div'); head.className = 'dock-head';
+      head.innerHTML = `<div class="dock-instruction">第六步 · 图片糖衣幻化与表面撒料</div>
+        <div class="dock-sub-tabs">
+          <button type="button" class="sub-tab active" id="triggerUploadImgBtn">+ 上传图案幻化</button>
+          <button type="button" class="sub-tab ${state.phantasm.mode === 'sugar_morph' ? 'active' : ''}" id="toggleMorphModeBtn">${state.phantasm.mode === 'sugar_morph' ? '糖衣幻化：开' : '普通贴图'}</button>
+          <button type="button" class="sub-tab ${state.phantasm.compareOriginal ? 'active' : ''}" id="compareOrigBtn">对比原图</button>
+        </div>`;
+      bottomDock.appendChild(head);
+
+      // 撒料选择行
+      const scroll = document.createElement('div'); scroll.className = 'options-scroll';
+      TOPPING_CATALOG.forEach(tp => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${state.activeToppingId === tp.id ? 'active' : ''}`;
+        card.style.minWidth = '64px';
+        card.innerHTML = `<div style="width:16px;height:16px;border-radius:50%;background:${tp.color};border:1px solid rgba(0,0,0,0.18);"></div>
+          <div class="thumb-label">${tp.name}</div><div class="thumb-sub">点击撒上</div>`;
+        card.onclick = () => {
+          state.activeToppingId = tp.id;
+          sprinkleToppingBatch(tp.id, 7);
+          history.push();
+          sfx.playPop(620);
+          renderDock();
+        };
+        scroll.appendChild(card);
+      });
+      bottomDock.appendChild(scroll);
+
+      // 糖衣幻化参数调节滑块
+      const grid = document.createElement('div'); grid.className = 'sliders-grid';
+      grid.innerHTML = `
+        <div class="slider-item">
+          <label>高光感</label>
+          <input type="range" id="phHighRange" min="0" max="100" value="${state.phantasm.highlight}">
+          <input type="number" class="slider-num" id="phHighNum" min="0" max="100" value="${state.phantasm.highlight}">
+        </div>
+        <div class="slider-item">
+          <label>糖包边</label>
+          <input type="range" id="phEdgeRange" min="10" max="100" value="${state.phantasm.edgeThickness}">
+          <input type="number" class="slider-num" id="phEdgeNum" min="10" max="100" value="${state.phantasm.edgeThickness}">
+        </div>
+        <div class="slider-item">
+          <label>折射感</label>
+          <input type="range" id="phRefrRange" min="0" max="100" value="${state.phantasm.refraction}">
+          <input type="number" class="slider-num" id="phRefrNum" min="0" max="100" value="${state.phantasm.refraction}">
+        </div>
+        <div class="slider-item">
+          <label>Q弹度</label>
+          <input type="range" id="phElasRange" min="0" max="100" value="${state.phantasm.elasticity}">
+          <input type="number" class="slider-num" id="phElasNum" min="0" max="100" value="${state.phantasm.elasticity}">
+        </div>`;
+      bottomDock.appendChild(grid);
+
+      const bindPh = (rId, nId, key) => {
+        const rEl = document.getElementById(rId), nEl = document.getElementById(nId);
+        rEl.oninput = () => { nEl.value = rEl.value; state.phantasm[key] = Number(rEl.value); refreshAllMorphedAssets(); };
+        rEl.onchange = () => history.push();
+        nEl.onchange = () => { rEl.value = nEl.value; state.phantasm[key] = Number(nEl.value); refreshAllMorphedAssets(); history.push(); };
+      };
+      bindPh('phHighRange', 'phHighNum', 'highlight');
+      bindPh('phEdgeRange', 'phEdgeNum', 'edgeThickness');
+      bindPh('phRefrRange', 'phRefrNum', 'refraction');
+      bindPh('phElasRange', 'phElasNum', 'elasticity');
+
+      document.getElementById('triggerUploadImgBtn').onclick = () => document.getElementById('customImgInput').click();
+      document.getElementById('toggleMorphModeBtn').onclick = () => {
+        state.phantasm.mode = state.phantasm.mode === 'sugar_morph' ? 'normal_sticker' : 'sugar_morph';
+        refreshAllMorphedAssets(); history.push(); renderDock();
+      };
+      document.getElementById('compareOrigBtn').onclick = () => {
+        state.phantasm.compareOriginal = !state.phantasm.compareOriginal;
+        refreshAllMorphedAssets(); renderDock();
+      };
+
+      const row = document.createElement('div'); row.className = 'dock-action-row';
+      const prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'small-pill-btn'; prevBtn.textContent = '‹ 调味';
+      prevBtn.onclick = () => goToStep(4);
+      const clearTpBtn = document.createElement('button'); clearTpBtn.type = 'button'; clearTpBtn.className = 'small-pill-btn'; clearTpBtn.textContent = '清撒料';
+      clearTpBtn.onclick = () => { state.toppings = []; history.push(); sfx.playPop(360); };
+      const doneBtn = document.createElement('button'); doneBtn.type = 'button'; doneBtn.className = 'primary-next-btn'; doneBtn.textContent = '完成作品 · 导出 ›';
+      doneBtn.onclick = openCardModal;
+      row.appendChild(prevBtn); row.appendChild(clearTpBtn); row.appendChild(doneBtn);
+      bottomDock.appendChild(row);
+    }
+  }
+
+  function sprinkleToppingBatch(toppingType, count = 6) {
+    if (!state.items.length) return;
+    for (let i = 0; i < count; i++) {
+      const target = state.items[Math.floor(Math.random() * state.items.length)];
+      const rx = (Math.random() - 0.5) * target.size.width * 0.62;
+      const ry = (Math.random() - 0.5) * target.size.height * 0.62;
+      state.toppings.push({
+        id: uid(),
+        type: toppingType,
+        x: target.position.x + rx,
+        y: target.position.y + ry,
+        rot: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function triggerSugarPourAnimation() {
+    state.coating.pourProgress = 0.02;
+    state.coating.isPouring = true;
+    sfx.playSugarCrack();
+  }
+
+  /* ============================================================================
+   * 10. 图片上传与 IndexedDB Blob 持久化恢复
+   * ============================================================================ */
+  const customImgInput = document.getElementById('customImgInput');
+  customImgInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const assetId = `asset_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      await dbPut('assets', { id: assetId, blob: file, name: file.name || '自定义贴图', createdAt: Date.now() });
+      await loadBlobIntoAssetCache(assetId, file, file.name);
+      // 自动作为一颗幻化糖葫芦食材穿入串中（或替换当前选中的食材）
+      const inst = createIngredientInstance('strawberry', state.items.length);
+      inst.name = (file.name || '幻化糖块').replace(/\.[^.]+$/, '').slice(0, 8);
+      inst.assetId = assetId;
+      inst.size = { width: 84, height: 84 };
+      if (state.items.length >= 9 && state.selectedItemId) {
+        const idx = state.items.findIndex(i => i.id === state.selectedItemId);
+        if (idx >= 0) {
+          inst.position = { ...state.items[idx].position };
+          state.items[idx] = inst;
+        }
+      } else {
+        state.items.push(inst);
+        layoutSkewerItems(state.items, CX, state.arrangeMode);
+      }
+      state.selectedItemId = inst.id;
+      state.phantasm.activeAssetId = assetId;
+      history.push();
+      sfx.playChime();
+      renderDock();
+    } catch (_) {}
+    customImgInput.value = '';
+  });
+
+  function loadBlobIntoAssetCache(assetId, blob, name = '') {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const morphedCanvas = buildSugarMorphedCanvas(img);
+        assetRuntimeCache.set(assetId, { img, morphedCanvas, blob, name });
+        resolve(true);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(false); };
+      img.src = url;
+    });
+  }
+
+  async function restoreAllSavedAssetsFromDB() {
+    const records = await dbGetAll('assets');
+    for (const rec of records) {
+      if (rec && rec.id && rec.blob) {
+        await loadBlobIntoAssetCache(rec.id, rec.blob, rec.name);
+      }
+    }
+  }
+
+  /* ============================================================================
+   * 11. 画布触控与鼠标拖拽交互（食材拖动挤压、次序交换、点击撒料、整串弹性摇晃）
+   * ============================================================================ */
+  let dragCtx = null;
+
+  function getCanvasPoint(e) {
+    const rect = canvas.getBoundingClientRect();
+    let x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    let y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    if (state.orientation === 'horizontal') {
+      // 逆变换回竖向竹签坐标系
+      const dx = x - CX, dy = y - 410;
+      x = CX - dy;
+      y = 410 + dx;
+    }
+    return { x, y };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = getCanvasPoint(e);
+    // 寻找点击命中的食材
+    for (let i = state.items.length - 1; i >= 0; i--) {
+      const it = state.items[i];
+      const rx = it.size.width * (it.scale || 1) * 0.55;
+      const ry = it.size.height * (it.scale || 1) * 0.55;
+      if (Math.abs(pt.x - it.position.x) <= rx && Math.abs(pt.y - it.position.y) <= ry) {
+        state.selectedItemId = it.id;
+        // 点击弹性反馈
+        it.squashX = 1.12; it.squashY = 0.88;
+        state.physics.swayVel += (pt.x > CX ? 0.012 : -0.012);
+        sfx.playPop(520);
+
+        if (state.step === 5) {
+          // 第6步点击食材直接在该位置撒入一颗当前装饰
+          state.toppings.push({ id: uid(), type: state.activeToppingId, x: pt.x, y: pt.y, rot: Math.random() * Math.PI * 2 });
+          history.push();
+          return;
+        }
+
+        dragCtx = {
+          itemId: it.id,
+          offsetX: it.position.x - pt.x,
+          offsetY: it.position.y - pt.y,
+          moved: false
+        };
+        canvas.setPointerCapture(e.pointerId);
+        renderDock();
+        return;
+      }
+    }
+    // 未点中食材时拨动整串产生轻微摇晃
+    state.physics.swayVel += (pt.x < CX ? 0.018 : -0.018);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragCtx) return;
+    const pt = getCanvasPoint(e);
+    const it = state.items.find(x => x.id === dragCtx.itemId);
+    if (!it) return;
+    dragCtx.moved = true;
+
+    it.position.x = clamp(pt.x + dragCtx.offsetX, CX - 72, CX + 72);
+    it.position.y = clamp(pt.y + dragCtx.offsetY, 130, 665);
+
+    if (state.arrangeMode === 'free') {
+      resolveFreeCollisions(state.items, CX, it.id);
+    } else {
+      // 在整齐/紧密模式下，上下拖动超越相邻食材中心时自动交换串上顺序
+      const curIdx = state.items.indexOf(it);
+      state.items.sort((a, b) => a.position.y - b.position.y);
+      const newIdx = state.items.indexOf(it);
+      if (newIdx !== curIdx) sfx.playSkewerSlide();
+      // 其余食材实时重新排布，当前拖拽食材保持跟手
+      const savedX = it.position.x, savedY = it.position.y;
+      layoutSkewerItems(state.items, CX, state.arrangeMode);
+      it.position.x = lerp(it.position.x, savedX, 0.45);
+      it.position.y = savedY;
+    }
+  });
+
+  const finishPointerDrag = () => {
+    if (!dragCtx) return;
+    if (state.arrangeMode !== 'free') {
+      layoutSkewerItems(state.items, CX, state.arrangeMode);
+    }
+    if (dragCtx.moved) history.push();
+    dragCtx = null;
+  };
+  canvas.addEventListener('pointerup', finishPointerDrag);
+  canvas.addEventListener('pointercancel', finishPointerDrag);
+
+  /* ============================================================================
+   * 12. 压感签名板、多规格高分导出系统 (1200×1600 / 1600×1600 / 透明PNG) 与作品集
+   * ============================================================================ */
+  const sigCanvas = document.getElementById('sigCanvas');
+  const sigCtx = sigCanvas.getContext('2d');
+  let sigDrawing = false, sigLast = null, sigWidth = 3.2;
+
+  sigCanvas.addEventListener('pointerdown', (e) => {
+    const r = sigCanvas.getBoundingClientRect();
+    sigDrawing = true; sigWidth = 3.5;
+    sigLast = { x: (e.clientX - r.left) * (sigCanvas.width / r.width), y: (e.clientY - r.top) * (sigCanvas.height / r.height), t: performance.now() };
+    sigCanvas.setPointerCapture(e.pointerId);
+  });
+  sigCanvas.addEventListener('pointermove', (e) => {
+    if (!sigDrawing || !sigLast) return;
+    const r = sigCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (sigCanvas.width / r.width);
+    const y = (e.clientY - r.top) * (sigCanvas.height / r.height);
+    const now = performance.now();
+    const speed = Math.hypot(x - sigLast.x, y - sigLast.y) / Math.max(4, now - sigLast.t);
+    sigWidth = lerp(sigWidth, clamp(4.5 - speed * 2.1, 1.3, 4.8), 0.35);
+
+    sigCtx.strokeStyle = '#4A3B34';
+    sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round';
+    sigCtx.lineWidth = sigWidth;
+    sigCtx.beginPath(); sigCtx.moveTo(sigLast.x, sigLast.y); sigCtx.lineTo(x, y); sigCtx.stroke();
+    sigLast = { x, y, t: now };
+  });
+  sigCanvas.addEventListener('pointerup', () => { sigDrawing = false; sigLast = null; });
+  document.getElementById('clearSigBtn').onclick = () => sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+
+  function suggestTanghuluTitle() {
+    const names = [...new Set(state.items.map(i => i.name.slice(-2)))].slice(0, 2).join('');
+    const coat = (COATING_TYPES.find(c => c.id === state.coating.type) || COATING_TYPES[0]).name.slice(0, 2);
+    return `${coat}${names || '鲜果'}糖葫芦`;
+  }
+
+  function openCardModal() {
+    document.getElementById('recipeTitleInput').value = suggestTanghuluTitle();
+    document.getElementById('recipeMsgInput').value = generateAutoRecipeDescription();
+    document.getElementById('cardModal').classList.add('show');
+  }
+
+  // 绑定导出背景与尺寸切换
+  document.querySelectorAll('[data-expbg]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-expbg]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.exportOpts.bgMode = btn.dataset.expbg;
+    };
+  });
+  document.querySelectorAll('[data-expsize]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-expsize]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.exportOpts.size = btn.dataset.expsize;
+    };
+  });
+
+  async function generateAndShowPoster() {
+    state.card.title = document.getElementById('recipeTitleInput').value.trim() || suggestTanghuluTitle();
+    state.card.to = document.getElementById('recipeToInput').value.trim() || '致：冬日甜觅知音';
+    state.card.msg = document.getElementById('recipeMsgInput').value.trim() || generateAutoRecipeDescription();
+
+    const isSquare = state.exportOpts.size === '1600x1600';
+    const PW = isSquare ? 1600 : 1200;
+    const PH = 1600;
+    const poster = document.createElement('canvas');
+    poster.width = PW; poster.height = PH;
+    const pc = poster.getContext('2d');
+
+    // 先在 720×820 离屏画布上渲染无辅助线的高清舞台画面
+    const stageSnap = document.createElement('canvas');
+    stageSnap.width = 720; stageSnap.height = 820;
+    const snapBg = state.exportOpts.bgMode === 'transparent' ? 'transparent' : (state.exportOpts.bgMode === 'white' ? 'white' : 'scene');
+    renderTanghuluScene(stageSnap.getContext('2d'), performance.now(), true, snapBg);
+
+    if (state.exportOpts.bgMode === 'transparent' || state.exportOpts.bgMode === 'white') {
+      if (state.exportOpts.bgMode === 'white') {
+        pc.fillStyle = '#FFFFFF';
+        pc.fillRect(0, 0, PW, PH);
+      }
+      const scale = Math.min((PW - 80) / 720, (PH - 80) / 820);
+      const dw = 720 * scale, dh = 820 * scale;
+      pc.drawImage(stageSnap, (PW - dw) * 0.5, (PH - dh) * 0.5, dw, dh);
+    } else {
+      // 精致甜品手账配方收藏卡
+      pc.fillStyle = '#FAF5EC';
+      pc.fillRect(0, 0, PW, PH);
+      pc.strokeStyle = '#DFAA56';
+      pc.lineWidth = 5;
+      pc.strokeRect(32, 32, PW - 64, PH - 64);
+      pc.strokeStyle = 'rgba(217, 83, 79, 0.32)';
+      pc.lineWidth = 2;
+      pc.strokeRect(46, 46, PW - 92, PH - 92);
+
+      const frameW = PW - 136;
+      const frameH = 1060;
+      const frameX = 68, frameY = 68;
+      pc.save();
+      pc.beginPath(); pc.roundRect(frameX, frameY, frameW, frameH, 24); pc.clip();
+      const sc = Math.max(frameW / 720, frameH / 820);
+      const dw = 720 * sc, dh = 820 * sc;
+      pc.drawImage(stageSnap, frameX + (frameW - dw) * 0.5, frameY + (frameH - dh) * 0.5, dw, dh);
+      pc.restore();
+      pc.strokeStyle = '#E5D3BE'; pc.lineWidth = 3;
+      pc.beginPath(); pc.roundRect(frameX, frameY, frameW, frameH, 24); pc.stroke();
+
+      // 标题与朱砂糖坊印章
+      pc.fillStyle = '#4A3B34';
+      pc.font = '800 48px "Songti SC", serif';
+      pc.textAlign = 'left';
+      pc.fillText(state.card.title, 76, 1206);
+
+      pc.fillStyle = '#D9534F';
+      pc.beginPath(); pc.roundRect(PW - 176, 1156, 96, 96, 14); pc.fill();
+      pc.fillStyle = '#FFFDF9';
+      pc.font = '800 30px "Songti SC", serif';
+      pc.textAlign = 'center';
+      pc.fillText('锦绣', PW - 128, 1196);
+      pc.fillText('糖坊', PW - 128, 1234);
+
+      pc.textAlign = 'left';
+      pc.fillStyle = '#8C6252';
+      pc.font = '700 28px "Songti SC", serif';
+      pc.fillText(state.card.to, 76, 1258);
+
+      // 口味标签与六维配比摘要
+      const tags = generateFlavorTags().join(' · ');
+      const f = state.flavor;
+      pc.fillStyle = '#D9534F';
+      pc.font = '800 24px "Songti SC", serif';
+      pc.fillText(`风味印记：${tags}   (甜${f.sweetness} / 酸${f.acidity} / 奶${f.milky} / 果${f.fruity})`, 76, 1304);
+
+      // 配方描述自动换行
+      pc.fillStyle = '#594840';
+      pc.font = '600 25px "Songti SC", serif';
+      let line = '', ly = 1358;
+      const maxTextW = PW - 520;
+      for (const ch of state.card.msg) {
+        if (pc.measureText(line + ch).width > maxTextW) {
+          pc.fillText(line, 76, ly);
+          line = ch; ly += 38;
+        } else line += ch;
+      }
+      if (line) pc.fillText(line, 76, ly);
+
+      // 叠加手写压感落款
+      pc.drawImage(sigCanvas, PW - 440, 1365, 360, 82);
+    }
+
+    const dataUrl = poster.toDataURL('image/png');
+    document.getElementById('posterImage').src = dataUrl;
+    const f = state.flavor;
+    document.getElementById('posterFlavorLine').textContent =
+      `${generateFlavorTags().join(' · ')} | 甜${f.sweetness}% 酸${f.acidity}% 奶香${f.milky}% 果香${f.fruity}%`;
+
+    document.getElementById('cardModal').classList.remove('show');
+    document.getElementById('posterModal').classList.add('show');
+    sfx.playChime();
+
+    const exportTransparentTanghuluSprite = () => {
+      try {
+        const off = document.createElement('canvas');
+        off.width = 720; off.height = 820;
+        const oc = off.getContext('2d');
+        const prevMulti = state.multiSkewer;
+        const prevOrient = state.orientation;
+        state.multiSkewer = false;
+        state.orientation = 'vertical';
+        renderTanghuluScene(oc, performance.now(), true, 'transparent');
+        state.multiSkewer = prevMulti;
+        state.orientation = prevOrient;
+        try {
+          const img = oc.getImageData(0, 0, 720, 820);
+          const d = img.data;
+          let minX = 720, minY = 820, maxX = 0, maxY = 0;
+          for (let y = 0; y < 820; y += 2) {
+            for (let x = 0; x < 720; x += 2) {
+              if (d[(y * 720 + x) * 4 + 3] > 18) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX > minX && maxY > minY) {
+            const pad = 10;
+            const sx = Math.max(0, minX - pad);
+            const sy = Math.max(0, minY - pad);
+            const sw = Math.min(720 - sx, maxX - minX + pad * 2);
+            const sh = Math.min(820 - sy, maxY - minY + pad * 2);
+            const scale = Math.min(140 / sw, 280 / sh, 1);
+            const tw = Math.max(24, Math.round(sw * scale));
+            const th = Math.max(24, Math.round(sh * scale));
+            const out = document.createElement('canvas');
+            out.width = tw; out.height = th;
+            out.getContext('2d').drawImage(off, sx, sy, sw, sh, 0, 0, tw, th);
+            return out.toDataURL('image/png');
+          }
+        } catch (_) {}
+        const fb = document.createElement('canvas');
+        fb.width = 140; fb.height = 160;
+        fb.getContext('2d').drawImage(off, 0, 0, 720, 820, 0, 0, 140, 160);
+        return fb.toDataURL('image/png');
+      } catch (_) {
+        return '';
+      }
+    };
+
+    const spriteDataUrl = exportTransparentTanghuluSprite();
+    const tanghuluRecipe = {
+      skewerId: (state.skewer && state.skewer.id) || 'thin_bamboo',
+      ingredientIds: state.items.map(i => i.type).filter(Boolean),
+      ingredientNames: state.items.map(i => i.name).filter(Boolean),
+      coatingId: (state.coating && state.coating.type) || 'classic',
+      toppingIds: [...new Set((state.toppings || []).map(t => t.type).filter(Boolean))]
+    };
+
+    // 存入 IndexedDB 作品与配方库
+    const projectRecord = {
+      id: `thl_proj_${Date.now()}`,
+      title: state.card.title,
+      desc: state.card.msg,
+      dataUrl,
+      spriteDataUrl,
+      tanghuluRecipe,
+      snapshot: history.serialize(),
+      createdAt: Date.now()
+    };
+    await dbPut('projects', projectRecord);
+    await dbPut('recipes', {
+      id: `thl_rec_${Date.now()}`,
+      name: state.card.title,
+      ingredients: state.items.map(i => ({ type: i.type, name: i.name })),
+      coating: { ...state.coating },
+      flavor: { ...state.flavor },
+      desc: state.card.msg,
+      createdAt: Date.now()
+    });
+
+    if (typeof window.__tanghuluOnPosterReady === 'function') {
+      try { await window.__tanghuluOnPosterReady(dataUrl, spriteDataUrl, tanghuluRecipe); } catch (_) {}
+    }
+  }
+
+  async function renderHistoryModal() {
+    const listEl = document.getElementById('historyList');
+    let items = [];
+    if (typeof window.__tanghuluLoadHostHistory === 'function') {
+      try { items = await window.__tanghuluLoadHostHistory(); } catch (_) { items = []; }
+    }
+    const localItems = await dbGetAll('projects');
+    if (!Array.isArray(items) || !items.length) items = localItems;
+
+    if (!items.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:26px 10px;font-size:12.5px;color:var(--text-light);">作品集尚空，串好第一签糖葫芦并封存后即可收录于此。</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    items.forEach(item => {
+      const title = item.cakeName || item.title || '琉璃糖葫芦';
+      const desc = item.cakeDesc || item.desc || '';
+      const imgUrl = item.posterDataUrl || item.dataUrl || '';
+      const card = document.createElement('div'); card.className = 'history-card';
+      const d = new Date(item.createdAt || Date.now());
+      const ts = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      card.innerHTML = `<img class="history-thumb" src="${imgUrl}" alt="${title}">
+        <div class="history-meta">
+          <div class="history-title">${title}</div>
+          <div class="history-desc">${desc}</div>
+          <div class="history-time">${item.charName ? `${item.charName} · ` : ''}${ts}</div>
+        </div>
+        <div class="history-ops">
+          <button type="button" class="small-pill-btn view-btn">赏味</button>
+          ${item.snapshot ? '<button type="button" class="small-pill-btn load-btn">复刻配方</button>' : ''}
+          <button type="button" class="small-pill-btn danger del-btn">删去</button>
+        </div>`;
+      card.querySelector('.view-btn').onclick = () => {
+        document.getElementById('posterImage').src = imgUrl;
+        document.getElementById('posterFlavorLine').textContent = `${title}`;
+        if (typeof window.__tanghuluOpenHistoryItem === 'function') window.__tanghuluOpenHistoryItem(item);
+        document.getElementById('historyModal').classList.remove('show');
+        document.getElementById('posterModal').classList.add('show');
+      };
+      const loadBtn = card.querySelector('.load-btn');
+      if (loadBtn) {
+        loadBtn.onclick = () => {
+          history.restore(item.snapshot);
+          history.push();
+          document.getElementById('historyModal').classList.remove('show');
+          sfx.playChime();
+        };
+      }
+      card.querySelector('.del-btn').onclick = async () => {
+        if (typeof window.__tanghuluDeleteHostHistory === 'function') {
+          try { await window.__tanghuluDeleteHostHistory(item.id); } catch (_) {}
+        }
+        await dbDelete('projects', item.id);
+        renderHistoryModal();
+      };
+      listEl.appendChild(card);
+    });
+  }
+
+  /* ============================================================================
+   * 13. 主渲染循环与物理弹性衰减
+   * ============================================================================ */
+  function animateLoop(t) {
+    // 1. 串签轻微弹性摇晃物理步进
+    state.physics.swayVel += -state.physics.swayAngle * 0.12;
+    state.physics.swayVel *= 0.88;
+    state.physics.swayAngle = clamp(state.physics.swayAngle + state.physics.swayVel, -0.18, 0.18);
+
+    // 2. 食材点击挤压平滑恢复
+    const targetSqX = state.arrangeMode === 'tight' ? 1.045 : 1.0;
+    const targetSqY = state.arrangeMode === 'tight' ? 0.945 : 1.0;
+    state.items.forEach(it => {
+      it.squashX = lerp(it.squashX || 1, targetSqX, 0.16);
+      it.squashY = lerp(it.squashY || 1, targetSqY, 0.16);
+    });
+
+    // 3. 熬糖浇淋凝固动画推进
+    if (state.coating.isPouring) {
+      state.coating.pourProgress = Math.min(1.0, state.coating.pourProgress + 0.018);
+      if (state.coating.pourProgress >= 1.0) {
+        state.coating.isPouring = false;
+        sfx.playChime();
+      }
+    }
+
+    renderTanghuluScene(ctx, t, false, 'scene');
+    requestAnimationFrame(animateLoop);
+  }
+
+  /* ============================================================================
+   * 14. 顶部与全局按钮事件绑定
+   * ============================================================================ */
+  function bindGlobalEvents() {
+    // 6步导航点击
+    document.querySelectorAll('.step-item').forEach(el => {
+      el.onclick = () => goToStep(Number(el.dataset.step));
+    });
+
+    // 三种制作模式切换（引导 / 自由 / 展示）
+    document.querySelectorAll('[data-appmode]').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-appmode]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.appMode = btn.dataset.appmode;
+        if (state.appMode === 'free') {
+          state.arrangeMode = 'free';
+          stageHintPill.textContent = '自由研发模式：可任意拖动每颗食材位置、切换顶部6步无损调参';
+        } else if (state.appMode === 'showcase') {
+          triggerSugarPourAnimation();
+          stageHintPill.textContent = '成品展示模式：轻触画面可拨动糖葫芦晃动，点击右上可切换三串画报';
+        }
+        renderDock();
+      };
+    });
+
+    // 撤销与重做（含快捷键 Ctrl+Z / Ctrl+Y）
+    document.getElementById('undoBtn').onclick = () => history.undo();
+    document.getElementById('redoBtn').onclick = () => history.redo();
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) history.redo(); else history.undo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        history.redo();
+      }
+    });
+
+    // 舞台右上角工具栏
+    document.getElementById('pourAnimBtn').onclick = triggerSugarPourAnimation;
+    document.getElementById('multiSkewerBtn').onclick = (e) => {
+      state.multiSkewer = !state.multiSkewer;
+      e.currentTarget.textContent = state.multiSkewer ? '三串画报' : '单串精制';
+      e.currentTarget.classList.toggle('active', state.multiSkewer);
+      history.push();
+      sfx.playPop(580);
+    };
+    document.getElementById('orientBtn').onclick = (e) => {
+      state.orientation = state.orientation === 'vertical' ? 'horizontal' : 'vertical';
+      e.currentTarget.textContent = state.orientation === 'vertical' ? '竖向' : '横向';
+      history.push();
+      sfx.playPop(520);
+    };
+    document.getElementById('sceneThemeBtn').onclick = (e) => {
+      state.sceneIdx = (state.sceneIdx + 1) % SCENE_THEMES.length;
+      e.currentTarget.textContent = `背景：${SCENE_THEMES[state.sceneIdx].name}`;
+      sfx.playPop(560);
+    };
+
+    // 音效与重置
+    document.getElementById('soundToggleBtn').onclick = (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.currentTarget.style.opacity = sfx.enabled ? '1' : '0.42';
+    };
+    document.getElementById('resetGameBtn').onclick = () => {
+      state.toppings = [];
+      state.multiSkewer = false;
+      document.getElementById('multiSkewerBtn').textContent = '单串精制';
+      document.getElementById('multiSkewerBtn').classList.remove('active');
+      applyStylePreset(STYLE_PRESETS[0].id, true);
+      goToStep(0);
+      if (typeof window.__tanghuluOnReset === 'function') window.__tanghuluOnReset();
+      sfx.playPop(440);
+    };
+
+    // 弹窗事件
+    document.getElementById('closeCardModalBtn').onclick = () => document.getElementById('cardModal').classList.remove('show');
+    document.getElementById('saveCardBtn').onclick = generateAndShowPoster;
+    document.getElementById('continueEditBtn').onclick = () => document.getElementById('posterModal').classList.remove('show');
+    document.getElementById('remakeBtn').onclick = () => {
+      document.getElementById('posterModal').classList.remove('show');
+      state.toppings = [];
+      applyStylePreset(STYLE_PRESETS[0].id, true);
+      goToStep(0);
+    };
+    document.getElementById('downloadPosterBtn').onclick = () => {
+      const a = document.createElement('a');
+      a.href = document.getElementById('posterImage').src;
+      a.download = `${state.card.title || '锦绣糖葫芦'}.png`;
+      a.click();
+      sfx.playPop(640);
+    };
+    document.getElementById('openHistoryBtn').onclick = () => {
+      renderHistoryModal();
+      document.getElementById('historyModal').classList.add('show');
+    };
+    document.getElementById('closeHistoryModalBtn').onclick = () => document.getElementById('historyModal').classList.remove('show');
+  }
+
+  /* ============================================================================
+   * 15. 名士 AI 共创桥接引擎 (兼容 WORKSHOP_CAKE_* 协议)
+   * ============================================================================ */
+  function initTanghuluCoCreationBridge() {
+    const EDITION = 'tanghulu';
+    const STEP_NAMES = ['择定款式', '挑选食材', '穿签排布', '熬糖裹衣', '风味调配', '点睛封存'];
+    const charSelectEl = document.getElementById('coopCharSelect');
+    const modeSelectEl = document.getElementById('coopModeSelect');
+    const swapBtnEl = document.getElementById('coopSwapTurnBtn');
+    const actionBtnEl = document.getElementById('coopActionBtn');
+    const pillEl = document.getElementById('coopSpeakerPill');
+    const pillNameEl = document.getElementById('coopPillName');
+    const bubbleEl = document.getElementById('coopBubble');
+    const bubbleNameEl = document.getElementById('coopBubbleName');
+    const bubbleTagEl = document.getElementById('coopBubbleTag');
+    const bubbleTextEl = document.getElementById('coopBubbleText');
+    const bubbleActionsEl = document.getElementById('coopBubbleActions');
+    const nextStepBtnEl = document.getElementById('coopNextStepBtn');
+    const skipAnimBtnEl = document.getElementById('coopSkipAnimBtn');
+    const collapseBtnEl = document.getElementById('coopBubbleCollapseBtn');
+
+    const posterImgEl = document.getElementById('posterImage');
+    const posterViewTabsEl = document.getElementById('posterViewTabs');
+    const tabPosterImgEl = document.getElementById('tabPosterImg');
+    const tabPosterNotesEl = document.getElementById('tabPosterNotes');
+    const posterNotesPageEl = document.getElementById('posterNotesPage');
+    const posterReviewBoxEl = document.getElementById('posterReviewBox');
+    const feedbackRowEl = document.getElementById('posterUserFeedbackRow');
+    const feedbackInputEl = document.getElementById('userFeedbackInput');
+    const sendFeedbackBtnEl = document.getElementById('sendUserFeedbackBtn');
+    const askCharTasteBtnEl = document.getElementById('askCharTasteBtn');
+    const saveBackpackBtnEl = document.getElementById('saveBackpackBtn');
+    const openForwardModalBtnEl = document.getElementById('openForwardModalBtn');
+    const posterToastEl = document.getElementById('posterActionToast');
+    const forwardModalEl = document.getElementById('forwardModal');
+    const forwardCharSelectEl = document.getElementById('forwardCharSelect');
+    const forwardNoteInputEl = document.getElementById('forwardNoteInput');
+    const confirmForwardBtnEl = document.getElementById('confirmForwardBtn');
+
+    const coop = {
+      characters: [{ id: 'local_master', name: '糖坊掌柜' }],
+      selectedCharId: 'local_master',
+      userName: '主厨',
+      mode: 'user_make_char_eat',
+      userFirst: true,
+      busy: false,
+      bubbleExpanded: false,
+      hostConnected: false,
+      makingNotes: [],
+      relayHistory: [],
+      lastReview: null
+    };
+    const pendingRpcs = {};
+    let rpcSeq = 0;
+
+    function populateCharSelects() {
+      const opts = coop.characters.map(c => `<option value="${String(c.id).replace(/"/g, '&quot;')}">${c.name}</option>`).join('');
+      charSelectEl.innerHTML = opts;
+      forwardCharSelectEl.innerHTML = opts;
+      charSelectEl.value = coop.selectedCharId;
+      forwardCharSelectEl.value = coop.selectedCharId;
+    }
+    populateCharSelects();
+
+    function sendHostRpc(reqType, resType, payload) {
+      return new Promise((resolve, reject) => {
+        if (!coop.hostConnected) return reject(new Error('LOCAL_FALLBACK'));
+        const reqId = `thl_rpc_${Date.now()}_${++rpcSeq}`;
+        const timer = setTimeout(() => { delete pendingRpcs[reqId]; reject(new Error('通信超时')); }, 45000);
+        pendingRpcs[reqId] = { resType, resolve, reject, timer };
+        window.parent.postMessage({ type: reqType, requestId: reqId, payload: Object.assign({ edition: EDITION }, payload || {}) }, '*');
+      });
+    }
+
+    window.addEventListener('message', (ev) => {
+      const data = ev && ev.data;
+      if (!data || typeof data !== 'object' || !data.type) return;
+      if (data.type === 'WORKSHOP_CAKE_HOST_SYNC') {
+        coop.hostConnected = true;
+        const p = data.payload || {};
+        if (Array.isArray(p.characters) && p.characters.length) {
+          coop.characters = p.characters;
+          coop.selectedCharId = String(p.characters[0].id);
+          populateCharSelects();
+        }
+        coop.userName = p.userName || '知音';
+        syncCoopUI();
+        return;
+      }
+      if (data.requestId && pendingRpcs[data.requestId]) {
+        const entry = pendingRpcs[data.requestId];
+        clearTimeout(entry.timer); delete pendingRpcs[data.requestId];
+        if (data.error) entry.reject(new Error(data.error)); else entry.resolve(data.result);
+      }
+    });
+
+    function getCharName() {
+      const found = coop.characters.find(c => String(c.id) === String(coop.selectedCharId));
+      return (found && found.name) || '糖坊掌柜';
+    }
+    function showToast(msg) {
+      posterToastEl.textContent = msg || '';
+      if (msg) setTimeout(() => { if (posterToastEl.textContent === msg) posterToastEl.textContent = ''; }, 3600);
+    }
+    function setBubbleExpanded(exp) {
+      coop.bubbleExpanded = Boolean(exp);
+      bubbleEl.classList.toggle('show', coop.bubbleExpanded);
+      pillEl.classList.toggle('show', !coop.bubbleExpanded && Boolean(bubbleTextEl.textContent));
+    }
+    function showBubble(name, tag, text) {
+      bubbleNameEl.textContent = name || getCharName();
+      bubbleTagEl.textContent = tag || '串制中';
+      bubbleTextEl.textContent = text || '';
+      pillNameEl.textContent = name || getCharName();
+      setBubbleExpanded(true);
+    }
+    pillEl.onclick = () => setBubbleExpanded(true);
+    collapseBtnEl.onclick = () => setBubbleExpanded(false);
+
+    function syncCoopUI() {
+      const m = coop.mode;
+      swapBtnEl.style.display = m === 'relay_coop' ? 'inline-block' : 'none';
+      swapBtnEl.textContent = coop.userFirst ? '我先手' : 'TA先手';
+      const isCharTurn = m === 'relay_coop' && (coop.userFirst ? (state.step % 2 === 1) : (state.step % 2 === 0));
+      actionBtnEl.style.display = (m === 'char_make_user_eat' || isCharTurn) ? 'inline-block' : 'none';
+      actionBtnEl.textContent = m === 'char_make_user_eat' ? '请TA串糖葫芦' : '让TA做这步';
+      askCharTasteBtnEl.textContent = `请「${getCharName()}」品尝`;
+      feedbackRowEl.classList.toggle('show', m === 'char_make_user_eat');
+    }
+
+    document.getElementById('backToWorkshopBtn').onclick = () => window.parent.postMessage({ type: 'WORKSHOP_CAKE_CLOSE' }, '*');
+    charSelectEl.onchange = () => { coop.selectedCharId = charSelectEl.value; forwardCharSelectEl.value = coop.selectedCharId; syncCoopUI(); };
+    modeSelectEl.onchange = () => { coop.mode = modeSelectEl.value; syncCoopUI(); };
+    swapBtnEl.onclick = () => { coop.userFirst = !coop.userFirst; syncCoopUI(); };
+
+    let fullPlan = null;
+    let fullStepIdx = 0;
+
+    const applyCharTanghuluStep = (idx, act) => {
+      if (idx === 0) {
+        const sIdx = SCENE_THEMES.findIndex(x => x.id === act.sceneId);
+        if (sIdx >= 0) {
+          state.sceneIdx = sIdx;
+          document.getElementById('sceneThemeBtn').textContent = `背景：${SCENE_THEMES[sIdx].name}`;
+        }
+        const sk = SKEWER_TYPES.find(x => x.id === act.skewerId);
+        if (sk) state.skewer = { ...sk };
+        goToStep(0);
+      } else if (idx === 1 || idx === 2) {
+        const ids = Array.isArray(act.ingredientIds) ? act.ingredientIds : [];
+        if (ids.length > 0) {
+          state.items = ids.map((id, i) => createIngredientInstance(id, i));
+          layoutSkewerItems(state.items, CX, state.arrangeMode);
+        }
+        goToStep(idx);
+      } else if (idx === 3) {
+        if (act.coatingId) state.coating.type = act.coatingId;
+        state.coating.wingCrispy = 82;
+        triggerSugarPourAnimation();
+        goToStep(3);
+      } else {
+        const tops = Array.isArray(act.toppingIds) ? act.toppingIds : ['osmanthus_petal'];
+        tops.forEach(t => sprinkleToppingBatch(t, 6));
+        goToStep(5);
+      }
+      history.push();
+    };
+
+    const advanceTanghuluFullStep = async () => {
+      if (!fullPlan) return;
+      const cname = getCharName();
+      const plan = fullPlan;
+      if (fullStepIdx < 5) {
+        applyCharTanghuluStep(fullStepIdx, plan);
+        const line = (plan.stepLines && plan.stepLines[fullStepIdx]) || '糖衣火候正好，且看下一步。';
+        fullStepIdx++;
+        if (bubbleActionsEl) bubbleActionsEl.style.display = 'flex';
+        if (nextStepBtnEl) nextStepBtnEl.textContent = fullStepIdx < 5 ? `看下一步 (${fullStepIdx + 1}/5)` : '封存成品卡';
+        showBubble(cname, STEP_NAMES[Math.min(5, fullStepIdx - 1)] || '串制中', line);
+      } else {
+        if (bubbleActionsEl) bubbleActionsEl.style.display = 'none';
+        document.getElementById('recipeTitleInput').value = plan.title || suggestTanghuluTitle();
+        document.getElementById('recipeToInput').value = plan.to || '致：知音';
+        document.getElementById('recipeMsgInput').value = plan.msg || generateAutoRecipeDescription();
+        fullPlan = null;
+        await generateAndShowPoster();
+      }
+    };
+
+    if (nextStepBtnEl) nextStepBtnEl.onclick = () => advanceTanghuluFullStep();
+    if (skipAnimBtnEl) skipAnimBtnEl.onclick = async () => {
+      if (!fullPlan) return;
+      while (fullStepIdx < 5) { applyCharTanghuluStep(fullStepIdx, fullPlan); fullStepIdx++; }
+      await advanceTanghuluFullStep();
+    };
+
+    // 真实宿主 AI 共创 + 本地独立模式兜底（严格 finally 防死锁）
+    actionBtnEl.onclick = async () => {
+      if (coop.busy) return;
+      const cname = getCharName();
+      if (!coop.hostConnected || !coop.apiReady) {
+        if (coop.mode === 'char_make_user_eat') {
+          const pickPreset = STYLE_PRESETS[Math.floor(Math.random() * STYLE_PRESETS.length)];
+          applyStylePreset(pickPreset.id, true);
+          sprinkleToppingBatch('white_sesame', 6);
+          triggerSugarPourAnimation();
+          showBubble(cname, '特调冰糖葫芦', `为你串了一签「${pickPreset.name}」，刚蘸了滚烫的冰糖浆，快趁脆尝第一口！`);
+        } else {
+          const curStep = state.step;
+          if (curStep === 0) applyStylePreset(STYLE_PRESETS[1].id, true);
+          else if (curStep === 1) {
+            const pick = INGREDIENT_CATALOG[Math.floor(Math.random() * INGREDIENT_CATALOG.length)];
+            state.items.push(createIngredientInstance(pick.id, state.items.length));
+            layoutSkewerItems(state.items, CX, state.arrangeMode);
+          } else if (curStep === 3) {
+            state.coating.type = 'amber'; state.coating.wingCrispy = 85; triggerSugarPourAnimation();
+          } else if (curStep === 5) {
+            sprinkleToppingBatch('osmanthus_petal', 8);
+          }
+          history.push();
+          showBubble(cname, STEP_NAMES[curStep], `这一步「${STEP_NAMES[curStep]}」我已替你添上巧思，看看合不合心意？`);
+          if (curStep < 5) goToStep(curStep + 1); else openCardModal();
+        }
+        return;
+      }
+      coop.busy = true;
+      actionBtnEl.disabled = true;
+      try {
+        if (coop.mode === 'char_make_user_eat') {
+          showBubble(cname, '构思糖谱', `${cname} 正在挑鲜果熬糖浆，请稍候...`);
+          const plan = await sendHostRpc('WORKSHOP_CAKE_FULL_MAKE_REQUEST', 'WORKSHOP_CAKE_FULL_MAKE_RESPONSE', {
+            charId: coop.selectedCharId
+          });
+          fullPlan = plan;
+          fullStepIdx = 0;
+          await advanceTanghuluFullStep();
+        } else {
+          const curStep = Math.min(4, state.step || 0);
+          showBubble(cname, '接力思考', `${cname} 正在琢磨这一步...`);
+          const act = await sendHostRpc('WORKSHOP_CAKE_STEP_RELAY_REQUEST', 'WORKSHOP_CAKE_STEP_RELAY_RESPONSE', {
+            charId: coop.selectedCharId,
+            stepIdx: curStep,
+            visualSnapshotText: generateAutoRecipeDescription()
+          });
+          applyCharTanghuluStep(curStep, act);
+          showBubble(cname, STEP_NAMES[curStep] || '接力完成', act.line || '这一步已添妥。');
+        }
+      } catch (err) {
+        showBubble(cname, '提示', `共创暂未响应：${err.message || err}`);
+      } finally {
+        coop.busy = false;
+        actionBtnEl.disabled = false;
+      }
+    };
+
+    askCharTasteBtnEl.onclick = async () => {
+      if (coop.busy) return;
+      const cname = getCharName();
+      const desc = generateAutoRecipeDescription();
+      coop.busy = true;
+      askCharTasteBtnEl.disabled = true;
+      try {
+        const res = await sendHostRpc('WORKSHOP_CAKE_TASTE_REQUEST', 'WORKSHOP_CAKE_TASTE_RESPONSE', {
+          charId: coop.selectedCharId, mode: coop.mode, visualSnapshotText: desc, cakeSummary: desc
+        });
+        posterReviewBoxEl.style.display = 'block';
+        posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--berry);margin-bottom:3px;">${res.charName || cname} 的试吃回函（${res.reactionTag || '细品'}）</div><div>${res.comment || ''}</div><div style="font-weight:700;margin-top:3px;">${res.dialogue || ''}</div>`;
+      } catch (_) {
+        const tags = generateFlavorTags().join('、');
+        posterReviewBoxEl.style.display = 'block';
+        posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--berry);margin-bottom:3px;">${cname} 的试吃品评（嘎嘣酥脆）</div><div>外层糖衣薄脆晶莹，咬开后${tags}在齿间化开，颇见巧思。</div>`;
+      } finally {
+        coop.busy = false;
+        askCharTasteBtnEl.disabled = false;
+      }
+    };
+
+    sendFeedbackBtnEl.onclick = async () => {
+      const fb = feedbackInputEl.value.trim();
+      if (!fb || coop.busy) return;
+      const cname = getCharName();
+      coop.busy = true;
+      sendFeedbackBtnEl.disabled = true;
+      try {
+        if (coop.hostConnected && coop.apiReady) {
+          const res = await sendHostRpc('WORKSHOP_CAKE_FEEDBACK_REQUEST', 'WORKSHOP_CAKE_FEEDBACK_RESPONSE', {
+            charId: coop.selectedCharId, cakeName: state.card.title, userFeedback: fb
+          });
+          posterReviewBoxEl.style.display = 'block';
+          posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--berry);margin-bottom:3px;">${cname} 回应（${res.moodTag || '含笑'}）</div><div>${res.reply || ''}</div>`;
+        } else {
+          posterReviewBoxEl.style.display = 'block';
+          posterReviewBoxEl.innerHTML = `<div style="font-weight:800;color:var(--berry);margin-bottom:3px;">${cname} 闻言一笑</div><div>听你喜欢这口糖衣的脆甜，下次再多熬些桂花蜜糖浆与你同享。</div>`;
+        }
+        feedbackInputEl.value = '';
+      } catch (err) {
+        showToast(`回应失败：${err.message || err}`);
+      } finally {
+        coop.busy = false;
+        sendFeedbackBtnEl.disabled = false;
+      }
+    };
+
+    saveBackpackBtnEl.onclick = async () => {
+      try {
+        const res = await sendHostRpc('WORKSHOP_CAKE_SAVE_BACKPACK', 'WORKSHOP_CAKE_ACTION_RESULT', {
+          charName: getCharName(), cakeName: state.card.title, cakeDesc: state.card.msg, posterDataUrl: posterImgEl.src
+        });
+        showToast((res && res.message) || '已收入行囊');
+      } catch (_) {
+        showToast('已存入本地糖坊作品集！');
+      }
+    };
+
+    openForwardModalBtnEl.onclick = () => forwardModalEl.classList.add('show');
+    document.getElementById('closeForwardModalBtn').onclick = () => forwardModalEl.classList.remove('show');
+    confirmForwardBtnEl.onclick = async () => {
+      if (!coop.hostConnected) {
+        forwardModalEl.classList.remove('show');
+        showToast(`已将「${state.card.title}」连同赠言送出！`);
+        return;
+      }
+      try {
+        const targetId = forwardCharSelectEl.value;
+        const targetChar = coop.characters.find(c => String(c.id) === String(targetId));
+        const res = await sendHostRpc('WORKSHOP_CAKE_SEND_CHAT', 'WORKSHOP_CAKE_ACTION_RESULT', {
+          charId: targetId,
+          charName: targetChar ? targetChar.name : getCharName(),
+          cakeName: state.card.title,
+          cakeDesc: state.card.msg,
+          forwardNote: forwardNoteInputEl ? forwardNoteInputEl.value.trim() : '',
+          posterDataUrl: posterImgEl.src
+        });
+        forwardModalEl.classList.remove('show');
+        showToast((res && res.message) || '已送出糖葫芦纪念卡');
+      } catch (err) {
+        showToast(`送出失败：${err.message || err}`);
+      }
+    };
+
+    window.__tanghuluOnPosterReady = async (dataUrl, spriteDataUrl, tanghuluRecipe) => {
+      if (!coop.hostConnected) return;
+      try {
+        await sendHostRpc('WORKSHOP_CAKE_SAVE_HISTORY', 'WORKSHOP_CAKE_ACTION_RESULT', {
+          id: `tanghulu_${Date.now()}`,
+          cakeName: state.card.title || suggestTanghuluTitle(),
+          cakeDesc: state.card.msg || generateAutoRecipeDescription(),
+          plaqueText: state.card.to || '锦绣糖坊',
+          spriteDataUrl: spriteDataUrl || '',
+          tanghuluRecipe: tanghuluRecipe || null,
+          mode: coop.mode,
+          charId: coop.selectedCharId,
+          charName: getCharName(),
+          posterDataUrl: dataUrl,
+          createdAt: Date.now()
+        });
+      } catch (_) {}
+    };
+
+    window.__tanghuluLoadHostHistory = async () => {
+      if (!coop.hostConnected) return [];
+      const res = await sendHostRpc('WORKSHOP_CAKE_LIST_HISTORY', 'WORKSHOP_CAKE_ACTION_RESULT', {});
+      return Array.isArray(res) ? res : [];
+    };
+
+    window.__tanghuluDeleteHostHistory = async (id) => {
+      if (!coop.hostConnected) return;
+      await sendHostRpc('WORKSHOP_CAKE_DELETE_HISTORY', 'WORKSHOP_CAKE_ACTION_RESULT', { id });
+    };
+
+    window.__tanghuluOnStepChanged = () => syncCoopUI();
+    window.parent.postMessage({ type: 'WORKSHOP_CAKE_REQUEST_SYNC', payload: { edition: EDITION } }, '*');
+    syncCoopUI();
+  }
+
+  /* ============================================================================
+   * 16. 启动初始化与恢复上次自动保存状态
+   * ============================================================================ */
+  async function bootAtelier() {
+    bindGlobalEvents();
+    initTanghuluCoCreationBridge();
+    await restoreAllSavedAssetsFromDB();
+
+    // 优先尝试恢复上一次自动保存的快照，否则加载图1同款草莓青提糖葫芦
+    const savedSnap = await dbGet('snapshots', 'latest_workspace');
+    if (savedSnap && savedSnap.payload) {
+      history.restore(savedSnap.payload);
+      history.push();
+    } else {
+      applyStylePreset('poster_strawberry_grape', true);
+    }
+    renderDock();
+    requestAnimationFrame(animateLoop);
+  }
+
+  bootAtelier();
+})();
+</script>
+</body>
+</html>
